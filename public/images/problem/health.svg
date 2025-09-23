@@ -1,0 +1,25 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 220" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="healthGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#22d3ee" />
+      <stop offset="50%" stop-color="#34d399" />
+      <stop offset="100%" stop-color="#facc15" />
+    </linearGradient>
+    <radialGradient id="healthGlow" cx="65%" cy="40%" r="60%">
+      <stop offset="0%" stop-color="#ecfeff" stop-opacity="0.8" />
+      <stop offset="100%" stop-color="transparent" />
+    </radialGradient>
+  </defs>
+  <rect width="320" height="220" fill="#022c22" />
+  <rect width="320" height="220" fill="url(#healthGradient)" opacity="0.85" />
+  <rect width="320" height="220" fill="url(#healthGlow)" />
+  <g fill="none" stroke="#bbf7d0" stroke-width="1.6" stroke-opacity="0.6">
+    <path d="M10 150 C70 120 140 180 210 150 C260 130 290 140 310 110" />
+    <path d="M25 80 C90 60 150 120 200 100 C250 85 280 95 305 70" />
+  </g>
+  <g fill="#ecfeff">
+    <path d="M160 85 C170 70 195 70 205 95 C215 125 180 160 160 180 C140 160 105 125 115 95 C125 70 150 70 160 85 Z" fill-opacity="0.85" />
+    <rect x="150" y="120" width="20" height="60" rx="5" fill="#064e3b" fill-opacity="0.6" />
+    <rect x="135" y="135" width="50" height="20" rx="5" fill="#064e3b" fill-opacity="0.6" />
+  </g>
+</svg>

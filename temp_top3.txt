@@ -1,0 +1,46 @@
+;
+    homeGroupLabel: string;
+    homeSections: NavHomeSection[];
+  };
+  problem: {
+    heading: string;
+    description: string;
+    cards: ProblemCard[];
+  };
+  plan: {
+    heading: string;
+    description: string;
+    steps: PlanStep[];
+  };
+  guide: {
+    heading: string;
+    empathy: string;
+    authority:
+      "For 12 years we have stood beside 150,000 children, women, and families thanks to over 60 trusted partners.",
+    images: [
+      { src: "/images/stories/amina.jpg", alt: "PCDF counselor sharing a warm conversation with a mother and her child" },
+      { src: "/images/stories/omar.jpg", alt: "Field officer visiting a family displaced by conflict" },
+      { src: "/images/stories/lina.jpg", alt: "Community workshop where children are drawing and laughing together" },
+    ],
+    quote: { text: string; attribution: string };
+    stats: string[];
+  };
+  success: {
+    heading: string;
+    description: string;
+    stories: Story[];
+  };
+  impact: {
+    heading: string;
+    description: string;
+    stats: ImpactStat[];
+  };
+  partners: {
+    heading: string;
+    description: string;
+    partners: Partner[];
+  };
+  cta: {
+    heading: string;
+    description: string;
+  
