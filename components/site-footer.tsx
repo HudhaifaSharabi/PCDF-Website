@@ -2,13 +2,24 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { Facebook, Instagram, Linkedin, Mail, MapPin, Phone } from "lucide-react";
+import {
+  Facebook,
+  Instagram,
+  Linkedin,
+  Mail,
+  MapPin,
+  Phone,
+} from "lucide-react";
 import { useLanguage } from "./language-provider";
 
 const socials = [
   { icon: Facebook, href: "https://facebook.com/PCDF", label: "Facebook" },
   { icon: Instagram, href: "https://instagram.com/PCDF", label: "Instagram" },
-  { icon: Linkedin, href: "https://linkedin.com/company/PCDF", label: "LinkedIn" },
+  {
+    icon: Linkedin,
+    href: "https://linkedin.com/company/PCDF",
+    label: "LinkedIn",
+  },
 ] as const;
 
 export function SiteFooter() {
@@ -102,13 +113,19 @@ export function SiteFooter() {
             </h3>
             <p className="flex items-center justify-center md:justify-start gap-2 text-sm text-white/80">
               <Phone className="h-4 w-4" />
-              <a href={`tel:${t.footer.contact.phone}`} className="hover:underline">
+              <a
+                href={`tel:${t.footer.contact.phone}`}
+                className="hover:underline"
+              >
                 {t.footer.contact.phone}
               </a>
             </p>
             <p className="flex items-center justify-center md:justify-start gap-2 text-sm text-white/80">
               <Mail className="h-4 w-4" />
-              <a href={`mailto:${t.footer.contact.email}`} className="hover:underline">
+              <a
+                href={`mailto:${t.footer.contact.email}`}
+                className="hover:underline"
+              >
                 {t.footer.contact.email}
               </a>
             </p>
@@ -120,29 +137,24 @@ export function SiteFooter() {
         </div>
 
         {/* Partners marquee */}
-        <div className="overflow-hidden">
-          <div className="animate-marquee flex gap-12">
-            {t.partners?.partners?.map((partner) => (
-              <Image
-                key={partner.name}
-                src={partner.logo}
-                alt={`${partner.name} logo`}
-                width={120}
-                height={60}
-                className="h-12 w-auto grayscale opacity-70 hover:opacity-100 hover:grayscale-0 transition"
-              />
-            ))}
-            {/* Duplicate for infinite loop */}
-            {t.partners?.partners?.map((partner) => (
-              <Image
-                key={partner.name + "-dup"}
-                src={partner.logo}
-                alt={`${partner.name} logo`}
-                width={120}
-                height={60}
-                className="h-12 w-auto grayscale opacity-70 hover:opacity-100 hover:grayscale-0 transition"
-              />
-            ))}
+        <div className="relative overflow-hidden">
+          <div className="flex animate-marquee whitespace-nowrap">
+            {[...t.partners.partners, ...t.partners.partners].map(
+              (partner, i) => (
+                <div
+                  key={partner.name + i}
+                  className="mx-6 flex items-center justify-center"
+                >
+                  <Image
+                    src={partner.logo}
+                    alt={`${partner.name} logo`}
+                    width={120}
+                    height={60}
+                    className="h-12 w-auto grayscale opacity-70 hover:opacity-100 hover:grayscale-0 transition"
+                  />
+                </div>
+              )
+            )}
           </div>
         </div>
 

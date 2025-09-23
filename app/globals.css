@@ -74,10 +74,11 @@ body.dark {
     transform: translateX(0%);
   }
   100% {
-    transform: translateX(-50%);
+    transform: translateX(-50%); /* يمر نصف الطول (لأننا مكررين العناصر) */
   }
 }
 
 .animate-marquee {
+  display: inline-flex;
   animation: marquee 25s linear infinite;
 }
