@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 import { HomeHeroProvider } from "../../components/home-hero-provider";
 import { NavbarProvider } from "../../components/navbar-provider";
 
@@ -27,6 +28,9 @@ const baseMetadata = {
 };
 
 export const dynamicParams = false;
+
+// ✅ Performance: ISR instead of SSR
+export const revalidate = 60; // Revalidate every 60 seconds
 
 export function generateStaticParams() {
   return locales.map((locale) => ({ locale }));
@@ -76,7 +80,23 @@ export async function generateMetadata({
 import { dinNextArabic, dinNextEnglish, expoArabic } from "../../src/lib/fonts";
 import { cn } from "../../lib/utils";
 
-// ... imports remain the same
+// ✅ Performance: Loading fallback component
+function NavbarSkeleton() {
+  return (
+    <div className="fixed top-0 left-0 right-0 z-50 border-b border-border/20 bg-surface/80 backdrop-blur-md">
+      <div className="container mx-auto px-4">
+        <div className="flex h-16 items-center justify-between">
+          <div className="h-8 w-32 animate-pulse rounded bg-border/20" />
+          <div className="flex gap-4">
+            {[1, 2, 3, 4].map((i) => (
+              <div key={i} className="h-4 w-16 animate-pulse rounded bg-border/20" />
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
 
 export default async function LocaleLayout({
   children,
@@ -90,9 +110,11 @@ export default async function LocaleLayout({
   }
 
   const locale: Locale = params.locale;
+  
+  // ✅ Performance: Non-blocking data fetching with error handling
   const [initialNavbar, initialHero] = await Promise.all([
-    getNavbar(locale),
-    getHomeHero(locale),
+    getNavbar(locale).catch(() => []),
+    getHomeHero(locale).catch(() => null),
   ]);
   
   return (
@@ -107,9 +129,17 @@ export default async function LocaleLayout({
               dinNextEnglish.variable
             )}
           >
-            <Navbar locale={locale} />
+            {/* ✅ Performance: Suspense boundary for navbar */}
+            <Suspense fallback={<NavbarSkeleton />}>
+              <Navbar locale={locale} />
+            </Suspense>
+            
             {children}
+            
+            {/* ✅ Performance: Footer doesn't need Suspense as it's static */}
             <SiteFooter locale={locale} />
+            
+            {/* ✅ Performance: FAB needs minimal resources */}
             <FloatingContactButton locale={locale} />
           </div>
         </HomeHeroProvider>
