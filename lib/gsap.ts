@@ -1,8 +1,23 @@
-import { gsap } from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
+let gsapPromise: Promise<(typeof import("gsap"))["gsap"]> | null = null;
 
-if (typeof window !== "undefined") {
-  gsap.registerPlugin(ScrollTrigger);
+export async function loadGsap() {
+  if (typeof window === "undefined") {
+    return null;
+  }
+
+  if (!gsapPromise) {
+    gsapPromise = (async () => {
+      const { gsap } = await import("gsap");
+      const { ScrollTrigger } = await import("gsap/ScrollTrigger");
+      gsap.registerPlugin(ScrollTrigger);
+      return gsap;
+    })();
+  }
+
+  try {
+    return await gsapPromise;
+  } catch {
+    gsapPromise = null;
+    return null;
+  }
 }
-
-export { gsap, ScrollTrigger };

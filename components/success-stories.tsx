@@ -5,6 +5,9 @@ import { motion, useInView } from "framer-motion";
 import Image from "next/image";
 import { useLanguage } from "./language-provider";
 import { cn } from "../lib/utils";
+import { withLocale } from "../lib/locale";
+import { SectionHeading } from "./ui/section-heading";
+import { SectionOrbs } from "./ui/section-orbs";
 
 export default function SuccessSectionV3() {
   const { language, direction } = useLanguage();
@@ -55,50 +58,25 @@ export default function SuccessSectionV3() {
   );
 
   const [percent, setPercent] = useState(54);
+  const ctaHref = withLocale(language, "/contact");
 
   return (
     <section
       id="success"
       dir={direction}
-      className="relative isolate min-h-screen overflow-hidden 
-                 bg-white text-darkBlue 
-                 dark:bg-slate-950 dark:text-white"
+      className="relative isolate min-h-screen 
+                 bg-surface/50 text-text"
       aria-label={language === "ar" ? "قسم النجاح" : "Success Section"}
     >
-      {/* خلفية Glow */}
-      <div
-        className="pointer-events-none absolute -top-40 -end-28 h-[28rem] w-[28rem] rounded-full 
-                      bg-cyan-400/25 blur-3xl dark:bg-cyan-400/15"
-      />
-      <div
-        className="pointer-events-none absolute -bottom-56 -start-36 h-[34rem] w-[34rem] rounded-full 
-                      bg-primary/30 blur-3xl dark:bg-primary/20"
-      />
+      <SectionOrbs />
 
       {/* العنوان */}
-      <div className="relative z-10 mx-auto max-w-6xl px-6 pt-16 text-center">
-        <motion.h2
-          initial={{ opacity: 0, y: 26 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.5 }}
-          transition={{ duration: 0.6 }}
-          className="text-4xl font-extrabold tracking-tight sm:text-5xl"
-        >
-          {copy.heading}
-        </motion.h2>
-        <motion.p
-          initial={{ opacity: 0, y: 8 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.5 }}
-          transition={{ duration: 0.6, delay: 0.08 }}
-          className="mx-auto mt-3 max-w-3xl text-slate-600 dark:text-slate-300"
-        >
-          {copy.sub}
-        </motion.p>
+      <div className="relative z-10 mx-auto w-full pt-16">
+        <SectionHeading title={copy.heading} description={copy.sub} />
       </div>
 
       {/* قبل / بعد */}
-      <div className="relative z-10 mx-auto mt-10 grid max-w-6xl grid-cols-1 gap-8 px-6">
+      <div className="relative z-10 mx-auto mt-12 w-full max-w-5xl px-6">
         <BeforeAfter
           percent={percent}
           setPercent={setPercent}
@@ -107,9 +85,6 @@ export default function SuccessSectionV3() {
           isRTL={isRTL}
         />
       </div>
-
-      {/* النتائج */}
-      <ResultsBar items={copy.kpis} cta={copy.cta} isRTL={isRTL} />
     </section>
   );
 }
@@ -130,12 +105,16 @@ function BeforeAfter({
   }% 100%, 0% 100%)`;
 
   return (
-    <div
-      className="relative h-[58vh] min-h-[420px] w-full overflow-hidden 
-                    rounded-[2rem] border 
-                    border-darkBlue/10 bg-darkBlue/5 
-                    shadow-2xl backdrop-blur-md
-                    dark:border-white/10 dark:bg-black/30"
+    <motion.div
+      initial={{ opacity: 0, scale: 0.95 }}
+      whileInView={{ opacity: 1, scale: 1 }}
+      whileHover={{ scale: 1.02 }}
+      transition={{ duration: 0.8 }}
+      className="relative h-[50vh] min-h-[400px] w-full overflow-hidden 
+                    rounded-[2rem] border-2 
+                    border-brand-primary/30 bg-surface/50 
+                    shadow-2xl shadow-brand-primary/10 backdrop-blur-md
+                    transition-all duration-500 hover:border-brand-primary/60 hover:shadow-brand-primary/30"
     >
       {/* قبل */}
       <div className="absolute inset-0">
@@ -145,12 +124,6 @@ function BeforeAfter({
           fill
           sizes="90vw"
           className="object-cover opacity-75 saturate-50"
-          priority
-        />
-        <Badge
-          label={beforeLabel}
-          align={isRTL ? "left" : "right"}
-          tone="muted"
         />
       </div>
 
@@ -166,12 +139,18 @@ function BeforeAfter({
           sizes="90vw"
           className="object-cover"
         />
-        <Badge
-          label={afterLabel}
-          align={isRTL ? "right" : "left"}
-          tone="accent"
-        />
+
       </div>
+
+      {/* Badges - Moved out to be always visible on top */}
+      <Badge
+        label={beforeLabel}
+        align={isRTL ? "left" : "right"}
+      />
+      <Badge
+        label={afterLabel}
+        align={isRTL ? "right" : "left"}
+      />
 
       {/* مقبض */}
       <div
@@ -179,12 +158,11 @@ function BeforeAfter({
         style={{ insetInlineStart: `${percent}%` }}
       >
         <div className="pointer-events-auto -ms-3 flex h-full w-6 items-center justify-center">
-          <div className="h-full w-[2px] bg-darkBlue/40 dark:bg-white/60" />
+          <div className="h-full w-[2px] bg-brand-primary/60 shadow-[0_0_10px_rgba(23,163,221,0.5)]" />
           <div
-            className="absolute rounded-full border 
-                          border-darkBlue/30 bg-darkBlue/10 text-darkBlue/90 
-                          dark:border-white/30 dark:bg-white/10 dark:text-white/90 
-                          px-2 py-1 text-[10px] font-semibold uppercase tracking-widest backdrop-blur"
+            className="absolute rounded-full border-2 
+                          border-brand-primary bg-surface/80 text-brand-primary shadow-lg shadow-brand-primary/20
+                          px-2 py-1 text-[10px] font-bold uppercase tracking-widest backdrop-blur-md"
           >
             {percent}%
           </div>
@@ -200,23 +178,17 @@ function BeforeAfter({
         onChange={(e) => setPercent(parseInt(e.target.value, 10))}
         className="absolute inset-0 h-full w-full cursor-ew-resize opacity-0"
       />
-    </div>
+    </motion.div>
   );
 }
 
 /** Badge */
-function Badge({ label, align = "left", tone = "accent" }: any) {
-  const toneClasses =
-    tone === "accent"
-      ? "border-cyan-400/50 bg-cyan-200/20 text-cyan-700 dark:border-cyan-300/50 dark:bg-cyan-300/15 dark:text-cyan-100"
-      : "border-darkBlue/30 bg-darkBlue/10 text-darkBlue/70 dark:border-white/30 dark:bg-white/10 dark:text-white/80";
-
+function Badge({ label, align = "left" }: any) {
   return (
     <div
       className={cn(
-        "absolute top-5 z-10 rounded-full border px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.25em] backdrop-blur",
-        toneClasses,
-        align === "left" ? "left-5" : "right-5"
+        "absolute top-6 z-20 rounded-full border border-white/20 bg-black/40 px-4 py-2 text-xs font-bold uppercase tracking-widest text-white shadow-lg backdrop-blur-md transition-transform duration-300 hover:scale-105",
+        align === "left" ? "left-6" : "right-6"
       )}
     >
       {label}
@@ -224,64 +196,7 @@ function Badge({ label, align = "left", tone = "accent" }: any) {
   );
 }
 
-/** Results Bar */
-function ResultsBar({ items, cta, isRTL }: any) {
-  const ref = useRef<HTMLDivElement | null>(null);
-  const inView = useInView(ref, { once: true, amount: 0.35 });
 
-  return (
-    <div className="relative z-10 mx-auto mt-10 max-w-6xl px-6 pb-20">
-      <div
-        ref={ref}
-        className="flex flex-col items-stretch gap-4 rounded-[1.5rem] border 
-                   border-darkBlue/10 bg-darkBlue/5 
-                   dark:border-white/10 dark:bg-white/5 
-                   p-4 backdrop-blur
-                   md:flex-row md:items-center md:justify-between"
-      >
-        <div className="grid flex-1 grid-cols-1 gap-3 sm:grid-cols-3">
-          {items.map((k: any, idx: number) => (
-            <motion.div
-              key={k.label}
-              initial={{ opacity: 0, y: 12 }}
-              animate={inView ? { opacity: 1, y: 0 } : {}}
-              transition={{ duration: 0.45, delay: idx * 0.08 }}
-              className="rounded-xl border 
-                         border-darkBlue/10 bg-darkBlue/5 
-                         dark:border-white/10 dark:bg-white/10 
-                         px-4 py-3 text-center"
-            >
-              <AnimatedNumber
-                value={k.value}
-                suffix={k.suffix ?? ""}
-                inView={inView}
-              />
-              <div className="mt-1 text-xs text-darkBlue/70 dark:text-slate-200">
-                {k.label}
-              </div>
-            </motion.div>
-          ))}
-        </div>
-
-        <motion.a
-          initial={{ opacity: 0, scale: 0.96 }}
-          animate={inView ? { opacity: 1, scale: 1 } : {}}
-          transition={{ duration: 0.35, delay: 0.25 }}
-          href="#cta"
-          className="group inline-flex items-center justify-center rounded-full border 
-                     border-cyan-400/40 bg-cyan-300/20 text-darkBlue 
-                     hover:bg-cyan-300/30 
-                     dark:border-cyan-300/40 dark:bg-cyan-400/15 dark:text-white 
-                     dark:hover:bg-cyan-400/25
-                     px-5 py-3 text-sm font-semibold shadow-sm transition"
-        >
-          <span className="me-1.5 inline-block h-2 w-2 rounded-full bg-cyan-400 group-hover:scale-125 transition" />
-          {cta}
-        </motion.a>
-      </div>
-    </div>
-  );
-}
 
 /** Animated Number */
 function AnimatedNumber({ value, suffix = "", inView, duration = 1000 }: any) {
@@ -308,7 +223,7 @@ function AnimatedNumber({ value, suffix = "", inView, duration = 1000 }: any) {
   }, [inView, value, duration]);
 
   return (
-    <div className="text-2xl font-extrabold text-cyan-600 dark:text-cyan-300">
+    <div className="text-2xl font-extrabold text-primary">
       {display.toLocaleString()}
       {suffix}
     </div>

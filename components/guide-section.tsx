@@ -98,9 +98,9 @@ export default function GuideSectionV2() {
   );
 
   const rails = {
-    rail: "from-slate-900/5 via-white/40 to-slate-900/5 dark:from-slate-900 dark:via-slate-900/50 dark:to-slate-900",
-    chip: "bg-white/80 dark:bg-white/10 border-white/40 dark:border-white/10 shadow-[0_10px_40px_-12px_rgba(0,0,0,0.3)]",
-    glow: "before:absolute before:-inset-1 before:rounded-[2rem] before:bg-gradient-to-r before:from-primary/20 before:to-cyan-400/20 before:blur-xl before:content-['']",
+    rail: "from-border/20 via-surface/60 to-border/20 dark:from-border/40 dark:via-surface/20 dark:to-border/40",
+    chip: "bg-surface/80 dark:bg-surface/10 border-border/40 dark:border-border/20 shadow-[0_10px_40px_-12px_rgb(var(--color-secondary-rgb)_/_0.3)]",
+    glow: "before:absolute before:-inset-1 before:rounded-[2rem] before:bg-gradient-to-r before:from-primary/20 before:to-secondary/20 before:blur-xl before:content-['']",
   } as const;
 
   return (
@@ -112,7 +112,7 @@ export default function GuideSectionV2() {
       {/* Background accents */}
       <div className="pointer-events-none absolute inset-0">
         <div className="absolute -top-24 -end-24 h-72 w-72 rounded-full bg-primary/10 blur-3xl" />
-        <div className="absolute -bottom-32 -start-24 h-96 w-96 rounded-full bg-cyan-400/10 blur-3xl" />
+        <div className="absolute -bottom-32 -start-24 h-96 w-96 rounded-full bg-secondary/10 blur-3xl" />
       </div>
 
       <div className="relative mx-auto grid max-w-7xl grid-cols-1 gap-16 px-6 lg:grid-cols-[0.9fr_1.1fr] lg:gap-20">
@@ -128,13 +128,13 @@ export default function GuideSectionV2() {
               <Sparkles className="h-4 w-4" />{" "}
               {language === "ar" ? "المرشد" : "The Guide"}
             </p>
-            <h2 className="text-3xl font-extrabold leading-tight text-slate-900 dark:text-white sm:text-4xl">
+            <h2 className="text-3xl font-extrabold leading-tight text-text sm:text-4xl">
               {guide.heading}
             </h2>
-            <p className="mt-4 text-base leading-relaxed text-slate-700 dark:text-slate-200">
+            <p className="mt-4 text-base leading-relaxed text-muted">
               {guide.empathy}
             </p>
-            <p className="mt-3 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+            <p className="mt-3 text-sm leading-relaxed text-muted">
               {guide.authority}
             </p>
 
@@ -186,16 +186,16 @@ export default function GuideSectionV2() {
                 )}
               >
                 {/* Accent line */}
-                <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-primary to-cyan-400" />
+                <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-primary to-secondary" />
                 <div className="flex items-start gap-4">
                   <div className="rounded-2xl bg-primary/15 p-3 text-primary">
                     <Icon className="h-6 w-6" />
                   </div>
                   <div>
-                    <h3 className="text-lg font-bold text-slate-900 dark:text-white">
+                    <h3 className="text-lg font-bold text-text">
                       {title}
                     </h3>
-                    <p className="mt-1 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+                    <p className="mt-1 text-sm leading-relaxed text-muted">
                       {desc}
                     </p>
                   </div>
@@ -227,7 +227,7 @@ export default function GuideSectionV2() {
             </p>
             <ul
               className={cn(
-                "grid gap-3 text-sm text-slate-700 dark:text-slate-200",
+                "grid gap-3 text-sm text-muted",
                 isRTL ? "pr-5" : "pl-5"
               )}
             >
@@ -264,9 +264,15 @@ export default function GuideSectionV2() {
               rails.chip
             )}
           >
-            <div className="absolute -inset-1 bg-[radial-gradient(ellipse_at_top_left,rgba(59,130,246,0.12),transparent_60%)]" />
+            <div
+              className="absolute -inset-1"
+              style={{
+                background:
+                  "radial-gradient(ellipse at top left, rgb(var(--color-primary-rgb) / 0.12), transparent 60%)",
+              }}
+            />
             <div className="relative">
-              <p className="text-lg font-semibold leading-relaxed text-slate-900 dark:text-white">
+              <p className="text-lg font-semibold leading-relaxed text-text">
                 {guide.quote?.text}
               </p>
               <span className="mt-2 block text-xs uppercase tracking-[0.3em] text-primary/80">

@@ -1,26 +1,43 @@
 ﻿"use client";
 
-import { motion } from "framer-motion";
 import Link from "next/link";
 import Image from "next/image";
 import { Button } from "./ui/button";
 import { LanguageToggle } from "./language-toggle";
 import { ThemeToggle } from "./theme-toggle";
 import { useLanguage } from "./language-provider";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { FocusEvent, KeyboardEvent } from "react";
 import { cn } from "../lib/utils";
 import { HeroSection, useHomeHero } from "./home-hero-provider";
+import type { Locale } from "../data/content"; // ✅ هذا فقط للـ type لو تحب، تقدر تشيله وتكتب "ar"|"en"
+import { isExternalHref, withLocale } from "../lib/locale";
+import { useNavbar } from "./navbar-provider";
+import type { NavbarItem } from "./navbar-provider";
 
-const MotionHeader = motion.header;
-
-export function Navbar() {
+export function Navbar({ locale }: { locale: Locale }) {
   const { t, direction } = useLanguage();
   const { activeSection, setActiveSection } = useHomeHero();
+
+  // ✅ API ONLY (لا يوجد fallback من أي data file)
+  const { items: apiItems } = useNavbar();
+
+  // اجعلها array آمنة دائمًا
+  const navItems = useMemo<NavbarItem[]>(() => {
+    return Array.isArray(apiItems) ? apiItems : [];
+  }, [apiItems]);
+
+  const [openDropdownId, setOpenDropdownId] = useState<string | null>(null);
   const [scrolled, setScrolled] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  // Home hero menu state
   const [heroMenuOpen, setHeroMenuOpen] = useState(false);
   const heroMenuRef = useRef<HTMLDivElement | null>(null);
   const heroCloseTimeoutRef = useRef<number | null>(null);
+
+  // Navbar dropdown hover state
+  const dropdownCloseTimeoutRef = useRef<number | null>(null);
 
   const openHeroMenu = useCallback(() => {
     if (heroCloseTimeoutRef.current) {
@@ -31,29 +48,12 @@ export function Navbar() {
   }, []);
 
   const scheduleHeroMenuClose = useCallback(() => {
-    if (heroCloseTimeoutRef.current) {
+    if (heroCloseTimeoutRef.current)
       window.clearTimeout(heroCloseTimeoutRef.current);
-    }
     heroCloseTimeoutRef.current = window.setTimeout(() => {
       setHeroMenuOpen(false);
       heroCloseTimeoutRef.current = null;
     }, 120);
-  }, []);
-
-  useEffect(() => {
-    return () => {
-      if (heroCloseTimeoutRef.current) {
-        window.clearTimeout(heroCloseTimeoutRef.current);
-        heroCloseTimeoutRef.current = null;
-      }
-    };
-  }, []);
-
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24);
-    onScroll();
-    window.addEventListener("scroll", onScroll);
-    return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
   const closeHeroMenu = useCallback(() => {
@@ -64,15 +64,55 @@ export function Navbar() {
     setHeroMenuOpen(false);
   }, []);
 
+  const openDropdown = useCallback((id: string) => {
+    if (dropdownCloseTimeoutRef.current) {
+      window.clearTimeout(dropdownCloseTimeoutRef.current);
+      dropdownCloseTimeoutRef.current = null;
+    }
+    setOpenDropdownId(id);
+  }, []);
+
+  const scheduleDropdownClose = useCallback(() => {
+    if (dropdownCloseTimeoutRef.current)
+      window.clearTimeout(dropdownCloseTimeoutRef.current);
+    dropdownCloseTimeoutRef.current = window.setTimeout(() => {
+      setOpenDropdownId(null);
+      dropdownCloseTimeoutRef.current = null;
+    }, 120);
+  }, []);
+
+  const closeDropdowns = useCallback(() => {
+    if (dropdownCloseTimeoutRef.current) {
+      window.clearTimeout(dropdownCloseTimeoutRef.current);
+      dropdownCloseTimeoutRef.current = null;
+    }
+    setOpenDropdownId(null);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (heroCloseTimeoutRef.current)
+        window.clearTimeout(heroCloseTimeoutRef.current);
+      if (dropdownCloseTimeoutRef.current)
+        window.clearTimeout(dropdownCloseTimeoutRef.current);
+    };
+  }, []);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    onScroll();
+    window.addEventListener("scroll", onScroll);
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
   const handleHeroChange = useCallback(
     (section: HeroSection) => {
-      if (section !== activeSection) {
-        setActiveSection(section);
-      }
+      if (section !== activeSection) setActiveSection(section);
+
       const topSection = document.getElementById("top");
-      if (topSection) {
+      if (topSection)
         topSection.scrollIntoView({ behavior: "smooth", block: "start" });
-      }
+
       closeHeroMenu();
     },
     [activeSection, closeHeroMenu, setActiveSection]
@@ -82,9 +122,7 @@ export function Navbar() {
     (event: FocusEvent<HTMLDivElement>) => {
       if (!heroMenuRef.current) return;
       const next = event.relatedTarget as Node | null;
-      if (next && heroMenuRef.current.contains(next)) {
-        return;
-      }
+      if (next && heroMenuRef.current.contains(next)) return;
       scheduleHeroMenuClose();
     },
     [scheduleHeroMenuClose]
@@ -104,129 +142,280 @@ export function Navbar() {
     [closeHeroMenu]
   );
 
+  const resolveNavbarHref = useCallback(
+    (href?: string) => {
+      if (!href) return "#";
+      if (isExternalHref(href)) return href;
+      if (href.startsWith("/")) return `/${locale}${href}`;
+      return href;
+    },
+    [locale]
+  );
+
+  useEffect(() => {
+    if (!openDropdownId) return;
+
+    const handlePointerDown = (event: MouseEvent) => {
+      const target = event.target as HTMLElement | null;
+      if (!target) return;
+      if (target.closest("[data-navbar-dropdown]")) return;
+      closeDropdowns();
+    };
+
+    document.addEventListener("mousedown", handlePointerDown);
+    return () => document.removeEventListener("mousedown", handlePointerDown);
+  }, [openDropdownId, closeDropdowns]);
+
   return (
-    <MotionHeader
-      initial={{ y: -60, opacity: 0 }}
-      animate={{ y: 0, opacity: 1 }}
-      transition={{ duration: 0.6, ease: "easeOut" }}
-      className={cn(
-        "fixed inset-x-0 top-0 z-50 px-6 py-4 transition-all",
-        scrolled
-          ? "backdrop-blur bg-white/80 shadow-lg dark:bg-[#060b1a]/80"
-          : "bg-transparent"
-      )}
+    <header
+      className="fixed inset-x-0 top-0 z-50 px-6 py-4"
       dir={direction}
     >
       <nav
-        className="mx-auto flex max-w-6xl items-center justify-between gap-6"
+        className={cn(
+          "mx-auto flex max-w-6xl items-center justify-between gap-6 rounded-3xl border border-white/10 bg-white/70 px-6 py-3 shadow-[0_16px_40px_rgba(15,23,42,0.12)] backdrop-blur dark:border-border/50 dark:bg-bg/70",
+          scrolled ? "translate-y-0" : "translate-y-0"
+        )}
         aria-label="Main navigation"
       >
         <Link
-          href="#top"
+          href={withLocale(locale, "#top")}
           className="flex items-center gap-2"
-          aria-label="PCDF logo"
+          aria-label="PCF logo"
         >
-          {/* Light mode logo */}
           <Image
             src="/logo-light.png"
-            alt="PCDF Logo"
+            alt="PCF Logo"
             width={120}
             height={120}
             className="block dark:hidden"
             priority
           />
-          {/* Dark mode logo */}
           <Image
             src="/logo-dark.png"
-            alt="PCDF Logo"
+            alt="PCF Logo"
             width={120}
             height={120}
             className="hidden dark:block"
             priority
           />
         </Link>
-        <div className="hidden items-center gap-6 text-sm font-medium lg:flex">
-          <div
-            ref={heroMenuRef}
-            className="relative"
-            onMouseEnter={openHeroMenu}
-            onMouseLeave={scheduleHeroMenuClose}
-            onFocus={openHeroMenu}
-            onBlur={handleMenuBlur}
-            onKeyDown={handleMenuKeyDown}
-          >
-            <button
-              type="button"
-              className="flex items-center gap-2 rounded-full bg-darkBlue/5 px-3 py-1 text-xs text-darkBlue/80 transition hover:bg-darkBlue/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-darkBlue/30 dark:bg-white/10 dark:text-gray-200 dark:hover:bg-white/20"
-              aria-haspopup="true"
-              aria-expanded={heroMenuOpen}
-            >
-              {t.nav.homeGroupLabel}
-            </button>
-            <div
-              className={cn(
-                "absolute left-1/2 mt-3 w-56 -translate-x-1/2 overflow-hidden rounded-2xl border border-darkBlue/10 bg-white/95 p-2 shadow-lg ring-1 ring-black/5 transition dark:border-white/10 dark:bg-slate-900/95",
-                heroMenuOpen
-                  ? "pointer-events-auto opacity-100 translate-y-0"
-                  : "pointer-events-none opacity-0 -translate-y-1"
-              )}
-            >
-              <ul
-                className="flex flex-col"
-                role="menu"
-                aria-label={t.nav.homeGroupLabel}
+
+        <div className="hidden items-center gap-5 text-sm font-semibold lg:flex">
+          {/* ✅ Dynamic navbar items (API ONLY) */}
+          {navItems.map((item) => {
+            const itemId = item.id ?? item.href ?? item.label ?? "navbar-item";
+            const isDropdown =
+              item.mode === "dropdown" && (item.children?.length ?? 0) > 0;
+
+            if (!isDropdown) {
+              const href = resolveNavbarHref(item.href);
+              const targetProps =
+                item.targetBlank === 1
+                  ? { target: "_blank", rel: "noopener noreferrer" }
+                  : {};
+
+              return (
+                <Link
+                  key={itemId}
+                  href={href}
+                  onClick={closeDropdowns}
+                  className="group relative text-muted transition hover:text-primary"
+                  {...targetProps}
+                >
+                  <span className="relative">
+                    {item.label}
+                    <span className="pointer-events-none absolute -bottom-2 left-1/2 h-1 w-1 -translate-x-1/2 rounded-full bg-primary opacity-0 transition group-hover:opacity-100" />
+                  </span>
+                </Link>
+              );
+            }
+
+            const isOpen = openDropdownId === itemId;
+
+            return (
+              <div
+                key={itemId}
+                className="relative"
+                data-navbar-dropdown
+                onMouseEnter={() => openDropdown(itemId)}
+                onMouseLeave={scheduleDropdownClose}
+                onFocus={() => openDropdown(itemId)}
+                onBlur={(e) => {
+                  const next = e.relatedTarget as Node | null;
+                  const root = e.currentTarget;
+                  if (next && root.contains(next)) return;
+                  scheduleDropdownClose();
+                }}
               >
-                {t.nav.homeSections.map((section) => (
-                  <li key={section.id}>
-                    <button
-                      type="button"
-                      role="menuitemradio"
-                      aria-checked={activeSection === section.id}
-                      onClick={() =>
-                        handleHeroChange(section.id as HeroSection)
-                      }
+                <button
+                  type="button"
+                  className="relative text-muted transition hover:text-primary"
+                  aria-haspopup="true"
+                  aria-expanded={isOpen}
+                  onClick={() => openDropdown(itemId)}
+                >
+                  <span className="relative">
+                    {item.label}
+                    <span
                       className={cn(
-                        "flex w-full items-center justify-between gap-2 rounded-xl px-4 py-2 text-left text-sm transition",
-                        activeSection === section.id
-                          ? "bg-darkBlue/5 font-semibold text-darkBlue dark:bg-white/10 dark:text-white"
-                          : "text-darkBlue/70 hover:bg-darkBlue/5 dark:text-gray-300 dark:hover:bg-white/10"
+                        "pointer-events-none absolute -bottom-2 left-1/2 h-1 w-1 -translate-x-1/2 rounded-full bg-primary transition",
+                        isOpen ? "opacity-100" : "opacity-0"
                       )}
-                    >
-                      <span>{section.label}</span>
-                      {activeSection === section.id && (
-                        <span
-                          className="size-2 rounded-full bg-primary"
-                          aria-hidden="true"
-                        />
-                      )}
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
-          {t.nav.links.map((link) => (
-            <Link
-              key={link.href}
-              href={link.href}
-              className="text-darkBlue/80 transition hover:text-darkBlue dark:text-gray-200 dark:hover:text-white"
-            >
-              {link.label}
-            </Link>
-          ))}
+                    />
+                  </span>
+                </button>
+
+                <div
+                  onMouseEnter={() => openDropdown(itemId)}
+                  onMouseLeave={scheduleDropdownClose}
+                  className={cn(
+                    "mt-2 w-56 overflow-hidden rounded-2xl border border-border/60 bg-surface/95 p-2 shadow-lg ring-1 ring-border/30 transition dark:border-border/30 dark:bg-surface/95 lg:absolute lg:left-1/2 lg:mt-3 lg:-translate-x-1/2",
+                    isOpen
+                      ? "pointer-events-auto opacity-100 translate-y-0"
+                      : "pointer-events-none opacity-0 -translate-y-1"
+                  )}
+                >
+                  <ul
+                    className="flex flex-col gap-1"
+                    role="menu"
+                    aria-label={item.label ?? "Submenu"}
+                  >
+                    {item.children?.map((child) => {
+                      const childId =
+                        child.id ?? child.href ?? child.label ?? itemId;
+                      const childHref = resolveNavbarHref(child.href);
+                      const childTargetProps =
+                        child.targetBlank === 1
+                          ? { target: "_blank", rel: "noopener noreferrer" }
+                          : {};
+
+                      return (
+                        <li key={childId}>
+                          <Link
+                            href={childHref}
+                            onClick={closeDropdowns}
+                            className="group flex w-full items-center gap-3 rounded-xl px-4 py-2 text-left text-sm transition text-muted hover:bg-primary/10 hover:text-text"
+                            {...childTargetProps}
+                          >
+                            <span className="flex h-6 w-6 items-center justify-center">
+                              <span className="h-2 w-2 rounded-full bg-primary/70 ring-2 ring-primary/20 transition group-hover:scale-110" />
+                            </span>
+                            <span className="flex-1">{child.label}</span>
+                          </Link>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </div>
+              </div>
+            );
+          })}
         </div>
+
         <div className="flex items-center gap-2">
           <LanguageToggle />
           <ThemeToggle />
           <Button
-            data-animate="nav-cta-donate"
             className="hidden text-sm lg:inline-flex"
-            href="#cta"
+            href={withLocale(locale, "/contact")}
           >
             {t.nav.donate}
           </Button>
+          {/* Mobile menu button */}
+          <button
+            type="button"
+            className="lg:hidden p-2 text-text hover:text-primary transition"
+            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+            aria-label="Toggle mobile menu"
+          >
+            <svg
+              className="w-6 h-6"
+              fill="none"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth="2"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+            >
+              {mobileMenuOpen ? (
+                <path d="M6 18L18 6M6 6l12 12" />
+              ) : (
+                <path d="M4 6h16M4 12h16M4 18h16" />
+              )}
+            </svg>
+          </button>
         </div>
       </nav>
-    </MotionHeader>
+
+      {/* Mobile menu drawer */}
+      {mobileMenuOpen && (
+        <div className="lg:hidden absolute inset-x-0 top-full z-40 bg-surface/95 backdrop-blur-lg border-t border-border/60 shadow-lg" dir={direction}>
+          <div className="max-w-6xl mx-auto px-6 py-4 space-y-3 max-h-[calc(100vh-100px)] overflow-y-auto">
+            {/* Navbar items */}
+            {navItems.map((item) => {
+              const itemId = item.id ?? item.href ?? item.label ?? "navbar-item";
+              const isDropdown = item.mode === "dropdown" && (item.children?.length ?? 0) > 0;
+
+              if (!isDropdown) {
+                const href = resolveNavbarHref(item.href);
+                const targetProps =
+                  item.targetBlank === 1
+                    ? { target: "_blank", rel: "noopener noreferrer" }
+                    : {};
+
+                return (
+                  <Link
+                    key={itemId}
+                    href={href}
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="block px-4 py-3 rounded-xl text-muted hover:bg-primary/10 hover:text-text transition"
+                    {...targetProps}
+                  >
+                    {item.label}
+                  </Link>
+                );
+              }
+
+              return (
+                <div key={itemId} className="space-y-1">
+                  <p className="px-4 py-2 font-semibold text-text">{item.label}</p>
+                  {item.children?.map((child) => {
+                    const childId = child.id ?? child.href ?? child.label ?? itemId;
+                    const childHref = resolveNavbarHref(child.href);
+                    const childTargetProps =
+                      child.targetBlank === 1
+                        ? { target: "_blank", rel: "noopener noreferrer" }
+                        : {};
+
+                    return (
+                      <Link
+                        key={childId}
+                        href={childHref}
+                        onClick={() => setMobileMenuOpen(false)}
+                        className="flex items-center gap-3 px-4 py-2 text-sm text-muted hover:bg-primary/10 hover:text-text transition rounded-xl"
+                        {...childTargetProps}
+                      >
+                        <span className="h-1.5 w-1.5 rounded-full bg-primary/70" />
+                        {child.label}
+                      </Link>
+                    );
+                  })}
+                </div>
+              );
+            })}
+
+            {/* Mobile donate button */}
+            <Button
+              className="w-full text-sm mt-4"
+              href={withLocale(locale, "/contact")}
+              onClick={() => setMobileMenuOpen(false)}
+            >
+              {t.nav.donate}
+            </Button>
+          </div>
+        </div>
+      )}
+    </header>
   );
 }

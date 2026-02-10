@@ -16,8 +16,14 @@ const LanguageContext = createContext<LanguageContextValue | undefined>(
   undefined
 );
 
-export function LanguageProvider({ children }: { children: React.ReactNode }) {
-  const [language, setLanguage] = useState<Locale>("en");
+export function LanguageProvider({
+  children,
+  locale,
+}: {
+  children: React.ReactNode;
+  locale: Locale;
+}) {
+  const [language, setLanguage] = useState<Locale>(locale);
 
   const direction: "ltr" | "rtl" = language === "ar" ? "rtl" : "ltr";
 
@@ -28,16 +34,11 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
   }, [direction, language]);
 
   useEffect(() => {
-    const stored = window.localStorage.getItem(
-      "PCDF-language"
-    ) as Locale | null;
-    if (stored && (stored === "en" || stored === "ar")) {
-      setLanguage(stored);
-    }
-  }, []);
+    setLanguage(locale);
+  }, [locale]);
 
   useEffect(() => {
-    window.localStorage.setItem("PCDF-language", language);
+    window.localStorage.setItem("PCF-language", language);
   }, [language]);
 
   const value = useMemo(() => {

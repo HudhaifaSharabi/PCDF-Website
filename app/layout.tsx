@@ -1,31 +1,31 @@
-import type { Metadata } from "next";
-import { Inter, Tajawal } from "next/font/google";
+import { headers } from "next/headers";
+// import { Inter } from "next/font/google";
 import "./globals.css";
-import { Providers } from "../components/providers";
 import { cn } from "../lib/utils";
+import { defaultLocale, isLocale } from "../lib/locale";
+import { LoadingProvider } from "../components/loading/LoadingProvider";
 
-const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
-
-export const metadata: Metadata = {
-  title: "PCDF | Humanitarian Relief & Empowerment",
-  description:
-    "PCDF is a humanitarian NGO providing emergency relief, healthcare, education, and protection programs for displaced families across the region.",
-};
+// const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 
 export default function RootLayout({
   children,
 }: {
   children: React.ReactNode;
-}) {
+  }) {
+  const headerList = headers();
+  const headerLocale = headerList.get("x-locale");
+  const locale =
+    headerLocale && isLocale(headerLocale) ? headerLocale : defaultLocale;
+  const direction = locale === "ar" ? "rtl" : "ltr";
+
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang={locale} dir={direction} suppressHydrationWarning>
       <body
         className={cn(
-          inter.variable,
-          "min-h-screen bg-white text-darkBlue antialiased dark:bg-[#060b1a]"
+          "min-h-screen bg-bg text-text antialiased"
         )}
       >
-        <Providers>{children}</Providers>
+        <LoadingProvider>{children}</LoadingProvider>
       </body>
     </html>
   );

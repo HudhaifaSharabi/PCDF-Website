@@ -189,7 +189,7 @@ const enContent: SiteContent = {
     description:
       "In Yemen, war has scarred minds as much as homes. PCF Yemen stands beside families, offering mental health care, child protection, and education that opens doors to a new beginning.",
     primaryCta: "Donate Now",
-    primaryCtaHref: "#cta",
+    primaryCtaHref: "/contact",
     secondaryCta: "Explore Programs",
     secondaryCtaHref: "#programs",
     trustNote: "Women-led • Licensed NGO • Transparent impact",
@@ -404,7 +404,7 @@ const enContent: SiteContent = {
       "Partnership & teamwork",
     ],
     quote: {
-      text: "“Through PCDF’s psychosocial sessions, I found a safe space that restored my confidence and hope.”",
+      text: "“Through PCF’s psychosocial sessions, I found a safe space that restored my confidence and hope.”",
       attribution: "Program beneficiary",
     },
   },
@@ -417,7 +417,7 @@ const enContent: SiteContent = {
         name: "Amina",
         role: "Mother",
         quote:
-          "PCDF connected me with counselling and cash support so I could keep my children in school and rebuild our routine.",
+          "PCF connected me with counselling and cash support so I could keep my children in school and rebuild our routine.",
         image: "/images/stories/amina.jpg",
       },
       {
@@ -475,7 +475,7 @@ const enContent: SiteContent = {
       address: "Office 5, Sana'a, Yemen",
     },
     followUs: "Follow us",
-    rights: "© 2025 PCDF. All rights reserved.",
+    rights: "© 2025 PCF. All rights reserved.",
     links: [
       {
         title: "Explore",
@@ -488,7 +488,7 @@ const enContent: SiteContent = {
       {
         title: "Get involved",
         links: [
-          { label: "Donate", href: "#cta" },
+          { label: "Donate", href: "/contact" },
           { label: "Partners", href: "#partners" },
           { label: "Volunteer", href: "mailto:info@pcfyemen.org" },
         ],
@@ -505,7 +505,7 @@ const arContent: SiteContent = {
     description:
       "في اليمن، لا تقتصر الجراح على البيوت المهدمة؛ بل على النفوس المرهقة أيضاً. تقف المؤسسة اليمنية للرعاية النفسية والتنموية (PCF) بجانب الأسر لتمنحهم الدعم النفسي، حماية أطفالهم، وتعليم يفتح أبواب المستقبل.",
     primaryCta: "تبرع الآن",
-    primaryCtaHref: "#cta",
+    primaryCtaHref: "/contact",
     secondaryCta: "اكتشف برامجنا",
     secondaryCtaHref: "#programs",
     trustNote: "منظمة نسائية مرخصة • شفافية وتقارير دورية",
@@ -796,7 +796,7 @@ const arContent: SiteContent = {
       {
         title: "شاركنا",
         links: [
-          { label: "تبرع", href: "#cta" },
+          { label: "تبرع", href: "/contact" },
           { label: "الشركاء", href: "#partners" },
           { label: "تطوع", href: "mailto:info@pcfyemen.org" },
         ],

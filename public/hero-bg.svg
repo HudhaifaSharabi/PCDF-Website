@@ -1,12 +1,12 @@
 <svg width="1920" height="1080" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg">
   <defs>
     <linearGradient id="a" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#0B1E3F" />
-      <stop offset="100%" stop-color="#00BBFF" />
+      <stop offset="0%" stop-color="#3A656E" />
+      <stop offset="100%" stop-color="#17A3DD" />
     </linearGradient>
     <radialGradient id="b" cx="30%" cy="20%" r="60%">
-      <stop offset="0%" stop-color="#73DCFF" stop-opacity="0.8" />
-      <stop offset="100%" stop-color="#00BBFF" stop-opacity="0" />
+      <stop offset="0%" stop-color="#17A3DD" stop-opacity="0.8" />
+      <stop offset="100%" stop-color="#17A3DD" stop-opacity="0" />
     </radialGradient>
   </defs>
   <rect width="1920" height="1080" fill="url(#a)" />
