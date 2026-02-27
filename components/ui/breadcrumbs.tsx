@@ -98,7 +98,7 @@ export function Breadcrumbs({
         <li>
           <Link
             href={`/${locale}`}
-            className="flex items-center gap-1 text-on-primary transition-colors bg-gradient-to-l from-secondary to-primary px-3 py-1.5 rounded-lg shadow-sm hover:opacity-90"
+            className="flex items-center gap-1.5 text-muted hover:text-primary transition-colors hover:underline hover:underline-offset-4"
           >
             <Home className="w-4 h-4" />
             <span className="sr-only">{t.home}</span>
@@ -114,7 +114,7 @@ export function Breadcrumbs({
             <Separator className={cn("w-4 h-4 text-border")} />
             
             {isLast ? (
-              <span className="text-primary font-bold bg-primary/10 px-3 py-1.5 rounded-lg border border-primary/20 truncate max-w-[200px] md:max-w-xs">
+              <span className="text-primary font-medium truncate max-w-[200px] md:max-w-xs">
                 {crumb.label}
               </span>
             ) : (

@@ -7,6 +7,7 @@ import { motion, useReducedMotion } from "framer-motion";
 import type { AboutContent } from "../../../src/lib/server/get-about";
 import { withLocale } from "../../../lib/locale";
 import { Breadcrumbs } from "../../../components/ui/breadcrumbs";
+import AboutShowcaseSection from "../../../components/about-showcase-section";
 
 type HeroImage = { id: string; src: string; alt: string };
 
@@ -186,7 +187,7 @@ export default function AboutPageClient({
     >
       {/* HERO: heavy visual */}
       <section className="relative overflow-hidden border-b border-border/60">
-        <div className="relative h-[72vh] min-h-[520px] w-full">
+        <div className="relative h-[65vh] min-h-[480px] w-full">
           <Image
             src={heroImage.src}
             alt={heroImage.alt || title}
@@ -195,23 +196,22 @@ export default function AboutPageClient({
             sizes="100vw"
             className="object-cover"
           />
-          <div className="absolute inset-0 bg-gradient-to-b from-black/65 via-black/35 to-bg/95" />
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,rgb(var(--color-primary-rgb)/0.35)_0%,transparent_55%)]" />
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_85%_25%,rgb(var(--color-secondary-rgb)/0.25)_0%,transparent_60%)]" />
+          <div className="absolute inset-0 bg-gradient-to-t from-bg via-bg/80 to-transparent" />
+          <div className="absolute inset-0 bg-brand-primary/20 mix-blend-multiply" />
         </div>
 
-        <div className="absolute inset-0">
+        <div className="absolute inset-0 z-10">
           <Container>
             <motion.div
               initial="hidden"
               animate="show"
               variants={stagger}
               className={cn(
-                "flex h-[72vh] min-h-[520px] flex-col justify-end pb-10 sm:pb-14",
-                isRtl ? "text-right" : "text-left",
+                "flex h-[65vh] min-h-[480px] flex-col justify-end pb-12 sm:pb-16",
+                isRtl ? "text-right items-start" : "text-left items-start",
               )}
             >
-              <div className="mb-4">
+              <div className="mb-6">
                 <Breadcrumbs
                   locale={locale}
                   items={[{ label: aboutCrumbLabel, href: `/${locale}/about` }]}
@@ -220,15 +220,15 @@ export default function AboutPageClient({
               </div>
               <motion.div
                 variants={fade}
-                className="inline-flex w-fit items-center gap-2 rounded-full border border-white/15 bg-white/10 px-4 py-2 text-xs font-semibold text-white/80 backdrop-blur"
+                className="inline-flex items-center gap-2 rounded-full border border-brand-primary/20 bg-brand-primary/10 px-4 py-2 text-xs font-bold uppercase tracking-widest text-brand-primary backdrop-blur-md"
               >
-                <span className="h-2 w-2 rounded-full bg-primary" />
+                <span className="h-2 w-2 rounded-full bg-brand-secondary animate-pulse" />
                 {locale === "ar" ? "نبذة عن المؤسسة" : "Institution overview"}
               </motion.div>
 
               <motion.h1
                 variants={fadeUp}
-                className="mt-4 max-w-3xl text-3xl font-bold leading-tight tracking-tight text-white sm:text-5xl"
+                className="mt-6 max-w-4xl text-4xl font-extrabold leading-tight tracking-tight text-text sm:text-5xl lg:text-7xl"
               >
                 {title}
               </motion.h1>
@@ -236,131 +236,25 @@ export default function AboutPageClient({
               {subtitle ? (
                 <motion.p
                   variants={fadeUp}
-                  className="mt-4 max-w-2xl text-base leading-8 text-white/80 sm:text-lg"
+                  className="mt-6 max-w-2xl text-lg leading- relaxed text-muted/90 sm:text-xl"
                 >
                   {subtitle}
                 </motion.p>
               ) : null}
-
-              <motion.div
-                variants={fadeUp}
-                className={cn(
-                  "mt-7 flex flex-wrap items-center gap-3",
-                  isRtl ? "justify-end" : "justify-start",
-                )}
-              ></motion.div>
             </motion.div>
           </Container>
         </div>
       </section>
 
       {/* Who we are */}
-      <section className="bg-surface/40 py-14 sm:py-20">
-        <Container>
-          <motion.div
-            initial="hidden"
-            whileInView="show"
-            viewport={{ once: true, margin: "-80px" }}
-            variants={stagger}
-            className="grid gap-8 lg:grid-cols-2 lg:items-center"
-          >
-            <motion.div
-              variants={fadeUp}
-              className={cn(
-                isRtl
-                  ? "order-2 lg:order-1 text-right"
-                  : "order-2 lg:order-1 text-left",
-              )}
-            >
-              <SectionHeader title={storyHeading} desc={about.description} />
-              <div className="rounded-3xl border border-primary/20 bg-gradient-to-br from-primary/10 via-surface/80 to-secondary/10 p-7 shadow-card ring-1 ring-primary/10 transition hover:-translate-y-1 hover:shadow-2xl">
-                {storyHtml ? (
-                  <RichText html={storyHtml} className={bodyFontClass} />
-                ) : (
-                  <p className="text-base leading-8 text-muted sm:text-lg">
-                    {aboutFallback}
-                  </p>
-                )}
-              </div>
-            </motion.div>
-
-            <motion.div
-              variants={fadeUp}
-              className={cn(
-                "group relative",
-                isRtl ? "order-1 lg:order-2" : "order-1 lg:order-2",
-              )}
-            >
-              <div className="relative">
-                <div className="relative aspect-[16/12] w-full">
-                  {stackOrder.map((img, idx) => {
-                    const rotations = [0, -5, 4, -3];
-                    const offsets = [0, 10, -8, 6];
-                    const scales = [1, 0.98, 0.96, 0.94];
-                    const zIndex = stackOrder.length - idx;
-                    const isTop = idx === 0;
-
-                    return (
-                      <motion.div
-                        key={img.id}
-                        className="absolute inset-0 cursor-pointer overflow-hidden rounded-3xl border border-border/60 bg-transparent shadow-none"
-                        style={{ zIndex }}
-                        animate={
-                          reduce
-                            ? undefined
-                            : {
-                                rotate: rotations[idx] ?? 0,
-                                y: offsets[idx] ?? 0,
-                                scale: scales[idx] ?? 1,
-                              }
-                        }
-                        transition={{ duration: 0.4, ease }}
-                        whileHover={
-                          reduce || !isTop
-                            ? undefined
-                            : { y: -8, rotate: isRtl ? -1 : 1 }
-                        }
-                        onClick={() =>
-                          setActiveIndex(
-                            (current) => (current + 1) % stackImages.length,
-                          )
-                        }
-                      >
-                        <Image
-                          src={img.src}
-                          alt={img.alt || title}
-                          fill
-                          sizes="(min-width: 1024px) 520px, 92vw"
-                          className={cn(
-                            "object-cover transition duration-500",
-                            isTop && "group-hover:scale-[1.03]",
-                          )}
-                        />
-                        {isTop ? (
-                          <div className="absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-transparent" />
-                        ) : null}
-                      </motion.div>
-                    );
-                  })}
-                </div>
-                <div
-                  className={cn("absolute top-4", isRtl ? "right-4" : "left-4")}
-                >
-                  <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-2 text-xs font-semibold text-white/85 backdrop-blur">
-                    <span className="h-2 w-2 rounded-full bg-primary" />
-                    {locale === "ar" ? "هوية مؤسسية" : "Institutional"}
-                  </div>
-                </div>
-              </div>
-            </motion.div>
-          </motion.div>
-        </Container>
-      </section>
+      <AboutShowcaseSection content={content} locale={locale} hideButton />
 
       {/* Vision / Mission */}
-      <section className="relative overflow-hidden py-14 sm:py-20">
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_15%_15%,rgb(var(--color-primary-rgb)/0.22)_0%,transparent_55%),radial-gradient(circle_at_85%_20%,rgb(var(--color-secondary-rgb)/0.22)_0%,transparent_55%)]" />
-        <div className="absolute inset-0 bg-gradient-to-b from-bg via-surface/60 to-bg" />
+      <section className="relative overflow-hidden py-20 sm:py-32">
+        <div className="absolute inset-0 bg-surface/30" />
+        {/* Decorative Orbs */}
+        <div className="absolute -left-40 top-20 h-96 w-96 rounded-full bg-brand-primary/10 blur-3xl" />
+        <div className="absolute -right-40 bottom-20 h-96 w-96 rounded-full bg-brand-secondary/10 blur-3xl" />
 
         <Container>
           <motion.div
@@ -370,90 +264,88 @@ export default function AboutPageClient({
             variants={stagger}
             className={cn(isRtl ? "text-right" : "text-left")}
           >
-            <header className="mb-8 p-5 text-text sm:mb-10 sm:p-6">
-              <h2 className="mt-4 text-3xl font-extrabold tracking-tight text-text drop-shadow-sm sm:text-4xl">
-                {locale === "ar" ? "الرؤية والرسالة" : "Vision & Mission"}
+            <header className="mb-12 text-center sm:mb-16">
+              <h2 className="text-3xl font-extrabold tracking-tight text-text sm:text-5xl">
+                {locale === "ar" ? "رؤيتنا ورسالتنا" : "Our Vision & Mission"}
               </h2>
-              <p className="mt-3 max-w-2xl text-base leading-7 text-text drop-shadow-sm">
+              <p className="mx-auto mt-4 max-w-2xl text-lg text-muted">
                 {locale === "ar"
-                  ? "قسم واضح بنصوص مقروءة ولمسات براند."
-                  : "Clear copy with brand-led accents."}
+                  ? "نعمل برؤية واضحة ورسالة نبيلة لتمكين المجتمعات."
+                  : "Empowering communities with a clear vision and noble mission."}
               </p>
             </header>
 
-            <div className="grid gap-6 lg:grid-cols-2">
+            <div className="grid gap-8 lg:grid-cols-2">
+              {/* Vision Card */}
               <motion.div
                 variants={fadeUp}
-                whileHover={{ y: -6 }}
-                transition={{ duration: 0.2 }}
+                whileHover={{ y: -8 }}
+                transition={{ duration: 0.3 }}
                 className={cn(
-                  "relative overflow-hidden rounded-[28px] border border-primary/30 bg-white p-7 shadow-[0_20px_60px_rgba(15,23,42,0.12)] transition hover:shadow-[0_25px_70px_rgba(15,23,42,0.18)]",
+                  "group relative overflow-hidden rounded-[2.5rem] border border-border/50 bg-white/60 p-10 shadow-lg backdrop-blur-xl transition-all hover:border-brand-primary/40 hover:shadow-2xl dark:bg-surface/40",
                   isRtl ? "text-right" : "text-left",
                 )}
               >
-                <div className="absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r from-primary to-secondary" />
+                <div className="absolute inset-x-0 top-0 h-2 bg-brand-primary transition-all duration-300 group-hover:h-3" />
                 <div
                   className={cn(
-                    "flex items-center gap-4",
-                    isRtl
-                      ? "flex-row-reverse justify-end text-right"
-                      : "flex-row",
+                    "mb-8 flex items-center gap-6",
+                    isRtl ? "flex-row" : "flex-row",
                   )}
                 >
-                  <div className={cn(isRtl ? "text-right" : "text-left")}>
-                    <div className="text-xl font-bold text-text">
-                      {vision.title}
-                    </div>
-                    <div className="text-sm font-semibold text-primary">
-                      {vision.subtitle}
-                    </div>
-                  </div>
-                  <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary text-on-primary shadow-card">
+                  <span className="flex h-20 w-20 shrink-0 items-center justify-center rounded-3xl bg-brand-primary/10 text-brand-primary transition-colors group-hover:bg-brand-primary group-hover:text-white">
                     <IconImage
-                      src={vision.icon?.src}
+                      src={vision.icon?.src || "/images/problem/protection.svg"}
                       alt={vision.icon?.alt || vision.title}
                     />
                   </span>
+                  <div>
+                    <h3 className="text-sm font-bold uppercase tracking-wider text-brand-primary">
+                      {vision.subtitle || (locale === "ar" ? "الرؤية" : "Vision")}
+                    </h3>
+                    <h4 className="mt-1 text-2xl font-bold text-text sm:text-3xl">
+                      {vision.title}
+                    </h4>
+                  </div>
                 </div>
-                <p className="mt-5 text-base leading-8 text-text/80 sm:text-lg">
+                <p className="text-lg leading-relaxed text-muted/90">
                   {vision.text || "—"}
                 </p>
               </motion.div>
 
+              {/* Mission Card */}
               <motion.div
                 variants={fadeUp}
-                whileHover={{ y: -6 }}
-                transition={{ duration: 0.2 }}
+                whileHover={{ y: -8 }}
+                transition={{ duration: 0.3 }}
                 className={cn(
-                  "relative overflow-hidden rounded-[28px] border border-secondary/30 bg-white p-7 shadow-[0_20px_60px_rgba(15,23,42,0.12)] transition hover:shadow-[0_25px_70px_rgba(15,23,42,0.18)]",
+                  "group relative overflow-hidden rounded-[2.5rem] border border-border/50 bg-white/60 p-10 shadow-lg backdrop-blur-xl transition-all hover:border-brand-secondary/40 hover:shadow-2xl dark:bg-surface/40",
                   isRtl ? "text-right" : "text-left",
                 )}
               >
-                <div className="absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r from-secondary to-primary" />
+                <div className="absolute inset-x-0 top-0 h-2 bg-brand-secondary transition-all duration-300 group-hover:h-3" />
                 <div
                   className={cn(
-                    "flex items-center gap-4",
-                    isRtl
-                      ? "flex-row-reverse justify-end text-right"
-                      : "flex-row",
+                    "mb-8 flex items-center gap-6",
+                    isRtl ? "flex-row" : "flex-row",
                   )}
                 >
-                  <div className={cn(isRtl ? "text-right" : "text-left")}>
-                    <div className="text-xl font-bold text-text">
-                      {mission.title}
-                    </div>
-                    <div className="text-sm font-semibold text-secondary">
-                      {mission.subtitle}
-                    </div>
-                  </div>
-                  <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-secondary text-on-primary shadow-card">
+                  <span className="flex h-20 w-20 shrink-0 items-center justify-center rounded-3xl bg-brand-secondary/10 text-brand-secondary transition-colors group-hover:bg-brand-secondary group-hover:text-white">
                     <IconImage
-                      src={mission.icon?.src}
+                      src={mission.icon?.src || "/images/problem/education.svg"}
                       alt={mission.icon?.alt || mission.title}
                     />
                   </span>
+                  <div>
+                    <h3 className="text-sm font-bold uppercase tracking-wider text-brand-secondary">
+                      {mission.subtitle || (locale === "ar" ? "الرسالة" : "Mission")}
+                    </h3>
+                    <h4 className="mt-1 text-2xl font-bold text-text sm:text-3xl">
+                      {mission.title}
+                    </h4>
+                  </div>
                 </div>
-                <p className="mt-5 text-base leading-8 text-text/80 sm:text-lg">
+                <p className="text-lg leading-relaxed text-muted/90">
                   {mission.text || "—"}
                 </p>
               </motion.div>
@@ -463,7 +355,7 @@ export default function AboutPageClient({
       </section>
 
       {/* Values system grid */}
-      <section className="py-14 sm:py-20">
+      <section className="py-20 sm:py-32 bg-surface/20">
         <Container>
           <motion.div
             initial="hidden"
@@ -471,80 +363,79 @@ export default function AboutPageClient({
             viewport={{ once: true, margin: "-80px" }}
             variants={stagger}
           >
-            <SectionHeader
-              title={locale === "ar" ? "القيم" : "Values"}
-              desc={
-                locale === "ar"
-                  ? "مبادئ تشغيل — ليست شعارات."
-                  : "Operating principles — not slogans."
-              }
-            />
+            <div className="mb-16 text-center">
+              <h2 className="text-3xl font-extrabold tracking-tight text-text sm:text-5xl">
+                {locale === "ar" ? "أسس وقيم عملنا" : "Our Core Values"}
+              </h2>
+              <p className="mx-auto mt-4 max-w-2xl text-lg text-muted">
+                {locale === "ar"
+                  ? "المبادئ التي تقود كل قرار نتخذه وكل مشروع ننفذه."
+                  : "The principles that drive every decision we make and every project we undertake."}
+              </p>
+            </div>
 
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {(values.length ? values : [{ title: "—", description: "" }])
                 .slice(0, 9)
-                .map((item, idx) => (
-                  <motion.div
-                    key={`${item.title}-${idx}`}
-                    variants={fadeUp}
-                    whileHover={{ y: -4 }}
-                    transition={{ duration: 0.18 }}
-                    className={cn(
-                      "relative overflow-hidden rounded-3xl border bg-white p-6 shadow-card transition hover:-translate-y-1 hover:shadow-[0_20px_50px_rgba(15,23,42,0.12)]",
-                      idx % 2 === 0
-                        ? "border-primary/30 ring-1 ring-primary/10"
-                        : "border-secondary/30 ring-1 ring-secondary/10",
-                    )}
-                  >
-                    <div
+                .map((item, idx) => {
+                  const isPrimary = idx % 2 === 0;
+                  return (
+                    <motion.div
+                      key={`${item.title}-${idx}`}
+                      variants={fadeUp}
+                      whileHover={{ y: -5 }}
+                      transition={{ duration: 0.2 }}
                       className={cn(
-                        "absolute inset-x-0 top-0 h-1.5",
-                        idx % 2 === 0
-                          ? "bg-gradient-to-r from-primary to-secondary"
-                          : "bg-gradient-to-r from-secondary to-primary",
-                      )}
-                    />
-                    <div
-                      className={cn(
-                        "flex items-start gap-3",
-                        isRtl ? "flex-row" : "flex-row",
+                        "group relative overflow-hidden rounded-[2rem] border bg-white p-8 shadow-sm transition-all hover:shadow-xl dark:bg-surface/30",
+                        isPrimary
+                          ? "border-brand-primary/20 hover:border-brand-primary/50"
+                          : "border-brand-secondary/20 hover:border-brand-secondary/50",
                       )}
                     >
-                      <span
+                      <div
                         className={cn(
-                          "mt-0.5 flex h-11 w-11 items-center justify-center rounded-2xl text-on-primary shadow-card",
-                          idx % 2 === 0 ? "bg-primary" : "bg-secondary",
+                          "absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-5",
+                          isPrimary ? "bg-brand-primary" : "bg-brand-secondary"
                         )}
-                      >
-                        <IconImage
-                          src={item.icon?.src}
-                          alt={item.icon?.alt || item.title}
-                        />
-                      </span>
-                      <div>
+                      />
+                      
+                      <div className="relative z-10 flex flex-col items-center text-center">
+                        <span
+                          className={cn(
+                            "mb-6 flex h-16 w-16 items-center justify-center rounded-3xl text-3xl shadow-sm transition-transform duration-300 group-hover:scale-110 group-hover:rotate-3",
+                            isPrimary 
+                              ? "bg-brand-primary/10 text-brand-primary" 
+                              : "bg-brand-secondary/10 text-brand-secondary",
+                          )}
+                        >
+                          <IconImage
+                            src={item.icon?.src || "/images/problem/health.svg"}
+                            alt={item.icon?.alt || item.title}
+                          />
+                        </span>
+                        
                         <div
                           className={cn(
-                            "text-sm font-semibold text-text",
+                            "mb-3 text-xl font-bold text-text",
                             headingFontClass,
                           )}
                         >
                           {item.title || (locale === "ar" ? "قيمة" : "Value")}
                         </div>
-                        <div className="mt-2 text-sm leading-7 text-muted">
+                        <div className="text-base leading-relaxed text-muted/90">
                           {item.description || "—"}
                         </div>
                       </div>
-                    </div>
-                  </motion.div>
-                ))}
+                    </motion.div>
+                  );
+                })}
             </div>
           </motion.div>
         </Container>
       </section>
 
       {/* Goals section */}
-      <section className="relative overflow-hidden bg-surface/40 py-14 sm:py-20">
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_10%,rgb(var(--color-primary-rgb)/0.18)_0%,transparent_55%),radial-gradient(circle_at_85%_30%,rgb(var(--color-secondary-rgb)/0.18)_0%,transparent_60%)]" />
+      <section className="relative overflow-hidden bg-brand-primary/5 py-20 sm:py-32">
         <Container>
           <motion.div
             initial="hidden"
@@ -553,53 +444,57 @@ export default function AboutPageClient({
             variants={stagger}
             className="relative"
           >
-            <header className="mb-8 sm:mb-10">
-              <h2 className="mt-4 text-3xl font-extrabold tracking-tight text-text sm:text-4xl">
+            <header className="mb-12 text-center sm:mb-16">
+              <h2 className="text-3xl font-extrabold tracking-tight text-text sm:text-5xl">
                 {locale === "ar"
                   ? "أهداف واضحة وقابلة للقياس"
-                  : "Focused, measurable objectives"}
+                  : "Focused, Measurable Objectives"}
               </h2>
-              <p className="mt-3 max-w-3xl text-base leading-7 text-text/70">
+              <p className="mx-auto mt-4 max-w-2xl text-lg text-muted">
                 {locale === "ar"
-                  ? "تصميم جديد يبرز الهدف الأكبر ويعرض باقي الأهداف كبطاقات دقيقة وسهلة القراءة."
-                  : "A fresh layout that highlights the primary objective and presents the rest as compact, readable cards."}
+                  ? "نقاط تركيزنا لتحقيق التأثير المستدام."
+                  : "Our focus areas to drive sustainable impact."}
               </p>
             </header>
 
-            <div className="grid gap-6 lg:grid-cols-[0.95fr_1.05fr] lg:items-start">
+            <div className="grid gap-8 lg:grid-cols-12 lg:items-start">
+              {/* Primary Goal */}
               <motion.div
                 variants={fadeUp}
-                className="relative overflow-hidden rounded-[32px] border border-primary/30 bg-white p-8 shadow-[0_30px_80px_rgba(15,23,42,0.12)]"
+                className="relative overflow-hidden rounded-[2.5rem] border border-brand-primary/20 bg-brand-primary p-10 text-white shadow-xl lg:col-span-5"
               >
-                <div className="absolute inset-x-0 top-0 h-2 bg-gradient-to-r from-primary to-secondary" />
+                <div className="absolute inset-x-0 top-0 h-2 bg-white/20" />
+                <div className="absolute -right-20 -top-20 h-64 w-64 rounded-full bg-white/10 blur-3xl" />
+                
                 <div
                   className={cn(
-                    "flex items-center gap-4",
-                    isRtl ? "flex-row" : "flex-row",
+                    "relative z-10 flex flex-col gap-6",
+                    isRtl ? "text-right" : "text-left",
                   )}
                 >
-                  <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-primary text-on-primary shadow-card">
+                  <span className="flex h-16 w-16 items-center justify-center rounded-2xl bg-white text-brand-primary shadow-lg">
                     <IconImage
-                      src={featuredGoal?.icon?.src}
+                      src={featuredGoal?.icon?.src || "/images/problem/protection.svg"}
                       alt={featuredGoal?.icon?.alt || featuredGoal?.title}
                     />
                   </span>
-                  <div className={cn(isRtl ? "text-right" : "text-left")}>
-                    <div className="text-sm font-semibold text-primary">
-                      {locale === "ar" ? "هدف محوري" : "Primary objective"}
+                  <div>
+                    <div className="mb-2 text-sm font-bold uppercase tracking-wider text-white/80">
+                      {locale === "ar" ? "الهدف المحوري" : "Primary Objective"}
                     </div>
-                    <div className="text-2xl font-bold text-text">
+                    <div className="text-3xl font-bold leading-tight sm:text-4xl">
                       {featuredGoal?.title ||
                         (locale === "ar" ? "الهدف الأهم" : "Featured goal")}
                     </div>
                   </div>
+                  <p className="text-lg leading-relaxed text-white/90">
+                    {featuredGoal?.description || "—"}
+                  </p>
                 </div>
-                <p className="mt-5 text-base leading-8 text-text/80 sm:text-lg">
-                  {featuredGoal?.description || "—"}
-                </p>
               </motion.div>
 
-              <div className="grid gap-4 sm:grid-cols-2">
+              {/* Other Goals Grid */}
+              <div className="grid gap-4 sm:grid-cols-2 lg:col-span-7">
                 {(remainingGoals.length
                   ? remainingGoals
                   : [{ title: "", description: "—" }]
@@ -609,52 +504,30 @@ export default function AboutPageClient({
                     <motion.div
                       key={`${goal.title}-${idx}`}
                       variants={fadeUp}
-                      whileHover={{ y: -6 }}
+                      whileHover={{ scale: 1.02 }}
                       transition={{ duration: 0.2 }}
-                      className={cn(
-                        "relative overflow-hidden rounded-2xl border bg-white p-5 shadow-[0_16px_40px_rgba(15,23,42,0.08)]",
-                        idx % 2 === 0
-                          ? "border-primary/25 ring-1 ring-primary/10"
-                          : "border-secondary/25 ring-1 ring-secondary/10",
-                      )}
+                      className="group relative flex flex-col justify-between overflow-hidden rounded-3xl border border-border/60 bg-white p-6 shadow-sm transition-all hover:border-brand-primary/30 hover:shadow-lg dark:bg-surface/50"
                     >
-                      <div
-                        className={cn(
-                          "absolute inset-x-0 top-0 h-1",
-                          idx % 2 === 0
-                            ? "bg-gradient-to-r from-primary to-secondary"
-                            : "bg-gradient-to-r from-secondary to-primary",
-                        )}
-                      />
-                      <div
-                        className={cn(
-                          "flex items-start gap-3",
-                          isRtl ? "flex-row-reverse" : "flex-row",
-                        )}
-                      >
-                        <span
+                      <div className="mb-4 flex items-center justify-between">
+                        <span className="flex h-10 w-10 items-center justify-center rounded-full bg-brand-primary/10 text-sm font-bold text-brand-primary transition-colors group-hover:bg-brand-primary group-hover:text-white">
+                          0{idx + 2}
+                        </span>
+                      </div>
+                      
+                      <div>
+                        <div
                           className={cn(
-                            "mt-0.5 flex h-8 w-8 items-center justify-center rounded-full text-xs font-bold text-on-primary shadow-card",
-                            idx % 2 === 0 ? "bg-primary" : "bg-secondary",
+                            "mb-2 text-lg font-bold text-text",
+                            headingFontClass,
                           )}
                         >
-                          {idx + 2}
-                        </span>
-                        <div className="min-w-0">
-                          <div
-                            className={cn(
-                              "text-sm font-semibold text-text",
-                              headingFontClass,
-                            )}
-                          >
-                            {goal.title ||
-                              (locale === "ar"
-                                ? `هدف رقم ${idx + 2}`
-                                : `Goal ${idx + 2}`)}
-                          </div>
-                          <div className="mt-1 text-sm leading-6 text-text/70">
-                            {goal.description || "—"}
-                          </div>
+                          {goal.title ||
+                            (locale === "ar"
+                              ? `هدف رقم ${idx + 2}`
+                              : `Goal ${idx + 2}`)}
+                        </div>
+                        <div className="text-sm leading-relaxed text-muted/90">
+                          {goal.description || "—"}
                         </div>
                       </div>
                     </motion.div>

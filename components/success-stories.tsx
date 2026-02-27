@@ -7,8 +7,6 @@ import { useLanguage } from "./language-provider";
 import { cn } from "../lib/utils";
 import { withLocale } from "../lib/locale";
 import { SectionHeading } from "./ui/section-heading";
-import { SectionOrbs } from "./ui/section-orbs";
-
 export default function SuccessSectionV3() {
   const { language, direction } = useLanguage();
   const isRTL = direction === "rtl";
@@ -68,8 +66,6 @@ export default function SuccessSectionV3() {
                  bg-surface/50 text-text"
       aria-label={language === "ar" ? "قسم النجاح" : "Success Section"}
     >
-      <SectionOrbs />
-
       {/* العنوان */}
       <div className="relative z-10 mx-auto w-full pt-16">
         <SectionHeading title={copy.heading} description={copy.sub} />

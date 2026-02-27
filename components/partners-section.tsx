@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { useLanguage } from "./language-provider";
 import { SectionHeading } from "./ui/section-heading";
-import { SectionOrbs } from "./ui/section-orbs";
+import { ChildrenIcon } from "./ui/children-icon";
 import type { PartnersContent, PartnerItem } from "../src/lib/server/get-partners";
 
 export function PartnersSection({ content }: { content: PartnersContent }) {
@@ -25,9 +25,17 @@ export function PartnersSection({ content }: { content: PartnersContent }) {
       className="relative bg-surface/50 py-24"
       dir={direction}
     >
-      <SectionOrbs />
       <div className="relative z-20 mx-auto max-w-6xl px-6">
-        <SectionHeading title={content.heading} description={content.description} />
+        <SectionHeading title={content.heading} description={content.description} className="mb-6" />
+
+        {/* Icon Divider under the heading */}
+        <div className="mb-12 flex items-center justify-center gap-6">
+          <div className="h-px w-16 bg-brand-primary/30"></div>
+          <div className="flex -space-x-2 rtl:space-x-reverse text-[#707070]">
+            <ChildrenIcon className="h-10 w-10 sm:h-12 sm:w-12" />
+          </div>
+          <div className="h-px w-16 bg-brand-primary/30"></div>
+        </div>
 
         {/* Infinite Marquee using Dual-Strip Method for seamless loop */}
         {/* Force LTR so it always scrolls L -> R visually */}

@@ -28,9 +28,7 @@ export default function Loading() {
           decoding="async"
           draggable={false}
         />
-        <div className="text-sm font-semibold text-text/80">
-          {locale === "ar" ? "يرجا الانتظار" : "Please wait"}
-        </div>
+       
       </div>
     </div>
   );

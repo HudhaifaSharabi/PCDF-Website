@@ -52,9 +52,16 @@ type Partner = {
   logo: string;
 };
 
-type FooterLinkGroup = {
+export type FooterLinkGroup = {
   title: string;
   links: { label: string; href: string }[];
+};
+
+export type VideoItem = {
+  id: string;
+  title: string;
+  image: string;
+  link: string;
 };
 
 export type SiteContent = {
@@ -161,6 +168,15 @@ export type SiteContent = {
     heading: string;
     description: string;
     partners: Partner[];
+  };
+  videos: {
+    heading: string;
+    items: VideoItem[];
+  };
+  successBanner: {
+    heading: string;
+    subtitle: string;
+    image: string;
   };
   cta: {
     heading: string;
@@ -437,14 +453,28 @@ const enContent: SiteContent = {
     ],
   },
   impact: {
-    heading: "Impact you can measure",
+    heading: "What have we achieved in the past 6 years?",
     description:
       "Our teams track measurable progress across protection, health, and livelihoods programmes.",
     stats: [
       { label: "Families supported", value: 8500 },
       { label: "Medical consultations", value: 220000 },
       { label: "Local partners", value: 60 },
+      { label: "Projects Completed", value: 124 },
     ],
+  },
+  videos: {
+    heading: "Videos",
+    items: [
+      { id: "01", title: "Education", image: "/images/problem/education-bg.jpg", link: "https://www.youtube.com/watch?v=jfKfPfyJRdk" },
+      { id: "02", title: "Education", image: "/yemen-young-girls-hero.jpg", link: "https://www.youtube.com/watch?v=jfKfPfyJRdk" },
+      { id: "03", title: "Education", image: "/pcf-human-stories.jpg", link: "https://www.youtube.com/watch?v=jfKfPfyJRdk" },
+    ]
+  },
+  successBanner: {
+    heading: "This is what success looks like",
+    subtitle: "Before there was fear and interruption... after the intervention there is safe education, close care, and real empowerment.",
+    image: "/PCF21-08-2025-543585.jpg"
   },
   partners: {
     heading: "Partners we work with",
@@ -475,22 +505,25 @@ const enContent: SiteContent = {
       address: "Office 5, Sana'a, Yemen",
     },
     followUs: "Follow us",
-    rights: "© 2025 PCF. All rights reserved.",
+    rights: "© 2026 PCF. All rights reserved.",
     links: [
       {
-        title: "Explore",
+        title: "About PCF",
         links: [
-          { label: "Our Plan", href: "#plan" },
-          { label: "The Guide", href: "#guide" },
-          { label: "Stories", href: "#stories" },
+          { label: "About Us", href: "/about" },
+          { label: "Partners", href: "/partners" },
+          { label: "Jobs", href: "/jobs" },
+          { label: "Contact Us", href: "/contact" },
         ],
       },
       {
-        title: "Get involved",
+        title: "Our Impact",
         links: [
-          { label: "Donate", href: "/contact" },
-          { label: "Partners", href: "#partners" },
-          { label: "Volunteer", href: "mailto:info@pcfyemen.org" },
+          { label: "Projects", href: "/projects" },
+          { label: "Success Stories", href: "/success-stories" },
+          { label: "Gallery", href: "/gallery" },
+          { label: "Videos", href: "/videos" },
+          { label: "Documents", href: "/documents" },
         ],
       },
     ],
@@ -747,13 +780,27 @@ const arContent: SiteContent = {
     ],
   },
   impact: {
-    heading: "أثر يمكن قياسه",
+    heading: "ماذا فعلنا في السنوات الست الماضية؟",
     description: "نرصد المؤشرات الأساسية في مجالات الحماية والصحة وسبل العيش.",
     stats: [
       { label: "أسر تلقت خدمات", value: 8500 },
       { label: "استشارات طبية", value: 220000 },
       { label: "شركاء محليون", value: 60 },
+      { label: "مشاريع منجزة", value: 124 },
     ],
+  },
+  videos: {
+    heading: "فيديوهات",
+    items: [
+      { id: "01", title: "التعليم", image: "/PCF21-08-2025-543585.jpg", link: "https://youtu.be/jfKfPfyJRdk" },
+      { id: "02", title: "التعليم", image: "/yemen-young-girls-hero.jpg", link: "https://youtu.be/jfKfPfyJRdk" },
+      { id: "03", title: "التعليم", image: "/pcf-human-stories.jpg", link: "https://youtu.be/jfKfPfyJRdk" },
+    ]
+  },
+  successBanner: {
+    heading: "هكذا يبدو النجاح",
+    subtitle: "قبل كان خوف وانقطاع... بعد التدخل صار تعليم آمن، رعاية قريبة، وتمكين حقيقي.",
+    image: "/PCF21-08-2025-543585.jpg"
   },
   partners: {
     heading: "شركاؤنا",
@@ -783,22 +830,25 @@ const arContent: SiteContent = {
       address: "اليمن - صنعاء - مكتب 5",
     },
     followUs: "تابعنا",
-    rights: "© 2025 شفاء. جميع الحقوق محفوظة.",
+    rights: "© 2026 جميع الحقوق محفوظة لمؤسسة الرعاية النفسية التنموية.",
     links: [
       {
-        title: "استكشف",
+        title: "عن المؤسسة",
         links: [
-          { label: "خطتنا", href: "#plan" },
-          { label: "الدليل", href: "#guide" },
-          { label: "القصص", href: "#stories" },
+          { label: "من نحن", href: "/about" },
+          { label: "شركاؤنا", href: "/partners" },
+          { label: "الوظائف", href: "/jobs" },
+          { label: "تواصل معنا", href: "/contact" },
         ],
       },
       {
-        title: "شاركنا",
+        title: "تأثيرنا",
         links: [
-          { label: "تبرع", href: "/contact" },
-          { label: "الشركاء", href: "#partners" },
-          { label: "تطوع", href: "mailto:info@pcfyemen.org" },
+          { label: "مشاريعنا", href: "/projects" },
+          { label: "قصص النجاح", href: "/success-stories" },
+          { label: "معرض الصور", href: "/gallery" },
+          { label: "الفيديوهات", href: "/videos" },
+          { label: "الوثائق", href: "/documents" },
         ],
       },
     ],

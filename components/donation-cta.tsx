@@ -67,11 +67,11 @@ export function DonationCta() {
   }, []);
 
   return (
-    <section id="cta" className="py-24" dir={direction}>
-      <div className="mx-auto max-w-5xl px-6">
+    <section id="cta" className="relative z-20 w-full px-6 -mt-40 mb-12" dir={direction}>
+      <div className="mx-auto flex justify-center max-w-6xl">
         <motion.div
           ref={containerRef}
-          className="parallax-cta relative overflow-hidden rounded-[2.5rem] px-8 py-14 text-inverse"
+          className="w-full parallax-cta relative overflow-hidden rounded-[2.5rem] px-8 py-20 text-white bg-brand-primary"
           initial={{ scale: 0.96, opacity: 0 }}
           whileInView={{ scale: 1, opacity: 1 }}
           viewport={{ once: true, amount: 0.3 }}
@@ -81,14 +81,14 @@ export function DonationCta() {
             <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">
               {t.cta.heading}
             </h2>
-            <p className="mx-auto max-w-2xl text-sm text-inverse/80 sm:text-base">
+            <p className="mx-auto max-w-2xl text-sm text-white/90 sm:text-base">
               {t.cta.description}
             </p>
             <div className="flex justify-center">
               <Button
                 data-animate="donation-cta-primary"
                 href={withLocale(language, "/contact")}
-                className="animate-[pulse_2.5s_ease-in-out_infinite] bg-surface text-text shadow-glow"
+                className="animate-[pulse_2.5s_ease-in-out_infinite] bg-[#3a656e] text-white hover:bg-white hover:text-[#3a656e] shadow-glow border-0 transition-colors"
                 aria-label={t.cta.action}
               >
                 {t.cta.action}
@@ -96,11 +96,7 @@ export function DonationCta() {
             </div>
           </div>
           <div
-            className="pointer-events-none absolute inset-0"
-            style={{
-              background:
-                "radial-gradient(circle at top, rgb(var(--color-surface-rgb) / 0.35), transparent 55%)",
-            }}
+            className="pointer-events-none absolute inset-0 mix-blend-overlay opacity-20 bg-[url('/noise.svg')]"
           />
         </motion.div>
       </div>

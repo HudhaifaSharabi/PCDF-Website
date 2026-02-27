@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react";
 import type { WorkLocation } from "../data/where-we-work";
 
 const MAPS_API_SRC =
-  "https://maps.googleapis.com/maps/api/js?v=3.exp&key=REDACTED_GOOGLE_MAPS_API_KEY&libraries=geometry,drawing,places";
+  `https://maps.googleapis.com/maps/api/js?v=3.exp&key=${process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY}&libraries=geometry,drawing,places`;
 const MAPS_SCRIPT_ID = "google-maps-js";
 
 let mapsLoader: Promise<void> | null = null;
