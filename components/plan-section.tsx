@@ -117,7 +117,7 @@ export function PlanSection() {
     <section
       id="plan"
       dir={direction}
-      className="relative flex min-h-screen items-center justify-center bg-surface/50 py-24"
+      className="relative flex min-h-screen items-center justify-center bg-surface/50 "
     >
       <div className="relative z-20 w-full flex flex-col items-center">
         {/* Custom Header matching the screenshot */}

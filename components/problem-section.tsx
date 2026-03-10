@@ -43,7 +43,7 @@ export function ProblemSection() {
     <section
       id="problem"
       ref={sectionRef as any}
-      className="relative isolate bg-[#fafafa] dark:bg-surface/50 text-text  pt-16"
+      className="relative isolate bg-[#fafafa] dark:bg-surface/50 text-text  "
       dir={direction}
     >
 
