@@ -168,12 +168,12 @@ export function Navbar({ locale }: { locale: Locale }) {
 
   return (
     <header
-      className="fixed inset-x-0 top-0 z-50 px-6 py-4"
+      className="fixed inset-x-0 top-0 z-50 px-6 mb-4"
       dir={direction}
     >
       <nav
         className={cn(
-          "mx-auto flex max-w-6xl items-center justify-between gap-6 rounded-3xl border border-white/10 bg-white/70 px-6 py-3 shadow-[0_16px_40px_rgba(15,23,42,0.12)] backdrop-blur dark:border-border/50 dark:bg-bg/70",
+          "mx-auto flex max-w-6xl items-center justify-between gap-6 rounded-b-3xl border border-white/10 bg-white/70 px-6 py-3 shadow-[0_16px_40px_rgba(15,23,42,0.12)] backdrop-blur dark:border-border/50 dark:bg-bg/70",
           scrolled ? "translate-y-0" : "translate-y-0"
         )}
         aria-label="Main navigation"

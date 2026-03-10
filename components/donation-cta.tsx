@@ -71,7 +71,7 @@ export function DonationCta() {
       <div className="mx-auto flex justify-center max-w-6xl">
         <motion.div
           ref={containerRef}
-          className="w-full parallax-cta relative overflow-hidden rounded-[2.5rem] px-8 py-20 text-white bg-brand-primary"
+          className="w-full  relative overflow-hidden rounded-[2.5rem] px-8 py-20 text-white bg-brand-primary"
           initial={{ scale: 0.96, opacity: 0 }}
           whileInView={{ scale: 1, opacity: 1 }}
           viewport={{ once: true, amount: 0.3 }}

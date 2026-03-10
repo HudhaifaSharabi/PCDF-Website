@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { useLanguage } from "./language-provider";
 import { loadGsap } from "../lib/gsap";
@@ -10,6 +10,14 @@ import { cn } from "../lib/utils";
 export function ImpactStats() {
   const { t, direction, language: locale } = useLanguage();
   const countersRef = useRef<HTMLDivElement | null>(null);
+  const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
+
+  const bgImages = [
+    "/yemen-young-girls-hero.jpg", // 0
+    "/pcf-human-stories.jpg",      // 1
+    "/grid.jpg",                   // 2
+    "/PCF21-08-2025-543585.jpg"    // 3
+  ];
 
   useEffect(() => {
     const container = countersRef.current;
@@ -86,26 +94,48 @@ export function ImpactStats() {
   };
 
   return (
-    <section id="impact" className="relative w-full border-y border-white/20" dir={direction}>
+    <section id="impact" className="relative w-full border-y border-white/20 overflow-hidden" dir={direction}>
       {/* Background Image & Overlay */}
-      <div className="absolute inset-0 z-0 select-none pointer-events-none">
-        {/* Desktop Image */}
+      <div className="absolute inset-0 z-0 select-none pointer-events-none bg-black">
+        {/* Default Desktop Image */}
         <Image
           src="/yemen-young-girls-hero.jpg"
           alt="Impact background"
           fill
           sizes="100vw"
-          className="hidden object-cover md:block"
+          className={cn(
+            "hidden object-cover md:block transition-opacity duration-700 ease-in-out",
+            hoveredIndex === null ? "opacity-100" : "opacity-0"
+          )}
         />
-        {/* Mobile Image */}
+        {/* Default Mobile Image */}
         <Image
           src="/pcf-human-stories.jpg"
           alt="Impact background mobile"
           fill
           sizes="100vw"
-          className="object-cover md:hidden"
+          className={cn(
+            "object-cover md:hidden transition-opacity duration-700 ease-in-out",
+            hoveredIndex === null ? "opacity-100" : "opacity-0"
+          )}
         />
-        <div className="absolute inset-0 bg-black/60 mix-blend-multiply" />
+        
+        {/* Hover Images (Desktop & Mobile) */}
+        {bgImages.map((src, idx) => (
+          <Image
+            key={src}
+            src={src}
+            alt={`Impact background ${idx}`}
+            fill
+            sizes="100vw"
+            className={cn(
+              "object-cover transition-opacity duration-700 ease-in-out z-0",
+              hoveredIndex === idx ? "opacity-100" : "opacity-0"
+            )}
+          />
+        ))}
+
+        <div className="absolute inset-0 bg-black/60 mix-blend-multiply z-10" />
       </div>
 
       <div 
@@ -123,39 +153,49 @@ export function ImpactStats() {
         <StatCell 
           stat={t.impact.stats[0]} 
           icon={getIconForIndex(0)} 
-          className="md:col-start-2 md:row-start-1 border-t md:border-t-0 border-b border-white/20 md:border-e"
+          className="md:col-start-2 md:row-start-1 border-t md:border-t-0 border-b border-white/20 md:border-e hover:bg-brand-primary/60"
+          onMouseEnter={() => setHoveredIndex(0)}
+          onMouseLeave={() => setHoveredIndex(null)}
         />
 
         {/* 124 Cell (Middle Bottom) - New 4th Stat */}
         <StatCell 
           stat={t.impact.stats[3]} 
           icon={getIconForIndex(3)} 
-          className="md:col-start-2 md:row-start-2 border-b md:border-b-0 border-white/20 md:border-e"
+          className="md:col-start-2 md:row-start-2 border-b md:border-b-0 border-white/20 md:border-e hover:bg-brand-primary/60"
+          onMouseEnter={() => setHoveredIndex(3)}
+          onMouseLeave={() => setHoveredIndex(null)}
         />
 
         {/* 220000 Cell (Left Top) */}
         <StatCell 
           stat={t.impact.stats[1]} 
           icon={getIconForIndex(1)} 
-          className="md:col-start-3 md:row-start-1 border-b border-white/20"
+          className="md:col-start-3 md:row-start-1 border-b border-white/20 hover:bg-brand-primary/60"
+          onMouseEnter={() => setHoveredIndex(1)}
+          onMouseLeave={() => setHoveredIndex(null)}
         />
 
         {/* 60 Cell (Left Bottom) */}
         <StatCell 
           stat={t.impact.stats[2]} 
           icon={getIconForIndex(2)} 
-          className="md:col-start-3 md:row-start-2"
+          className="md:col-start-3 md:row-start-2 hover:bg-brand-primary/60"
+          onMouseEnter={() => setHoveredIndex(2)}
+          onMouseLeave={() => setHoveredIndex(null)}
         />
       </div>
     </section>
   );
 }
 
-function StatCell({ stat, icon: Icon, className }: { stat: { label: string, value: number }, icon: any, className?: string }) {
+function StatCell({ stat, icon: Icon, className, onMouseEnter, onMouseLeave }: { stat: { label: string, value: number }, icon: any, className?: string, onMouseEnter?: () => void, onMouseLeave?: () => void }) {
   return (
     <div
+      onMouseEnter={onMouseEnter}
+      onMouseLeave={onMouseLeave}
       className={cn(
-        "group relative flex min-h-[280px] flex-col items-center justify-center gap-4 transition-colors duration-300 hover:bg-brand-primary/90 p-8",
+        "group relative flex min-h-[280px] flex-col items-center justify-center gap-4 transition-colors duration-300 cursor-default p-8",
         className
       )}
     >

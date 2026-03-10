@@ -154,7 +154,7 @@ export default function AboutShowcaseSection({
             className="group relative order-1 lg:order-2"
           >
             {/* White frame wrapper matching the design, but with the sliding stack */}
-            <div className="relative overflow-hidden rounded-[3rem] border-4 border-white/90 p-4 sm:p-5 backdrop-blur-sm shadow-2xl bg-white/5">
+            <div className="relative overflow-hidden rounded-[3rem] border-2 border-white/90 p-4 sm:p-5 backdrop-blur-sm shadow-2xl bg-white/5">
               <div className="relative aspect-[4/3] w-full rounded-[2.5rem]">
                 {stackOrder.map((img, idx) => {
                   const rotations = [0, -4, 3, -2];
@@ -204,12 +204,7 @@ export default function AboutShowcaseSection({
               </div>
               
               {/* Badge Overlay */}
-              <div className={cn("absolute top-8 z-20", isRtl ? "right-8" : "left-8")}>
-                <div className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-black/30 px-4 py-2 text-xs font-bold tracking-wide text-white backdrop-blur-md shadow-lg">
-                  <span className="h-2 w-2 rounded-full bg-brand-primary" />
-                  {locale === "ar" ? "لحظات من عملنا" : "Moments from our work"}
-                </div>
-              </div>
+             
             </div>
           </motion.div>
         </div>

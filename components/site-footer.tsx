@@ -22,15 +22,18 @@ export function SiteFooter({ locale }: { locale: Locale }) {
   const { t, direction } = useLanguage();
 
   return (
-    <footer className="relative mt-40 border-t border-transparent" dir={direction}>
-      {/* Background container that clips the blur circles */}
-      <div className="absolute inset-0 overflow-hidden bg-[#3a656e]" aria-hidden="true">
-        <div className="absolute -top-40 end-0 h-80 w-80 rounded-full bg-white/10 blur-3xl" />
-        <div className="absolute top-16 start-8 h-72 w-72 rounded-full bg-white/5 blur-3xl" />
-        <div className="absolute -bottom-32 start-1/3 h-[22rem] w-[22rem] rounded-full bg-white/10 blur-3xl" />
-        <div className="absolute inset-0 opacity-[0.08] bg-[radial-gradient(circle_at_20%_15%,rgba(255,255,255,0.2)_0%,transparent_55%),radial-gradient(circle_at_85%_20%,rgba(255,255,255,0.15)_0%,transparent_60%)]" />
-      </div>
-
+    <footer className="relative mt-40 border-t border-transparent bg-[#585858]" dir={direction}>
+      {/* Decorative Brain Background */}
+      {/* Decorative Brain Background */}
+      <div className="absolute top-0 bottom-0 rtl:-right-5 ltr:-right-5 w-[120px] sm:w-[160px] lg:w-[220px]  pointer-events-none overflow-hidden">
+        <Image
+          src="/Group 14.svg"
+          alt=""
+          fill
+          // تم تغيير cover إلى contain وإضافة محاذاة الصورة للحواف
+          className="object-contain object-left rtl:object-right scale-x-100 rtl:-scale-x-100"
+        />
+      </div>    
       <div className="relative z-10 w-full text-white">
         {/* CTA */}
         <DonationCta />
@@ -41,19 +44,13 @@ export function SiteFooter({ locale }: { locale: Locale }) {
             {/* Brand */}
             <div className="space-y-6 lg:pr-10">
               <div className="flex items-center gap-4">
-                <Image
-                  src="/logo-light.png"
-                  alt="PCF Logo"
-                  width={72}
-                  height={72}
-                  className="block dark:hidden"
-                />
+               
                 <Image
                   src="/logo-dark.png"
                   alt="PCF Logo"
                   width={72}
                   height={72}
-                  className="hidden dark:block"
+                  className="block"
                 />
                 <div>
                   <p className="text-xs uppercase tracking-[0.35em] text-white/80">

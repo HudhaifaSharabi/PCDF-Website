@@ -33,18 +33,15 @@ export function VideosSection() {
       dir={direction}
     >
       {/* Top Split Header */}
-      <div className="flex w-full flex-col items-center justify-center bg-white py-16 text-center">
-        <h2 className="mb-4 text-4xl font-extrabold text-[#707070] sm:text-5xl">
-          {heading}
-        </h2>
-        
-        <div className="flex items-center gap-6 mt-4">
-          <div className="h-px w-20 bg-slate-300"></div>
-          <div className="flex -space-x-2 rtl:space-x-reverse text-[#707070]">
-            <ChildrenIcon className="h-12 w-12" />
-          </div>
-          <div className="h-px w-20 bg-slate-300"></div>
-        </div>
+      <div className="flex items-center gap-6 justify-center bg-white py-16 text-center">
+       <div className="h-0.5 w-40 bg-slate-300 dark:bg-slate-700 rounded-3xl"></div>
+            <div className="flex -space-x-2 rtl:space-x-reverse">
+              {/* Decorative icon matching the screenshot */}
+              <h2 className="mb-4 text-3xl font-extrabold text-primary sm:text-4xl lg:text-5xl">
+                {heading}
+              </h2>
+            </div>
+            <div className="h-0.5 w-40 bg-slate-300 dark:bg-slate-700 rounded-3xl"></div>          
       </div>
 
       {/* Blue Background Grid Area */}

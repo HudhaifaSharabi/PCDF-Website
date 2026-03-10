@@ -43,7 +43,7 @@ export function ProblemSection() {
     <section
       id="problem"
       ref={sectionRef as any}
-      className="relative isolate bg-[#fafafa] dark:bg-surface/50 text-text pb-24 pt-16"
+      className="relative isolate bg-[#fafafa] dark:bg-surface/50 text-text  pt-16"
       dir={direction}
     >
 
@@ -51,19 +51,17 @@ export function ProblemSection() {
         
         {/* Custom Header matching the screenshot */}
         <div className="mx-auto flex w-full max-w-4xl flex-col items-center justify-center text-center">
-          <h2 className="mb-4 text-3xl font-extrabold text-text sm:text-4xl lg:text-5xl">
-            {t.problem.heading}
-          </h2>
-          <p className="mb-8 text-base font-medium leading-relaxed text-muted/90 sm:text-lg">
-            {t.problem.description}
-          </p>
+          
+         
           <div className="flex items-center gap-6">
-            <div className="h-px w-20 bg-slate-300 dark:bg-slate-700"></div>
+            <div className="h-0.5 w-40 bg-slate-300 dark:bg-slate-700 rounded-3xl"></div>
             <div className="flex -space-x-2 rtl:space-x-reverse">
               {/* Decorative icon matching the screenshot */}
-              <ChildrenIcon className="w-16 h-16 text-brand-primary" />
+              <h2 className="mb-4 text-3xl font-extrabold text-primary sm:text-4xl lg:text-5xl">
+                {t.problem.heading}
+              </h2>
             </div>
-            <div className="h-px w-20 bg-slate-300 dark:bg-slate-700"></div>
+            <div className="h-0.5 w-40 bg-slate-300 dark:bg-slate-700 rounded-3xl"></div>
           </div>
         </div>
 
@@ -80,26 +78,26 @@ export function ProblemSection() {
             return (
               <article
                 key={card.title}
-                className="group relative flex h-[480px] w-full flex-col rounded-[2rem] border border-blue-100 shadow-md transition-all duration-500 hover:-translate-y-2 hover:shadow-xl dark:border-blue-900/30 overflow-hidden [mask-image:radial-gradient(white,black)]"
+                className="group relative flex h-[480px] w-full flex-col rounded-[2rem] border  border-blue-100 shadow-md transition-all duration-500 hover:-translate-y-2 hover:shadow-xl dark:border-blue-900/30 overflow-hidden [mask-image:radial-gradient(white,black)]"
                 aria-label={card.title}
               >
                 {/* Image Container with explicit rounded corners for the top to be safe */}
-                <div className="absolute inset-0 rounded-[2rem] overflow-hidden">
+                <div className="absolute inset-0 rounded-[2rem] overflow-hidden  ">
                   <Image
                     src={cardImage}
                     alt={card.imageAlt}
                     fill
                     sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw"
-                    className="object-cover transition-transform duration-700 group-hover:scale-105"
+                    className="object-cover transition-transform duration-700 group-hover:scale-105 "
                   />
                 </div>
                 
                 {/* Frosted Bottom Content */}
-                <div className="absolute inset-x-0 bottom-0 flex h-[35%] flex-col items-center justify-center border-t border-brand-primary/10 bg-[#f7f3ed]/10 p-6 text-center backdrop-blur-lg transition-all duration-500 group-hover:bg-[#f7f3ed]/10 dark:bg-slate-900/80 rounded-b-[2rem]">
-                  <h3 className="mb-2 text-2xl font-bold text-slate-800 dark:text-slate-100">
+                <div className="absolute inset-x-0 bottom-0 flex h-[35%] flex-col items-center justify-center border-t border-brand-primary/10 bg-white/50 p-6 text-center  transition-all duration-500 group-hover:bg-[#f7f3ed]/50 dark:bg-slate-900/80 rounded-b-[2rem] ">
+                  <h3 className="mb-2 text-2xl font-bold text-slate-800 dark:text-slate-100 group-hover:text-primary">
                     {card.title}
                   </h3>
-                  <p className="text-sm font-medium leading-relaxed text-white dark:text-slate-400">
+                  <p className="text-sm font-medium leading-relaxed text-slate-800 dark:text-slate-400">
                     {card.description}
                   </p>
                 </div>

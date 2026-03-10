@@ -19,6 +19,7 @@
     "react-countup": "^6.5.3",
     "react-dom": "^18.3.1",
     "react-parallax-tilt": "^1.7.309",
+    "swiper": "^12.1.2",
     "tailwind-merge": "^2.3.0"
   },
   "devDependencies": {

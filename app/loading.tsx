@@ -10,7 +10,7 @@ export default function Loading() {
 
   return (
     <div
-      className="fixed inset-0 z-[9999] flex items-center justify-center bg-bg/85 backdrop-blur-md"
+      className="fixed inset-0 z-[9999] flex items-center justify-center bg-white"
       aria-busy="true"
       aria-live="polite"
       aria-label="Loading"
@@ -18,10 +18,9 @@ export default function Loading() {
       dir={dir}
       data-dir={dir}
     >
-      <div className="loading-vignette absolute inset-0" aria-hidden="true" />
       <div className="flex flex-col items-center gap-4">
         <img
-          src="/logo-light.png"
+          src="/logo-dark.png"
           alt="PCF Logo"
           className="h-auto w-[min(70vw,180px)] sm:w-[min(50vw,200px)] md:w-[220px] lg:w-[240px]"
           loading="eager"

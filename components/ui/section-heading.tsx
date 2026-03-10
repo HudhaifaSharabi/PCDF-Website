@@ -48,20 +48,7 @@ export function SectionHeading({
         {title}
       </motion.h2>
 
-      {description && (
-        <motion.p
-          initial={{ opacity: 0, y: 15 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-100px" }}
-          transition={{ duration: 0.5, delay: 0.2 }}
-          className={cn(
-            "mt-4 text-lg leading-relaxed text-muted max-w-2xl",
-            align === "center" ? "mx-auto" : ""
-          )}
-        >
-          {description}
-        </motion.p>
-      )}
+      
     </div>
   );
 }

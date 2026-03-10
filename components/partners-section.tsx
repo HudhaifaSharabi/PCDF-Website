@@ -26,16 +26,17 @@ export function PartnersSection({ content }: { content: PartnersContent }) {
       dir={direction}
     >
       <div className="relative z-20 mx-auto max-w-6xl px-6">
-        <SectionHeading title={content.heading} description={content.description} className="mb-6" />
-
-        {/* Icon Divider under the heading */}
-        <div className="mb-12 flex items-center justify-center gap-6">
-          <div className="h-px w-16 bg-brand-primary/30"></div>
-          <div className="flex -space-x-2 rtl:space-x-reverse text-[#707070]">
-            <ChildrenIcon className="h-10 w-10 sm:h-12 sm:w-12" />
+        <div className="flex items-center gap-6 justify-center py-16 text-center">
+          <div className="h-0.5 w-40 bg-slate-300 dark:bg-slate-700 rounded-3xl"></div>
+          <div className="flex -space-x-2 rtl:space-x-reverse">
+            {/* Decorative icon matching the screenshot */}
+            <h2 className="mb-4 text-3xl font-extrabold text-primary sm:text-4xl lg:text-5xl">
+              {content.heading}
+            </h2>
           </div>
-          <div className="h-px w-16 bg-brand-primary/30"></div>
+          <div className="h-0.5 w-40 bg-slate-300 dark:bg-slate-700 rounded-3xl"></div>
         </div>
+        
 
         {/* Infinite Marquee using Dual-Strip Method for seamless loop */}
         {/* Force LTR so it always scrolls L -> R visually */}
