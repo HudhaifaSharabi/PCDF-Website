@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import Link from "next/link";
 import Image from "next/image";
@@ -8,6 +8,7 @@ import { ThemeToggle } from "./theme-toggle";
 import { useLanguage } from "./language-provider";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { FocusEvent, KeyboardEvent } from "react";
+import { Search } from "lucide-react";
 import { cn } from "../lib/utils";
 import { HeroSection, useHomeHero } from "./home-hero-provider";
 import type { Locale } from "../data/content"; // ✅ هذا فقط للـ type لو تحب، تقدر تشيله وتكتب "ar"|"en"
@@ -316,6 +317,14 @@ export function Navbar({ locale }: { locale: Locale }) {
         <div className="flex items-center gap-2">
           <LanguageToggle />
           <ThemeToggle />
+          {/* Search button */}
+          <Link
+            href={withLocale(locale, "/search")}
+            aria-label={locale === "ar" ? "بحث" : "Search"}
+            className="flex h-9 w-9 items-center justify-center rounded-full text-muted transition hover:bg-primary/10 hover:text-primary"
+          >
+            <Search className="h-4 w-4" />
+          </Link>
           <Button
             className="hidden text-sm lg:inline-flex"
             href={withLocale(locale, "/contact")}
@@ -406,6 +415,14 @@ export function Navbar({ locale }: { locale: Locale }) {
             })}
 
             {/* Mobile donate button */}
+            <Link
+              href={withLocale(locale, "/search")}
+              onClick={() => setMobileMenuOpen(false)}
+              className="flex items-center gap-3 w-full px-4 py-3 rounded-xl text-muted hover:bg-primary/10 hover:text-text transition"
+            >
+              <Search className="h-4 w-4" />
+              <span>{locale === "ar" ? "البحث" : "Search"}</span>
+            </Link>
             <Button
               className="w-full text-sm mt-4"
               href={withLocale(locale, "/contact")}
