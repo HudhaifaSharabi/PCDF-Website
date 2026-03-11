@@ -92,7 +92,7 @@ export function SliderHero() {
   const langKey = direction === "rtl" ? "ar" : "en";
 
   return (
-    <section dir={direction} className="relative flex h-[100dvh] min-h-[600px] w-full items-center overflow-hidden bg-black text-white">
+    <section dir={direction} className="relative flex h-[100dvh] min-h-[600px] w-full items-center overflow-hidden bg-black/20 text-white">
       {/* Background Image with AnimatePresence */}
       <AnimatePresence mode="wait">
         <motion.div
@@ -109,7 +109,7 @@ export function SliderHero() {
             alt={slide.title[langKey]}
             fill
             priority
-            className="hidden object-cover opacity-70 md:block"
+            className="hidden object-cover  md:block"
           />
           {/* Mobile Image */}
           <Image
@@ -117,11 +117,11 @@ export function SliderHero() {
             alt={slide.title[langKey]}
             fill
             priority
-            className="object-cover opacity-70 md:hidden"
+            className="object-cover  md:hidden"
           />
           {/* Gradients for readability */}
-          <div className="absolute inset-0 bg-black/40" />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent" />
+          <div className="absolute inset-0 bg-black/20" />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-black/20 to-transparent" />
         </motion.div>
       </AnimatePresence>
 
@@ -136,7 +136,7 @@ export function SliderHero() {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -20 }}
                 transition={{ duration: 0.5, delay: 0.2 }}
-                className="space-y-6 md:space-y-8"
+                className="space-y-6 md:space-y-8 min-h-[240px] md:min-h-[260px]"
               >
                 <h1 className="text-3xl font-bold leading-snug sm:text-5xl lg:text-7xl">
                   {slide.title[langKey]}
@@ -154,53 +154,43 @@ export function SliderHero() {
                 </div>
               </motion.div>
             </AnimatePresence>
-          </div>
-        </div>
 
-        {/* Tabs at the bottom */}
-        <div className="absolute bottom-0 inset-x-0 border-t border-white/20 bg-black/40 backdrop-blur-md">
-          <div className="max-w-7xl mx-auto flex flex-row w-full h-16 md:h-auto">
-            {DUMMY_SLIDES.map((s, idx) => {
-              const isActive = activeSlide === idx;
-              return (
-                <button
-                  key={s.id}
-                  onClick={() => setActiveSlide(idx)}
-                  className={cn(
-                    "flex-1 text-start px-2 md:px-6 py-0 md:py-6 transition-all duration-300 relative group overflow-hidden border-e border-white/10 last:border-e-0 flex items-center md:items-start justify-center md:justify-start",
-                    isActive ? "bg-white/10" : "bg-transparent hover:bg-white/5"
-                  )}
-                >
-                  {/* Active Indicator Line with Progress Animation */}
-                  <div className="absolute top-0 inset-x-0 h-[4px] bg-white/20">
-                    {isActive && (
-                      <motion.div
-                        initial={{ width: "0%" }}
-                        animate={{ width: "100%" }}
-                        transition={{ duration: 5, ease: "linear" }}
-                        className="h-full bg-brand-primary"
-                      />
+            {/* Steps Pagination indicator */}
+            <div className="pt-8 md:pt-12 flex flex-col md:flex-row flex-wrap gap-4 md:gap-8 w-full">
+              {DUMMY_SLIDES.map((s, idx) => {
+                const isActive = activeSlide === idx;
+                return (
+                  <button
+                    key={s.id}
+                    onClick={() => setActiveSlide(idx)}
+                    className={cn(
+                      "group relative flex-1 min-w-[120px] flex flex-col items-start gap-2 text-start transition-all duration-300",
+                      isActive ? "opacity-100" : "opacity-40 hover:opacity-100"
                     )}
-                  </div>
-                  
-                  {/* Text Container (Hidden on Mobile) */}
-                  <p className={cn(
-                    "hidden md:block text-sm leading-relaxed line-clamp-2 transition-colors duration-300 relative z-10 pt-2",
-                    isActive ? "text-white font-medium" : "text-white/60 group-hover:text-white/80"
-                  )}>
-                    {s.tabText[langKey]}
-                  </p>
-                  
-                  {/* Optional Number for Mobile (Visible instead of text) */}
-                  <span className={cn(
-                    "md:hidden text-lg font-bold transition-colors",
-                    isActive ? "text-white" : "text-white/40 group-hover:text-white/60"
-                  )}>
-                    0{s.id}
-                  </span>
-                </button>
-              );
-            })}
+                  >
+                    <div className="flex items-center gap-2 mb-1">
+                      <span className="text-xs font-bold text-brand-primary">
+                        0{s.id}.
+                      </span>
+                      <span className="text-xs font-medium tracking-wide">
+                        {s.title[langKey]}
+                      </span>
+                    </div>
+                    {/* Progress bar line */}
+                    <div className="h-[2px] w-full bg-white/20 rounded-full overflow-hidden relative">
+                      {isActive && (
+                        <motion.div
+                          initial={{ width: "0%" }}
+                          animate={{ width: "100%" }}
+                          transition={{ duration: 5, ease: "linear" }}
+                          className="absolute start-0 top-0 h-full bg-white"
+                        />
+                      )}
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
           </div>
         </div>
       </div>

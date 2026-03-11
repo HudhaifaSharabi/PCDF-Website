@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useEffect, useRef } from "react";
 import { motion } from "framer-motion";
@@ -19,6 +19,7 @@ import {
   Navigation,
   EffectCoverflow,
 } from "swiper/modules";
+import { loadGsap } from "../lib/gsap";
 
 // Import Swiper styles
 import "swiper/css";
@@ -63,6 +64,58 @@ const ChildrenIcon = ({ className }: { className?: string }) => (
 export function PlanSection() {
   const { language, direction } = useLanguage();
   const containerRef = useRef<HTMLDivElement | null>(null);
+  const sectionRef = useRef<HTMLElement | null>(null);
+  const headingEl = useRef<HTMLDivElement | null>(null);
+  const swiperWrap = useRef<HTMLDivElement | null>(null);
+
+  // ── Dramatic GSAP entrance ────────────────────────────────────────────────
+  useEffect(() => {
+    const section = sectionRef.current;
+    if (!section) return;
+    let ctx: { revert: () => void } | null = null;
+    let cancelled = false;
+
+    const run = async () => {
+      const gsap = await loadGsap();
+      if (cancelled || !gsap) return;
+
+      const heading = headingEl.current;
+      const swiper = swiperWrap.current;
+
+      // Set initial states
+      if (heading) gsap.set(heading, { opacity: 0, y: -60, scale: 0.85, filter: 'blur(12px)' });
+      if (swiper) gsap.set(swiper, { opacity: 0, y: 120, scale: 0.88, rotateX: 15 });
+
+      ctx = gsap.context(() => {
+        const tl = gsap.timeline({
+          scrollTrigger: { trigger: section, start: 'top 75%', once: true },
+        });
+
+        if (heading) {
+          tl.to(heading, {
+            opacity: 1, y: 0, scale: 1, filter: 'blur(0px)',
+            duration: 0.9, ease: 'power4.out',
+          }, 0);
+        }
+
+        if (swiper) {
+          tl.to(swiper, {
+            opacity: 1, y: 0, scale: 1, rotateX: 0,
+            duration: 1.1, ease: 'expo.out',
+          }, 0.15);
+        }
+      }, section);
+    };
+
+    const obs = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return;
+      obs.disconnect();
+      void run();
+    }, { rootMargin: '80px' });
+    obs.observe(section);
+
+    return () => { cancelled = true; obs.disconnect(); ctx?.revert(); };
+  }, []);
 
   const steps = [
     {
@@ -116,12 +169,13 @@ export function PlanSection() {
   return (
     <section
       id="plan"
+      ref={sectionRef}
       dir={direction}
-      className="relative flex min-h-screen items-center justify-center bg-surface/50 "
+      className="relative flex min-h-screen items-center justify-center bg-surface/50"
     >
       <div className="relative z-20 w-full flex flex-col items-center">
         {/* Custom Header matching the screenshot */}
-        <div className="mx-auto mb-16 flex w-full max-w-4xl flex-col items-center justify-center text-center">
+        <div ref={headingEl} className="mx-auto mb-16 flex w-full max-w-4xl flex-col items-center justify-center text-center">
           
          
           <div className="flex items-center gap-6">
@@ -137,8 +191,8 @@ export function PlanSection() {
           </div>
         </div>
 
-        <div className="w-full py-16 overflow-hidden">
-          <div ref={containerRef} className="w-full">
+        <div className="w-full py-16 overflow-hidden" style={{ perspective: '1000px' }}>
+          <div ref={(el) => { (containerRef as any).current = el; (swiperWrap as any).current = el; }} className="w-full">
           <Swiper
             grabCursor={true}
             centeredSlides={true}
@@ -167,64 +221,67 @@ export function PlanSection() {
                   className="opacity-0 invisible [&.swiper-slide-active]:opacity-100 [&.swiper-slide-active]:visible [&.swiper-slide-prev]:opacity-100 [&.swiper-slide-prev]:visible [&.swiper-slide-next]:opacity-100 [&.swiper-slide-next]:visible [&.swiper-slide-active]:!z-30 [&.swiper-slide-prev]:!z-10 [&.swiper-slide-next]:!z-10 !z-0 flex justify-center transition-all duration-300"
                 >
                   {({ isActive }: { isActive: boolean }) => (
-                    <article
-                      className={cn(
-                        "group relative flex aspect-square w-full mx-auto flex-col overflow-hidden rounded-[2.5rem] bg-surface ease-[cubic-bezier(0.25,1,0.5,1)]",
-                        isActive
-                          ? "shadow-[0_24px_64px_rgba(0,0,0,0.35)] ring-[4px] ring-brand-primary/30"
-                          : "shadow-xl",
-                      )}
+                    <div
+                      className="w-full flex justify-center transition-transform duration-500 ease-[cubic-bezier(0.25,1,0.5,1)]"
                       style={{
                         transform: isActive ? 'scale(0.81)' : 'scale(0.729)',
-                        transition: 'transform 400ms cubic-bezier(0.25,1,0.5,1)',
                       }}
                     >
-                      {/* Background Image */}
-                      <Image
-                        src={step.img}
-                        alt={step.title}
-                        fill
-                        sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw"
+                      <article
                         className={cn(
-                          "object-cover transition-transform duration-700",
+                          "group relative flex aspect-square w-full mx-auto flex-col overflow-hidden rounded-[2.5rem] bg-surface transition-all duration-500 ease-[cubic-bezier(0.25,1,0.5,1)] hover:-translate-y-4 hover:shadow-[0_24px_64px_var(--color-brand-primary,rgba(23,163,221,0.4))]",
                           isActive
-                            ? "scale-105"
-                            : "scale-100 group-hover:scale-105",
+                            ? "shadow-[0_24px_64px_rgba(0,0,0,0.35)] ring-[4px] ring-brand-primary/30 hover:ring-brand-primary/60"
+                            : "shadow-xl border border-transparent hover:border-brand-primary/30",
                         )}
-                      />
+                      >
+                        {/* Background Image */}
+                        <Image
+                          src={step.img}
+                          alt={step.title}
+                          fill
+                          sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw"
+                          className={cn(
+                            "object-cover transition-transform duration-700",
+                            isActive
+                              ? "scale-105 group-hover:scale-110"
+                              : "scale-100 group-hover:scale-105",
+                          )}
+                        />
 
-                      {/* Dark Overlay exactly like the first image */}
-                      <div
-                        className={cn(
-                          "absolute inset-0 transition-colors duration-500",
-                          isActive
-                            ? "bg-black/30"
-                            : "bg-black/60 group-hover:bg-black/50",
-                        )}
-                      />
-
-                      {/* Content Container */}
-                      <div className="relative z-10 flex h-full flex-col p-6 items-center">
-                        {/* Floating Icon Circle Top */}
+                        {/* Dark Overlay exactly like the first image */}
                         <div
-                          className="mt-6 flex h-[120px] w-[120px] shrink-0 items-center justify-center rounded-full bg-white shadow-[0_4px_30px_rgba(0,0,0,0.3)] transition-all duration-500"
-                        >
-                          <step.icon
-                            className="h-16 w-16 text-[#17A3DD] transition-all duration-500"
-                            strokeWidth={1.5}
-                          />
-                        </div>
+                          className={cn(
+                            "absolute inset-0 transition-colors duration-500",
+                            isActive
+                              ? "bg-black/30 group-hover:bg-black/10 mix-blend-multiply"
+                              : "bg-black/60 group-hover:bg-black/40 mix-blend-multiply",
+                          )}
+                        />
 
-                        {/* Title Absolute Center */}
-                        <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none px-6 mt-8">
-                          <h3
-                            className="text-3xl font-bold leading-tight text-white drop-shadow-lg transition-all duration-500 lg:text-4xl text-center"
+                        {/* Content Container */}
+                        <div className="relative z-10 flex h-full flex-col p-6 items-center">
+                          {/* Floating Icon Circle Top */}
+                          <div
+                            className="mt-6 flex h-[120px] w-[120px] shrink-0 items-center justify-center rounded-full bg-white shadow-[0_4px_30px_rgba(0,0,0,0.3)] transition-all duration-500 group-hover:-translate-y-2 group-hover:shadow-[0_8px_40px_rgba(23,163,221,0.4)]"
                           >
-                            {step.title}
-                          </h3>
+                            <step.icon
+                              className="h-16 w-16 text-[#17A3DD] transition-all duration-500 group-hover:scale-110"
+                              strokeWidth={1.5}
+                            />
+                          </div>
+
+                          {/* Title Absolute Center */}
+                          <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none px-6 mt-8">
+                            <h3
+                              className="text-3xl font-bold leading-tight text-white drop-shadow-lg transition-all duration-500 lg:text-4xl text-center group-hover:-translate-y-2 group-hover:text-cyan-100"
+                            >
+                              {step.title}
+                            </h3>
+                          </div>
                         </div>
-                      </div>
-                    </article>
+                      </article>
+                    </div>
                   )}
                 </SwiperSlide>
               );

@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
@@ -65,34 +65,27 @@ export default function AboutShowcaseSection({
   const reduce = useReducedMotion();
   const ease = [0.22, 1, 0.36, 1] as const;
 
-  // Auto-slide effect that resets when user interacts
+  // Auto-slide — uses a ref so cleanup always cancels the latest scheduled timeout
   useEffect(() => {
     if (reduce || stackImages.length < 2) return;
-    
-    let timeoutId: NodeJS.Timeout;
-    
-    const startTimer = () => {
-      timeoutId = setTimeout(() => {
+
+    let active = true;
+    let timerId: ReturnType<typeof setTimeout>;
+
+    const schedule = () => {
+      timerId = setTimeout(() => {
+        if (!active) return;
         setActiveIndex((current) => (current + 1) % stackImages.length);
-        // We don't increment userInteractionTick here, so the next render 
-        // will simply clear and restart the same timeout naturally 
-        // because activeIndex isn't in the dependency array (to avoid double-firing if we manually click).
-        // Wait, if activeIndex is not in the dep array, the timeout only runs once unless we make it recursive.
+        schedule(); // schedule next only if still active
       }, 4500);
     };
 
-    // Recursive timeout
-    const loop = () => {
-        timeoutId = setTimeout(() => {
-            setActiveIndex((current) => (current + 1) % stackImages.length);
-            loop(); // Schedule next
-        }, 4500);
-    };
-    
-    loop();
+    schedule();
 
-    // Whenever user interacts, this effect re-runs, clearing the old timeout and starting a fresh loop
-    return () => clearTimeout(timeoutId);
+    return () => {
+      active = false;
+      clearTimeout(timerId);
+    };
   }, [reduce, stackImages.length, userInteractionTick]);
 
   const storyHtml = about.bodyHtml || "";
@@ -154,7 +147,7 @@ export default function AboutShowcaseSection({
             className="group relative order-1 lg:order-2"
           >
             {/* White frame wrapper matching the design, but with the sliding stack */}
-            <div className="relative overflow-hidden rounded-[3rem] border-2 border-white/90 p-4 sm:p-5 backdrop-blur-sm shadow-2xl bg-white/5">
+            <div className="relative overflow-hidden rotation-10 rounded-[3rem] border-2 border-white/90 p-4 sm:p-5 backdrop-blur-sm shadow-2xl bg-white/5">
               <div className="relative aspect-[4/3] w-full rounded-[2.5rem]">
                 {stackOrder.map((img, idx) => {
                   const rotations = [0, -4, 3, -2];

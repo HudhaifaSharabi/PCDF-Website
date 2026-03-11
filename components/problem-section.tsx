@@ -1,11 +1,8 @@
 "use client";
 
 import Image from "next/image";
-import { BookOpen, ShieldCheck, Stethoscope } from "lucide-react";
-import { useEffect, useRef } from "react";
 import { useLanguage } from "./language-provider";
-import { loadGsap } from "../lib/gsap";
-import { SectionHeading } from "./ui/section-heading";
+import { useScrollReveal } from "../hooks/useScrollReveal";
 import { cn } from "../lib/utils";
 
 // Custom icon representing the two children seen in the design
@@ -37,20 +34,22 @@ const ChildrenIcon = ({ className }: { className?: string }) => (
 
 export function ProblemSection() {
   const { t, direction, language: locale } = useLanguage();
-  const sectionRef = useRef<HTMLElement | null>(null);
+
+  const headingRef = useScrollReveal<HTMLDivElement>({ from: { opacity: 0, y: 40 }, start: "top 88%" });
+  const gridRef = useScrollReveal<HTMLDivElement>({ targets: "article", from: { opacity: 0, y: 60 }, start: "top 85%" });
+  const footerRef = useScrollReveal<HTMLDivElement>({ from: { opacity: 0, y: 30 }, start: "top 92%", delay: 0.4 });
 
   return (
     <section
       id="problem"
-      ref={sectionRef as any}
-      className="relative isolate bg-[#fafafa] dark:bg-surface/50 text-text  "
+      className="relative isolate bg-[#fafafa] dark:bg-surface/50 text-text"
       dir={direction}
     >
 
-      <div className="relative mx-auto flex min-h-screen w-full max-w-6xl flex-col justify-center gap-16 px-6 py-24">
+      <div className="relative mx-auto flex min-h-screen w-full max-w-[1400px] flex-col justify-center gap-16 px-6 py-24">
         
         {/* Custom Header matching the screenshot */}
-        <div className="mx-auto flex w-full max-w-4xl flex-col items-center justify-center text-center">
+        <div ref={headingRef} className="mx-auto flex w-full max-w-4xl flex-col items-center justify-center text-center">
           
          
           <div className="flex items-center gap-6">
@@ -66,7 +65,7 @@ export function ProblemSection() {
         </div>
 
         {/* Standard Grid Layout, NO Overlap */}
-        <div className="mx-auto grid w-full max-w-6xl grid-cols-1 gap-6 md:grid-cols-3">
+        <div ref={gridRef} className="mx-auto grid w-full grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {t.problem.cards.map((card, index) => {
             const images = [
               "/pcf-human-stories.jpg",
@@ -75,35 +74,82 @@ export function ProblemSection() {
             ];
             const cardImage = images[index % images.length];
 
+            // Dummy date logic
+            const dateStr = locale === 'ar' ? "15 مارس 2024" : "15 March 2024";
+
             return (
               <article
                 key={card.title}
-                className="group relative flex h-[480px] w-full flex-col rounded-[2rem] border  border-blue-100 shadow-md transition-all duration-500 hover:-translate-y-2 hover:shadow-xl dark:border-blue-900/30 overflow-hidden [mask-image:radial-gradient(white,black)]"
+                className="group relative flex aspect-[6/5] w-full flex-col rounded-[2rem] border border-primary shadow-md transition-all duration-500 hover:-translate-y-2 hover:shadow-xl dark:border-blue-900/30 overflow-hidden [mask-image:radial-gradient(white,black)]"
                 aria-label={card.title}
               >
                 {/* Image Container with explicit rounded corners for the top to be safe */}
-                <div className="absolute inset-0 rounded-[2rem] overflow-hidden  ">
+                <div className="absolute inset-0 rounded-[2rem] overflow-hidden">
                   <Image
                     src={cardImage}
                     alt={card.imageAlt}
                     fill
                     sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw"
-                    className="object-cover transition-transform duration-700 group-hover:scale-105 "
+                    className="object-cover transition-transform duration-700 group-hover:scale-105"
                   />
+                  {/* Cyan Brand Color Overlay on Hover */}
+                  <div className="absolute inset-0 bg-transparent transition-colors duration-500 group-hover:bg-primary/20 mix-blend-multiply z-10" />
+                </div>
+
+                {/* Date Tag - Top Corner */}
+                <div className="absolute top-4 rtl:right-4 ltr:left-4 z-20 bg-white/90 dark:bg-slate-900/90 backdrop-blur-sm px-4 py-1.5 rounded-full shadow-sm">
+                  <span className="text-xs font-bold tracking-wider text-brand-primary">
+                    {dateStr}
+                  </span>
                 </div>
                 
                 {/* Frosted Bottom Content */}
-                <div className="absolute inset-x-0 bottom-0 flex h-[35%] flex-col items-center justify-center border-t border-brand-primary/10 bg-white/50 p-6 text-center  transition-all duration-500 group-hover:bg-[#f7f3ed]/50 dark:bg-slate-900/80 rounded-b-[2rem] ">
-                  <h3 className="mb-2 text-2xl font-bold text-slate-800 dark:text-slate-100 group-hover:text-primary">
+                <div className="absolute inset-x-0 bottom-0 flex min-h-[45%] flex-col items-start justify-start border-t border-brand-primary/10 bg-white/70 p-6 text-start  transition-all duration-500 group-hover:bg-white/95 dark:bg-slate-900/90 dark:group-hover:bg-slate-900 rounded-b-[2rem] z-20">
+                  
+                  {/* Title */}
+                  <h3 className="mb-2 text-xl font-bold text-slate-800 dark:text-slate-100 group-hover:text-brand-primary transition-colors line-clamp-1">
                     {card.title}
                   </h3>
-                  <p className="text-sm font-medium leading-relaxed text-slate-800 dark:text-slate-400">
+                  
+                  {/* Description */}
+                  <p className="text-sm font-medium leading-relaxed text-slate-600 dark:text-slate-400 line-clamp-2 mb-4">
                     {card.description}
                   </p>
+                  
+                  {/* Read More Button */}
+                  <button className="mt-auto flex items-center gap-2 text-sm font-bold text-brand-primary transition-all duration-300 hover:text-cyan-600">
+                    {locale === 'ar' ? 'عرض المزيد' : 'Read More'}
+                    <svg 
+                      className="w-4 h-4 rtl:rotate-180 transition-transform duration-300 rtl:group-hover:-translate-x-1.5 ltr:group-hover:translate-x-1.5" 
+                      fill="none" 
+                      viewBox="0 0 24 24" 
+                      stroke="currentColor"
+                    >
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                    </svg>
+                  </button>
                 </div>
               </article>
             );
           })}
+        </div>
+
+        {/* View All News Button Area */}
+        <div ref={footerRef} className="mx-auto mt-8 flex w-full justify-center">
+          <a
+            href="/news"
+            className="group relative inline-flex items-center justify-center gap-2 overflow-hidden rounded-full bg-brand-primary px-8 py-3 text-sm font-bold text-white shadow-lg shadow-brand-primary/30 transition-all hover:scale-105 hover:bg-brand-primary/90 focus:outline-none focus:ring-2 focus:ring-brand-primary/50"
+          >
+            <span>{locale === 'ar' ? 'عرض كل الأخبار' : 'View All News'}</span>
+            <svg 
+              className="w-4 h-4 rtl:rotate-180 transition-transform duration-300 rtl:group-hover:-translate-x-1 ltr:group-hover:translate-x-1" 
+              fill="none" 
+              viewBox="0 0 24 24" 
+              stroke="currentColor"
+            >
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 5l7 7m0 0l-7 7m7-7H3" />
+            </svg>
+          </a>
         </div>
       </div>
     </section>

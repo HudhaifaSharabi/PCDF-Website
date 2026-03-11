@@ -4,6 +4,7 @@ import "./globals.css";
 import { cn } from "../lib/utils";
 import { defaultLocale, isLocale } from "../lib/locale";
 import { LoadingProvider } from "../components/loading/LoadingProvider";
+import { dinNextArabic, dinNextEnglish, expoArabic } from "../src/lib/fonts";
 
 // ✅ Performance: Metadata optimization
 export const metadata: Metadata = {
@@ -61,7 +62,11 @@ export default function RootLayout({
       </head>
       <body
         className={cn(
-          "min-h-screen bg-bg text-text antialiased"
+          "min-h-screen bg-bg text-text antialiased",
+          expoArabic.variable,
+          dinNextArabic.variable,
+          dinNextEnglish.variable,
+          locale === "ar" ? "font-body-ar" : "font-body-en"
         )}
       >
         <LoadingProvider>{children}</LoadingProvider>

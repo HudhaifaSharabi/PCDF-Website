@@ -12,6 +12,59 @@ export function ImpactStats() {
   const countersRef = useRef<HTMLDivElement | null>(null);
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
 
+  // ── Dramatic entrance animation ──────────────────────────────────────────
+  useEffect(() => {
+    const container = countersRef.current;
+    if (!container) return;
+    let entranceCtx: { revert: () => void } | null = null;
+    let cancelled = false;
+
+    const runEntrance = async () => {
+      const gsap = await loadGsap();
+      if (cancelled || !gsap) return;
+
+      // Start everything invisible
+      const titleCell = container.querySelector<HTMLElement>('.stat-title-cell');
+      const statCells = Array.from(container.querySelectorAll<HTMLElement>('.stat-cell'));
+
+      if (titleCell) gsap.set(titleCell, { opacity: 0, x: direction === 'rtl' ? 120 : -120, skewX: direction === 'rtl' ? -8 : 8 });
+      statCells.forEach((el, i) => {
+        gsap.set(el, { opacity: 0, y: 100, rotateX: 45, scale: 0.7 });
+      });
+
+      entranceCtx = gsap.context(() => {
+        // Title cell swoops in from the side
+        if (titleCell) {
+          gsap.to(titleCell, {
+            opacity: 1, x: 0, skewX: 0,
+            duration: 1.0,
+            ease: 'power4.out',
+            scrollTrigger: { trigger: container, start: 'top 80%', once: true },
+          });
+        }
+        // Stat cells fly in with stagger + perspective flip
+        statCells.forEach((el, i) => {
+          gsap.to(el, {
+            opacity: 1, y: 0, rotateX: 0, scale: 1,
+            duration: 0.9,
+            ease: 'back.out(1.4)',
+            delay: 0.2 + i * 0.15,
+            scrollTrigger: { trigger: container, start: 'top 80%', once: true },
+          });
+        });
+      }, container);
+    };
+
+    const obs = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return;
+      obs.disconnect();
+      void runEntrance();
+    }, { rootMargin: '100px' });
+    obs.observe(container);
+
+    return () => { cancelled = true; obs.disconnect(); entranceCtx?.revert(); };
+  }, [direction]);
+
   const bgImages = [
     "/yemen-young-girls-hero.jpg", // 0
     "/pcf-human-stories.jpg",      // 1
@@ -139,11 +192,11 @@ export function ImpactStats() {
       </div>
 
       <div 
-        ref={countersRef} 
-        className="relative z-10 mx-auto grid w-full max-w-7xl grid-cols-1 md:grid-cols-3 md:grid-rows-2 font-heading"
+        ref={countersRef}
+        className="relative z-10 mx-auto grid w-full max-w-7xl grid-cols-1 md:grid-cols-3 md:grid-rows-2 font-heading" style={{ perspective: '1200px' }}
       >
-        {/* Title Cell (Spans 2 rows, visually on the right in RTL, left in LTR) */}
-        <div className="flex flex-col items-center justify-center p-12 text-center md:col-start-1 md:row-span-2 md:items-start md:border-e border-white/20 md:text-start">
+        {/* Title Cell (Spans 2 rows) */}
+        <div className="stat-title-cell flex flex-col items-center justify-center p-12 text-center md:col-start-1 md:row-span-2 md:items-start md:border-e border-white/20 md:text-start">
           <h2 className="text-4xl font-extrabold leading-snug text-white drop-shadow-md lg:text-5xl">
             {t.impact.heading}
           </h2>
@@ -195,7 +248,7 @@ function StatCell({ stat, icon: Icon, className, onMouseEnter, onMouseLeave }: {
       onMouseEnter={onMouseEnter}
       onMouseLeave={onMouseLeave}
       className={cn(
-        "group relative flex min-h-[280px] flex-col items-center justify-center gap-4 transition-colors duration-300 cursor-default p-8",
+        "stat-cell group relative flex min-h-[280px] flex-col items-center justify-center gap-4 transition-colors duration-300 cursor-default p-8",
         className
       )}
     >

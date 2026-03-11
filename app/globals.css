@@ -72,16 +72,20 @@
 
   body {
     @apply bg-bg text-text antialiased transition-colors duration-300 ease-linear;
-    font-family: theme("fontFamily.body_en");
+    font-family: var(--font-din-en, theme("fontFamily.body_en"));
   }
 
-  html[lang="en"] body {
-    font-family: theme("fontFamily.body_en");
+  /* English locale */
+  html[lang="en"] body,
+  body.font-body-en {
+    font-family: var(--font-din-en, theme("fontFamily.body_en"));
   }
 
+  /* Arabic locale */
   html[lang="ar"] body,
-  body[dir="rtl"] {
-    font-family: theme("fontFamily.body_ar");
+  body[dir="rtl"],
+  body.font-body-ar {
+    font-family: var(--font-din-ar, theme("fontFamily.body_ar"));
   }
 
   h1,

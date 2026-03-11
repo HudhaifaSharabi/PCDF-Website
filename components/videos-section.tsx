@@ -6,6 +6,7 @@ import { useLanguage } from "./language-provider";
 import { Play, X } from "lucide-react";
 import { cn } from "../lib/utils";
 import { ChildrenIcon } from "./ui/children-icon";
+import { useScrollReveal } from "../hooks/useScrollReveal";
 
 // Helper to extract YouTube video ID from various formats
 const getYoutubeId = (url: string) => {
@@ -25,6 +26,10 @@ export function VideosSection() {
   const heading = t.videos?.heading || "فيديوهات";
   const items = t.videos?.items || [];
 
+  const headingReveal = useScrollReveal<HTMLDivElement>({ from: { opacity: 0, y: 40 }, start: "top 88%" });
+  const gridReveal = useScrollReveal<HTMLDivElement>({ targets: ".video-card", from: { opacity: 0, y: 70, scale: 0.95 }, start: "top 82%" });
+  const btnReveal = useScrollReveal<HTMLDivElement>({ from: { opacity: 0, y: 30 }, start: "top 92%", delay: 0.5 });
+
   return (
     <section
       id="videos"
@@ -33,7 +38,7 @@ export function VideosSection() {
       dir={direction}
     >
       {/* Top Split Header */}
-      <div className="flex items-center gap-6 justify-center bg-white py-16 text-center">
+      <div ref={headingReveal} className="flex items-center gap-6 justify-center bg-white py-16 text-center">
        <div className="h-0.5 w-40 bg-slate-300 dark:bg-slate-700 rounded-3xl"></div>
             <div className="flex -space-x-2 rtl:space-x-reverse">
               {/* Decorative icon matching the screenshot */}
@@ -46,11 +51,11 @@ export function VideosSection() {
 
       {/* Blue Background Grid Area */}
       <div className="w-full bg-[#00a3e0] py-16 px-6 relative border-y border-white/20">
-        <div className="mx-auto flex w-full max-w-7xl flex-row justify-center gap-6 flex-wrap lg:flex-nowrap">
+        <div ref={gridReveal} className="mx-auto flex w-full max-w-7xl flex-row justify-center gap-6 flex-wrap lg:flex-nowrap">
           {items.map((video, idx) => (
             <div 
               key={idx} 
-              className="flex flex-col items-center flex-1 min-w-[300px] max-w-sm w-full group cursor-pointer"
+              className="video-card flex flex-col items-center flex-1 min-w-[300px] max-w-sm w-full group cursor-pointer"
               onClick={() => setActiveVideo(video)}
             >
               {/* Top Number */}
@@ -81,6 +86,24 @@ export function VideosSection() {
               </div>
             </div>
           ))}
+        </div>
+
+        {/* View All Videos Button */}
+        <div ref={btnReveal} className="mt-12 flex justify-center">
+          <a
+            href="/videos"
+            className="group inline-flex items-center gap-2 rounded-full border-2 border-white px-8 py-3 text-sm font-bold text-white transition-all duration-300 hover:bg-white hover:text-[#00a3e0] hover:scale-105"
+          >
+            {direction === 'rtl' ? 'عرض كل الفيديوهات' : 'View All Videos'}
+            <svg
+              className="w-4 h-4 rtl:rotate-180 transition-transform duration-300 ltr:group-hover:translate-x-1 rtl:group-hover:-translate-x-1"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+            >
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 5l7 7m0 0l-7 7m7-7H3" />
+            </svg>
+          </a>
         </div>
       </div>
 
