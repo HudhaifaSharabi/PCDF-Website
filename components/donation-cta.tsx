@@ -88,7 +88,7 @@ export function DonationCta() {
               <Button
                 data-animate="donation-cta-primary"
                 href={withLocale(language, "/contact")}
-                className="animate-[pulse_2.5s_ease-in-out_infinite] bg-[#3a656e] text-white hover:bg-white hover:text-[#3a656e] shadow-glow border-0 transition-colors"
+                className=" bg-[#3a656e] text-white hover:bg-white hover:text-[#3a656e] shadow-glow border-0"
                 aria-label={t.cta.action}
               >
                 {t.cta.action}

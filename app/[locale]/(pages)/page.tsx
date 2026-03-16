@@ -1,4 +1,4 @@
-﻿import { SliderHero } from "../../../components/slider-hero";
+import { SliderHero } from "../../../components/slider-hero";
 import { VideosSection } from "../../../components/videos-section";
 import { SuccessBannerSection } from "../../../components/success-banner-section";
 
@@ -24,15 +24,13 @@ export default async function HomePage({
     <main className="space-y-0 overflow-x-hidden" data-locale={locale}>
       <SliderHero />
       <AboutShowcaseSection content={aboutContent} locale={locale} />
-      <ProblemSection />
-      
       <PlanSection />
+
+      <ProblemSection />
       <ImpactStats />
       <VideosSection />
-      {/* Spacer between Videos and Success Banner */}
-      <div className="h-16 md:h-24 bg-surface"></div>
       <SuccessBannerSection />
-      <PartnersSection content={partnersContent} />
+      <PartnersSection content={partnersContent} /> 
     </main>
   );
 }

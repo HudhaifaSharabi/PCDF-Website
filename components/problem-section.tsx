@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import { useLanguage } from "./language-provider";
 import { useScrollReveal } from "../hooks/useScrollReveal";
@@ -34,10 +35,17 @@ const ChildrenIcon = ({ className }: { className?: string }) => (
 
 export function ProblemSection() {
   const { t, direction, language: locale } = useLanguage();
+  const [isMounted, setIsMounted] = useState(false);
+
+  useEffect(() => {
+    setIsMounted(true);
+  }, []);
 
   const headingRef = useScrollReveal<HTMLDivElement>({ from: { opacity: 0, y: 40 }, start: "top 88%" });
   const gridRef = useScrollReveal<HTMLDivElement>({ targets: "article", from: { opacity: 0, y: 60 }, start: "top 85%" });
   const footerRef = useScrollReveal<HTMLDivElement>({ from: { opacity: 0, y: 30 }, start: "top 92%", delay: 0.4 });
+
+  if (!isMounted) return null;
 
   return (
     <section
@@ -46,7 +54,7 @@ export function ProblemSection() {
       dir={direction}
     >
 
-      <div className="relative mx-auto flex min-h-screen w-full max-w-[1400px] flex-col justify-center gap-16 px-6 py-24">
+      <div className="relative mx-auto flex min-h-screen w-full max-w-[1400px] flex-col justify-center gap-16 ">
         
         {/* Custom Header matching the screenshot */}
         <div ref={headingRef} className="mx-auto flex w-full max-w-4xl flex-col items-center justify-center text-center">
@@ -67,21 +75,33 @@ export function ProblemSection() {
         {/* Standard Grid Layout, NO Overlap */}
         <div ref={gridRef} className="mx-auto grid w-full grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {t.problem.cards.map((card, index) => {
+            const overrideTitlesAr = [
+              "ضمن مشروع الدعم النفسي.. مؤسسة الرعاية النفسية التنموية تنظم مخيمًا نفسيًا طبيًا",
+              "مؤسسة الرعاية النفسية التنموية تنظم فعاليات اليوم العالمي للصحة النفسية",
+              "مؤسسة الرعاية النفسية التنموية تقيم ورشة حول الإسعاف النفسي الأولي"
+            ];
+            const overrideTitlesEn = [
+              "As part of the Psychosocial Support Project.. PCF organizes a psychomedical camp",
+              "PCF organizes World Mental Health Day events",
+              "PCF holds a workshop on Psychological First Aid"
+            ];
+            const finalTitle = locale === 'ar' ? overrideTitlesAr[index % overrideTitlesAr.length] : overrideTitlesEn[index % overrideTitlesEn.length];
+
             const images = [
-              "/pcf-human-stories.jpg",
-              "/yemen-young-girls-hero.jpg",
-              "/PCF21-08-2025-543585.jpg"
+              "/news/0F6A7448.JPG",
+              "/news/11-2.jpg",
+              "/news/DSC_1073.JPG"
             ];
             const cardImage = images[index % images.length];
 
             // Dummy date logic
-            const dateStr = locale === 'ar' ? "15 مارس 2024" : "15 March 2024";
+            const dateStr = locale === 'ar' ? "السبت، 15 مارس 2024" : "Saturday, 15 March 2024";
 
             return (
               <article
                 key={card.title}
                 className="group relative flex aspect-[6/5] w-full flex-col rounded-[2rem] border border-primary shadow-md transition-all duration-500 hover:-translate-y-2 hover:shadow-xl dark:border-blue-900/30 overflow-hidden [mask-image:radial-gradient(white,black)]"
-                aria-label={card.title}
+                aria-label={finalTitle}
               >
                 {/* Image Container with explicit rounded corners for the top to be safe */}
                 <div className="absolute inset-0 rounded-[2rem] overflow-hidden">
@@ -107,8 +127,8 @@ export function ProblemSection() {
                 <div className="absolute inset-x-0 bottom-0 flex min-h-[45%] flex-col items-start justify-start border-t border-brand-primary/10 bg-white/70 p-6 text-start  transition-all duration-500 group-hover:bg-white/95 dark:bg-slate-900/90 dark:group-hover:bg-slate-900 rounded-b-[2rem] z-20">
                   
                   {/* Title */}
-                  <h3 className="mb-2 text-xl font-bold text-slate-800 dark:text-slate-100 group-hover:text-brand-primary transition-colors line-clamp-1">
-                    {card.title}
+                  <h3 className="mb-2 text-xl font-bold text-slate-800 dark:text-slate-100 group-hover:text-brand-primary transition-colors line-clamp-1" title={finalTitle}>
+                    {finalTitle}
                   </h3>
                   
                   {/* Description */}

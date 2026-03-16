@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
@@ -42,12 +42,12 @@ export default function AboutShowcaseSection({
     ? { id: "cover", src: content.cover.src, alt: content.cover.alt }
     : null;
 
-  const heroImage = coverImage ?? galleryImages[0] ?? { id: "fallback-hero", src: "/yemen-young-girls-hero.jpg", alt: "" };
-  const sideImage = galleryImages[1] ?? galleryImages[0] ?? coverImage ?? { id: "fallback-side", src: "/pcf-human-stories.jpg", alt: "" };
+  const heroImage = coverImage ?? galleryImages[0] ?? { id: "fallback-hero", src: "/7-2.JPG", alt: "" };
+  const sideImage = galleryImages[1] ?? galleryImages[0] ?? coverImage ?? { id: "fallback-side", src: "/7-2.JPG", alt: "" };
 
   const stackImages = useMemo(() => {
     const base = [heroImage, sideImage, ...galleryImages].filter(Boolean);
-    return base.length ? base : [{ id: "fallback", src: "/yemen-young-girls-hero.jpg", alt: "" }];
+    return base.length ? base : [{ id: "fallback", src: "/7-2.JPG", alt: "" }];
   }, [heroImage, sideImage, galleryImages]);
 
   const [activeIndex, setActiveIndex] = useState(0);

@@ -116,8 +116,8 @@ export function SiteFooter({ locale }: { locale: Locale }) {
           {/* Bottom row */}
           <div className="mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-6">
             <div className="flex items-center gap-3 text-sm text-white/75">
-              <MapPin className="h-4 w-4" />
-              <span>{t.footer.contact.address}</span>
+              {/* <MapPin className="h-4 w-4" />
+              <span>{t.footer.contact.address}</span> */}
             </div>
             <div className="flex gap-3">
               {socials.map((social) => (

@@ -66,10 +66,10 @@ export function ImpactStats() {
   }, [direction]);
 
   const bgImages = [
-    "/yemen-young-girls-hero.jpg", // 0
+    "/7-2.JPG", // 0
     "/pcf-human-stories.jpg",      // 1
-    "/grid.jpg",                   // 2
-    "/PCF21-08-2025-543585.jpg"    // 3
+    "/90.JPG",                   // 2
+    "/A7M00471.jpg"    // 3
   ];
 
   useEffect(() => {
@@ -145,6 +145,13 @@ export function ImpactStats() {
     if (index === 3) return Briefcase; // 124 (Projects)
     return Briefcase;
   };
+
+  const [isMounted, setIsMounted] = useState(false);
+  useEffect(() => {
+    setIsMounted(true);
+  }, []);
+
+  if (!isMounted) return null;
 
   return (
     <section id="impact" className="relative w-full border-y border-white/20 overflow-hidden" dir={direction}>
@@ -224,7 +231,7 @@ export function ImpactStats() {
         <StatCell 
           stat={t.impact.stats[1]} 
           icon={getIconForIndex(1)} 
-          className="md:col-start-3 md:row-start-1 border-b border-white/20 hover:bg-brand-primary/60"
+          className="md:col-start-3 md:row-start-1 border-l border-b border-white/20 hover:bg-brand-primary/60"
           onMouseEnter={() => setHoveredIndex(1)}
           onMouseLeave={() => setHoveredIndex(null)}
         />
@@ -233,7 +240,7 @@ export function ImpactStats() {
         <StatCell 
           stat={t.impact.stats[2]} 
           icon={getIconForIndex(2)} 
-          className="md:col-start-3 md:row-start-2 hover:bg-brand-primary/60"
+          className="md:col-start-3 border-l  border-b border-white/20 md:row-start-2 hover:bg-brand-primary/60"
           onMouseEnter={() => setHoveredIndex(2)}
           onMouseLeave={() => setHoveredIndex(null)}
         />

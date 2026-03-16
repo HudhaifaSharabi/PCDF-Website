@@ -23,7 +23,7 @@ const DUMMY_SLIDES = [
       ar: "اكتشف المزيد"
     },
     ctaHref: "/ukraine",
-    image: "/yemen-young-girls-hero.jpg",
+    image: "/A7M00471.jpg",
     imageMobile: "/images/problem/education-bg.jpg",
     tabText: {
       en: "As the war in Ukraine continues unabated, women and girls remain the most vulnerable.",
@@ -45,7 +45,7 @@ const DUMMY_SLIDES = [
       ar: "من نحن"
     },
     ctaHref: "/about",
-    image: "/pcf-human-stories.jpg",
+    image: "/90.JPG",
     imageMobile: "/images/stories/amina.jpg",
     tabText: {
       en: "Delivering for women and girls since 1969.",
@@ -92,40 +92,37 @@ export function SliderHero() {
   const langKey = direction === "rtl" ? "ar" : "en";
 
   return (
-    <section dir={direction} className="relative flex h-[100dvh] min-h-[600px] w-full items-center overflow-hidden bg-black/20 text-white">
-      {/* Background Image with AnimatePresence */}
-      <AnimatePresence mode="wait">
-        <motion.div
-          key={activeSlide}
-          initial={{ opacity: 0, scale: 1.05 }}
-          animate={{ opacity: 1, scale: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.8, ease: "easeInOut" }}
-          className="absolute inset-0 z-0"
+    <section dir={direction} className="relative flex h-[100dvh] min-h-[600px] w-full items-center overflow-hidden bg-black text-white">
+      {/* Background Images — all stacked, opacity transition only, no unmounting */}
+      {DUMMY_SLIDES.map((s, idx) => (
+        <div
+          key={s.id}
+          className="absolute inset-0 z-0 transition-opacity duration-[900ms] ease-in-out"
+          style={{ opacity: activeSlide === idx ? 1 : 0 }}
         >
           {/* Desktop Image */}
           <Image
-            src={slide.image}
-            alt={slide.title[langKey]}
+            src={s.image}
+            alt={s.title.en}
             fill
-            priority
-            className="hidden object-cover  md:block"
+            priority={idx === 0}
+            className="hidden object-cover md:block"
           />
           {/* Mobile Image */}
           <Image
-            src={slide.imageMobile}
-            alt={slide.title[langKey]}
+            src={s.imageMobile}
+            alt={s.title.en}
             fill
-            priority
-            className="object-cover  md:hidden"
+            priority={idx === 0}
+            className="object-cover md:hidden"
           />
           {/* Gradients for readability */}
           <div className="absolute inset-0 bg-black/20" />
           <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-black/20 to-transparent" />
-        </motion.div>
-      </AnimatePresence>
+        </div>
+      ))}
 
-      <div className="relative z-10 mx-auto w-full h-full min-h-screen flex flex-col justify-end">
+      <div className="relative z-10 mx-auto w-full h-full min-h-screen flex flex-col  pt-80">
         {/* Content Area */}
         <div className="w-full max-w-7xl mx-auto px-6 pb-24 md:pb-40">
           <div className="w-full max-w-3xl space-y-6 md:space-y-8">
@@ -138,7 +135,7 @@ export function SliderHero() {
                 transition={{ duration: 0.5, delay: 0.2 }}
                 className="space-y-6 md:space-y-8 min-h-[240px] md:min-h-[260px]"
               >
-                <h1 className="text-3xl font-bold leading-snug sm:text-5xl lg:text-7xl">
+                <h1 className="text-2xl font-bold leading-snug sm:text-4xl lg:text-6xl">
                   {slide.title[langKey]}
                 </h1>
                 <p className="text-base sm:text-lg text-white/90 max-w-2xl leading-relaxed">
@@ -169,9 +166,7 @@ export function SliderHero() {
                     )}
                   >
                     <div className="flex items-center gap-2 mb-1">
-                      <span className="text-xs font-bold text-brand-primary">
-                        0{s.id}.
-                      </span>
+                      
                       <span className="text-xs font-medium tracking-wide">
                         {s.title[langKey]}
                       </span>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { useLanguage } from "./language-provider";
 import {
@@ -67,6 +67,11 @@ export function PlanSection() {
   const sectionRef = useRef<HTMLElement | null>(null);
   const headingEl = useRef<HTMLDivElement | null>(null);
   const swiperWrap = useRef<HTMLDivElement | null>(null);
+  const [isMounted, setIsMounted] = useState(false);
+
+  useEffect(() => {
+    setIsMounted(true);
+  }, []);
 
   // ── Dramatic GSAP entrance ────────────────────────────────────────────────
   useEffect(() => {
@@ -120,17 +125,17 @@ export function PlanSection() {
   const steps = [
     {
       icon: Compass,
-      img: "/pcf-human-stories.jpg",
-      title: language === "ar" ? "نستمع ونفهم" : "We Listen & Understand",
+      img: "/7-2.JPG",
+      title: language === "ar" ? "التعليم" : "Education",
       desc:
         language === "ar"
           ? "نقترب من العائلات والمجتمعات لنفهم احتياجاتهم الحقيقية وتحدياتهم اليومية."
           : "We sit with families and communities to uncover their real needs and daily struggles.",
     },
     {
-      icon: BookOpen,
-      img: "/yemen-young-girls-hero.jpg",
-      title: language === "ar" ? "نصمم الحلول" : "We Design Solutions",
+      icon: HeartHandshake,
+      img: "/90.JPG",
+      title: language === "ar" ? "الصحة" : "Health",
       desc:
         language === "ar"
           ? "نطور برامج في الصحة والحماية والتعليم تُفصّل لكل حالة، مع الحفاظ على الكرامة."
@@ -138,32 +143,14 @@ export function PlanSection() {
     },
     {
       icon: Shield,
-      img: "/PCF21-08-2025-543585.jpg",
-      title: language === "ar" ? "نمكّن ونحمي" : "We Empower & Protect",
+      img: "/A7M00471.jpg",
+      title: language === "ar" ? "الحماية" : "Protection",
       desc:
         language === "ar"
           ? "نمنح الأفراد الأدوات لبناء حياة آمنة وكريمة، بالشراكة مع المجتمع."
           : "We empower individuals with tools to rebuild safe, dignified lives in partnership with their communities.",
     },
-    {
-      icon: HeartHandshake,
-      img: "/yemen-young-girls-hero-rtl.jpg",
-      title: language === "ar" ? "ندعم ونساند" : "We Support & Assist",
-      desc:
-        language === "ar"
-          ? "نقدم الدعم المستمر ونقف إلى جانب الفئات الأشد ضعفاً وقت الأزمات ونوفر لهم شبكة أمان."
-          : "We provide constant support and stand by the most vulnerable during crises, offering a safety net.",
-    },
-    {
-      icon: Lightbulb,
-      img: "/grid.jpg",
-      title:
-        language === "ar" ? "نبتكر للمستقبل" : "We Innovate for the Future",
-      desc:
-        language === "ar"
-          ? "نبحث عن حلول مستدامة تضمن للأجيال القادمة فرصاً أفضل للنمو والنجاح والاعتماد على الذات."
-          : "We seek sustainable solutions ensuring better growth, success, and self-reliance opportunities for future generations.",
-    },
+    
   ];
 
   return (
@@ -173,16 +160,16 @@ export function PlanSection() {
       dir={direction}
       className="relative flex min-h-screen items-center justify-center bg-surface/50"
     >
-      <div className="relative z-20 w-full flex flex-col items-center">
+      <div className="relative z-20 w-full flex flex-col items-center px-6 py-24">
         {/* Custom Header matching the screenshot */}
-        <div ref={headingEl} className="mx-auto mb-16 flex w-full max-w-4xl flex-col items-center justify-center text-center">
+        <div ref={headingEl} className="mx-auto  flex w-full max-w-4xl flex-col items-center justify-center text-center">
           
          
           <div className="flex items-center gap-6">
             <div className="h-0.5 w-40 bg-slate-300 dark:bg-slate-700 rounded-3xl"></div>
             <div className="flex -space-x-2 rtl:space-x-reverse">
             </div>
-            <h2 className="mb-4 text-3xl font-extrabold text-primary sm:text-4xl lg:text-5xl">
+            <h2 className=" text-3xl font-extrabold text-primary sm:text-4xl lg:text-5xl">
             {language === "ar"
               ? "رحلتنا بثلاث خطوات"
               : "Our Journey in 3 Steps"}
@@ -193,100 +180,102 @@ export function PlanSection() {
 
         <div className="w-full py-16 overflow-hidden" style={{ perspective: '1000px' }}>
           <div ref={(el) => { (containerRef as any).current = el; (swiperWrap as any).current = el; }} className="w-full">
-          <Swiper
-            grabCursor={true}
-            centeredSlides={true}
-            speed={400}
-            spaceBetween={16}
-            slidesPerView={1}
-            breakpoints={{
-              640: { slidesPerView: 1.5, spaceBetween: 12 },
-              1024: { slidesPerView: 3, spaceBetween: -280 },
-            }}
-            autoplay={{
-              delay: 3000,
-              disableOnInteraction: false,
-              pauseOnMouseEnter: true,
-            }}
-            loop={true}
-            keyboard={{ enabled: true }}
-            modules={[Autoplay, Keyboard, Navigation]}
-            className="w-full"
-            dir={direction}
-          >
-            {steps.map((step, index) => {
-              return (
-                <SwiperSlide
-                  key={index}
-                  className="opacity-0 invisible [&.swiper-slide-active]:opacity-100 [&.swiper-slide-active]:visible [&.swiper-slide-prev]:opacity-100 [&.swiper-slide-prev]:visible [&.swiper-slide-next]:opacity-100 [&.swiper-slide-next]:visible [&.swiper-slide-active]:!z-30 [&.swiper-slide-prev]:!z-10 [&.swiper-slide-next]:!z-10 !z-0 flex justify-center transition-all duration-300"
-                >
-                  {({ isActive }: { isActive: boolean }) => (
-                    <div
-                      className="w-full flex justify-center transition-transform duration-500 ease-[cubic-bezier(0.25,1,0.5,1)]"
-                      style={{
-                        transform: isActive ? 'scale(0.81)' : 'scale(0.729)',
-                      }}
-                    >
-                      <article
-                        className={cn(
-                          "group relative flex aspect-square w-full mx-auto flex-col overflow-hidden rounded-[2.5rem] bg-surface transition-all duration-500 ease-[cubic-bezier(0.25,1,0.5,1)] hover:-translate-y-4 hover:shadow-[0_24px_64px_var(--color-brand-primary,rgba(23,163,221,0.4))]",
-                          isActive
-                            ? "shadow-[0_24px_64px_rgba(0,0,0,0.35)] ring-[4px] ring-brand-primary/30 hover:ring-brand-primary/60"
-                            : "shadow-xl border border-transparent hover:border-brand-primary/30",
-                        )}
+          {isMounted && (
+            <Swiper
+              grabCursor={true}
+              centeredSlides={true}
+              speed={400}
+              spaceBetween={16}
+              slidesPerView={1}
+              breakpoints={{
+                640: { slidesPerView: 1.5, spaceBetween: 12 },
+                1024: { slidesPerView: 3, spaceBetween: -280 },
+              }}
+              autoplay={{
+                delay: 3000,
+                disableOnInteraction: false,
+                pauseOnMouseEnter: true,
+              }}
+              loop={true}
+              keyboard={{ enabled: true }}
+              modules={[Autoplay, Keyboard, Navigation]}
+              className="w-full"
+              dir={direction}
+            >
+              {(steps.length <= 3 ? [...steps, ...steps] : steps).map((step, index) => {
+                return (
+                  <SwiperSlide
+                    key={index}
+                    className="opacity-0 invisible [&.swiper-slide-active]:opacity-100 [&.swiper-slide-active]:visible [&.swiper-slide-prev]:opacity-100 [&.swiper-slide-prev]:visible [&.swiper-slide-next]:opacity-100 [&.swiper-slide-next]:visible [&.swiper-slide-active]:!z-30 [&.swiper-slide-prev]:!z-10 [&.swiper-slide-next]:!z-10 !z-0 flex justify-center transition-all duration-300"
+                  >
+                    {({ isActive }: { isActive: boolean }) => (
+                      <div
+                        className="w-full flex justify-center transition-transform duration-500 ease-[cubic-bezier(0.25,1,0.5,1)]"
+                        style={{
+                          transform: isActive ? 'scale(0.81)' : 'scale(0.729)',
+                        }}
                       >
-                        {/* Background Image */}
-                        <Image
-                          src={step.img}
-                          alt={step.title}
-                          fill
-                          sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw"
+                        <article
                           className={cn(
-                            "object-cover transition-transform duration-700",
+                            "group relative flex aspect-square w-full mx-auto flex-col overflow-hidden rounded-[2.5rem] bg-surface transition-all duration-500 ease-[cubic-bezier(0.25,1,0.5,1)] hover:-translate-y-4 hover:shadow-[0_24px_64px_var(--color-brand-primary,rgba(23,163,221,0.4))]",
                             isActive
-                              ? "scale-105 group-hover:scale-110"
-                              : "scale-100 group-hover:scale-105",
+                              ? "shadow-[0_24px_64px_rgba(0,0,0,0.35)] ring-[4px] ring-brand-primary/30 hover:ring-brand-primary/60"
+                              : "shadow-xl border border-transparent hover:border-brand-primary/30",
                           )}
-                        />
+                        >
+                          {/* Background Image */}
+                          <Image
+                            src={step.img}
+                            alt={step.title}
+                            fill
+                            sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw"
+                            className={cn(
+                              "object-cover transition-transform duration-700",
+                              isActive
+                                ? "scale-105 group-hover:scale-110"
+                                : "scale-100 group-hover:scale-105",
+                            )}
+                          />
 
-                        {/* Dark Overlay exactly like the first image */}
-                        <div
-                          className={cn(
-                            "absolute inset-0 transition-colors duration-500",
-                            isActive
-                              ? "bg-black/30 group-hover:bg-black/10 mix-blend-multiply"
-                              : "bg-black/60 group-hover:bg-black/40 mix-blend-multiply",
-                          )}
-                        />
-
-                        {/* Content Container */}
-                        <div className="relative z-10 flex h-full flex-col p-6 items-center">
-                          {/* Floating Icon Circle Top */}
+                          {/* Dark Overlay exactly like the first image */}
                           <div
-                            className="mt-6 flex h-[120px] w-[120px] shrink-0 items-center justify-center rounded-full bg-white shadow-[0_4px_30px_rgba(0,0,0,0.3)] transition-all duration-500 group-hover:-translate-y-2 group-hover:shadow-[0_8px_40px_rgba(23,163,221,0.4)]"
-                          >
-                            <step.icon
-                              className="h-16 w-16 text-[#17A3DD] transition-all duration-500 group-hover:scale-110"
-                              strokeWidth={1.5}
-                            />
-                          </div>
+                            className={cn(
+                              "absolute inset-0 transition-colors duration-500",
+                              isActive
+                                ? "bg-black/30 group-hover:bg-black/10 mix-blend-multiply"
+                                : "bg-black/60 group-hover:bg-black/40 mix-blend-multiply",
+                            )}
+                          />
 
-                          {/* Title Absolute Center */}
-                          <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none px-6 mt-8">
-                            <h3
-                              className="text-3xl font-bold leading-tight text-white drop-shadow-lg transition-all duration-500 lg:text-4xl text-center group-hover:-translate-y-2 group-hover:text-cyan-100"
+                          {/* Content Container */}
+                          <div className="relative z-10 flex h-full flex-col p-6 items-center">
+                            {/* Floating Icon Circle Top */}
+                            <div
+                              className="mt-6 flex h-[120px] w-[120px] shrink-0 items-center justify-center rounded-full bg-white shadow-[0_4px_30px_rgba(0,0,0,0.3)] transition-all duration-500 group-hover:-translate-y-2 group-hover:shadow-[0_8px_40px_rgba(23,163,221,0.4)]"
                             >
-                              {step.title}
-                            </h3>
+                              <step.icon
+                                className="h-16 w-16 text-[#17A3DD] transition-all duration-500 group-hover:scale-110"
+                                strokeWidth={1.5}
+                              />
+                            </div>
+
+                            {/* Title Absolute Center */}
+                            <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none px-6 mt-8">
+                              <h3
+                                className="text-3xl font-bold leading-tight text-white drop-shadow-lg transition-all duration-500 lg:text-4xl text-center group-hover:-translate-y-2 group-hover:text-cyan-100"
+                              >
+                                {step.title}
+                              </h3>
+                            </div>
                           </div>
-                        </div>
-                      </article>
-                    </div>
-                  )}
-                </SwiperSlide>
-              );
-            })}
-          </Swiper>
+                        </article>
+                      </div>
+                    )}
+                  </SwiperSlide>
+                );
+              })}
+            </Swiper>
+          )}
           </div>
         </div>
       </div>

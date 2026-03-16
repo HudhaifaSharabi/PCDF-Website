@@ -29,18 +29,12 @@ export function SuccessBannerSection() {
 
       {/* Content Container */}
       <div ref={contentRef} className="relative z-10 mx-auto flex w-full max-w-4xl flex-col items-center justify-center px-6 text-center text-white">
-        <h2 className="text-4xl font-extrabold sm:text-5xl lg:text-6xl drop-shadow-md">
+        <h2 className="text-4xl font-extrabold sm:text-5xl lg:text-6xl drop-shadow-md mb-4">
           {heading}
         </h2>
         
         {/* Icon Divider */}
-        <div className="divider-row mt-8 mb-8 flex items-center justify-center gap-6">
-          <div className="h-px w-16 bg-white/40"></div>
-          <div className="flex -space-x-2 rtl:space-x-reverse text-white">
-            <ChildrenIcon className="h-10 w-10 sm:h-12 sm:w-12 drop-shadow-sm" />
-          </div>
-          <div className="h-px w-16 bg-white/40"></div>
-        </div>
+       
 
         <p className="max-w-3xl text-lg sm:text-xl md:text-2xl font-medium leading-relaxed drop-shadow-sm text-white/90">
           {subtitle}

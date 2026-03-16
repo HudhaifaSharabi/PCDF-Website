@@ -45,7 +45,9 @@ export async function generateMetadata({
   const headerList = headers();
   const host = headerList.get("x-forwarded-host") ?? headerList.get("host");
   const protocol = headerList.get("x-forwarded-proto") ?? "https";
-  const metadataBase = host ? new URL(`${protocol}://${host}`) : undefined;
+  const metadataBase = host
+    ? new URL(`${protocol}://${host}`)
+    : new URL("https://pcfyemen.org");
   const pathname = headerList.get("x-pathname") ?? `/${locale}`;
   const restPath = stripLocaleFromPathname(pathname);
 
@@ -54,22 +56,52 @@ export async function generateMetadata({
     ? "مؤسسة الرعاية النفسية التنموية | إغاثة وتمكين"
     : "PCF | Humanitarian Relief & Empowerment";
   const description = isAr
-    ? "مؤسسة الرعاية النفسية التنموية منظمة غير حكومية تقدم الإغاثة الطارئة والرعاية الصحية والتعليم وبرامج الحماية للأسر النازحة."
-    : "PCF is a humanitarian NGO providing emergency relief, healthcare, education, and protection programs for displaced families across the region.";
+    ? "مؤسسة الرعاية النفسية التنموية منظمة غير حكومية رائدة تقدم الإغاثة الطارئة والرعاية الصحية والتعليم وبرامج الحماية للأسر النازحة في اليمن."
+    : "PCF (Psychosocial & Community Foundation) is a leading Yemeni humanitarian NGO providing emergency relief, healthcare, education, child protection, and livelihood programs for displaced families.";
+  const keywords = isAr
+    ? ["إغاثة إنسانية", "يمن", "نازحون", "صحة نفسية", "حماية الطفل", "تعليم", "منظمة إنسانية", "PCF"]
+    : ["Yemen humanitarian", "NGO", "relief", "child protection", "healthcare", "education", "displaced families", "PCF"];
+  const ogImage = "/og-image.jpg";
+  const canonical = withLocale(locale, restPath);
 
   return {
-    title,
-    description,
-    icons: {
-      icon: "/logo.svg",
+    title: {
+      default: title,
+      template: isAr ? `%s | مؤسسة PCF` : `%s | PCF Yemen`,
     },
+    description,
+    keywords,
+    category: "humanitarian",
+    icons: { icon: "/logo.svg", apple: "/logo.svg" },
     metadataBase,
     alternates: {
-      canonical: withLocale(locale, restPath),
+      canonical,
       languages: {
         ar: withLocale("ar", restPath),
         en: withLocale("en", restPath),
       },
+    },
+    openGraph: {
+      type: "website",
+      locale: isAr ? "ar_YE" : "en_US",
+      alternateLocale: isAr ? "en_US" : "ar_YE",
+      url: canonical,
+      siteName: isAr ? "مؤسسة PCF" : "PCF Yemen",
+      title,
+      description,
+      images: [{ url: ogImage, width: 1200, height: 630, alt: title }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: [ogImage],
+      site: "@PCFYemen",
+    },
+    robots: {
+      index: true,
+      follow: true,
+      googleBot: { index: true, follow: true, "max-image-preview": "large" },
     },
     other: {
       "content-language": locale,
@@ -79,6 +111,7 @@ export async function generateMetadata({
 
 import { dinNextArabic, dinNextEnglish, expoArabic } from "../../src/lib/fonts";
 import { cn } from "../../lib/utils";
+import { OrganizationJsonLd } from "../../components/json-ld";
 
 // ✅ Performance: Loading fallback component
 function NavbarSkeleton() {
@@ -129,6 +162,7 @@ export default async function LocaleLayout({
               dinNextEnglish.variable
             )}
           >
+            <OrganizationJsonLd locale={locale} />
             {/* ✅ Performance: Suspense boundary for navbar */}
             <Suspense fallback={<NavbarSkeleton />}>
               <Navbar locale={locale} />
