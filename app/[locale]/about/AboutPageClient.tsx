@@ -1,541 +1,459 @@
-﻿"use client";
+"use client";
 
-import { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { motion, useReducedMotion } from "framer-motion";
-import type { AboutContent } from "../../../src/lib/server/get-about";
-import { withLocale } from "../../../lib/locale";
-import { Breadcrumbs } from "../../../components/ui/breadcrumbs";
-import AboutShowcaseSection from "../../../components/about-showcase-section";
-
-type HeroImage = { id: string; src: string; alt: string };
+import { useEffect, useRef } from "react";
+import { cn } from "../../../lib/utils";
+import { HomeIcon, ChevronLeft, ChevronRight, Eye, Target, Gem } from "lucide-react";
+import { loadGsap } from "../../../lib/gsap";
 
 type AboutPageClientProps = {
-  content: AboutContent;
   locale: "ar" | "en";
 };
 
-function cn(...parts: Array<string | false | null | undefined>) {
-  return parts.filter(Boolean).join(" ");
-}
+export default function AboutPageClient({ locale }: AboutPageClientProps) {
+  const isAr = locale === "ar";
+  const dir = isAr ? "rtl" : "ltr";
+  const bodyFontClass = isAr ? "font-body-ar" : "font-body-en";
+  const headingClass = isAr ? "font-heading" : "font-heading";
+  
+  const title = isAr ? "من نحن" : "About Us";
+  const breadcrumbHome = isAr ? "الرئيسية" : "Home";
+  const heroImageSrc = "/yemen-young-girls-hero-rtl.jpg";
 
-function Container({ children }: { children: React.ReactNode }) {
-  return <div className="mx-auto w-full max-w-6xl px-6">{children}</div>;
-}
-
-function RichText({ html, className }: { html: string; className?: string }) {
-  return (
-    <div
-      className={cn(
-        "prose prose-sm max-w-none text-text prose-headings:font-heading prose-p:leading-8 prose-p:text-[15px] prose-li:leading-8 prose-li:text-[15px] prose-strong:text-text prose-a:text-primary",
-        className,
-      )}
-      dangerouslySetInnerHTML={{ __html: html }}
-    />
-  );
-}
-
-function SectionHeader({
-  title,
-  desc,
-  align = "start",
-}: {
-  title: string;
-  desc?: string;
-  align?: "start" | "center";
-}) {
-  return (
-    <header
-      className={cn("mb-8 sm:mb-10", align === "center" && "text-center")}
-    >
-      <h2 className="text-3xl font-bold tracking-tight text-text sm:text-4xl">
-        {title}
-      </h2>
-      {desc ? (
-        <p
-          className={cn(
-            "mt-3 max-w-3xl text-base leading-8 text-muted",
-            align === "center" && "mx-auto",
-          )}
-        >
-          {desc}
-        </p>
-      ) : null}
-    </header>
-  );
-}
-
-function IconImage({ src, alt }: { src?: string; alt?: string }) {
-  if (!src) return null;
-  return (
-    <span className="relative h-5 w-5">
-      <Image src={src} alt={alt || ""} fill className="object-contain" />
-    </span>
-  );
-}
-
-export default function AboutPageClient({
-  content,
-  locale,
-}: AboutPageClientProps) {
-  const dir: "rtl" | "ltr" = locale === "ar" ? "rtl" : "ltr";
-  const isRtl = dir === "rtl";
-  const bodyFontClass = locale === "ar" ? "font-body-ar" : "font-body-en";
-  const headingFontClass = "font-heading";
-  const title = content.title;
-  const subtitle = content.subtitle ?? "";
-
-  const identity = content.identity;
-  const values = identity.values ?? [];
-  const goals = identity.goals ?? [];
-
-  const about = identity.about;
-  const galleryImages: HeroImage[] = about.images.map((img, idx) => ({
-    id: `gallery-${idx + 1}`,
-    src: img.src,
-    alt: img.alt,
-  }));
-  const coverImage = content.cover
-    ? { id: "cover", src: content.cover.src, alt: content.cover.alt }
-    : null;
-
-  const heroImage = coverImage ??
-    galleryImages[0] ?? { id: "fallback-hero", src: "/hero-bg.svg", alt: "" };
-  const sideImage = galleryImages[1] ??
-    galleryImages[0] ??
-    coverImage ?? { id: "fallback-side", src: "/hero-bg.svg", alt: "" };
-
-  const stackImages = useMemo(() => {
-    const base = [heroImage, sideImage, ...galleryImages].filter(Boolean);
-    return base.length
-      ? base
-      : [{ id: "fallback", src: "/hero-bg.svg", alt: "" }];
-  }, [heroImage, sideImage, galleryImages]);
-
-  const [activeIndex, setActiveIndex] = useState(0);
-
-  const stackOrder = useMemo(() => {
-    const len = stackImages.length;
-    if (!len) return [];
-    return Array.from({ length: Math.min(len, 4) }, (_, idx) => {
-      const index = (activeIndex + idx) % len;
-      return stackImages[index];
-    });
-  }, [stackImages, activeIndex]);
-
-  const storyHeading =
-    about.title || (locale === "ar" ? "من نحن" : "Who we are");
-  const storyHtml = about.bodyHtml;
-  const aboutFallback = about.description || subtitle;
-
-  const vision = identity.vision;
-  const mission = identity.mission;
-
-  const featuredGoal = goals[0];
-  const remainingGoals = goals.slice(1, 9);
-
-  const links = {
-    contactHref: withLocale(locale, "/contact"),
-    servicesHref: withLocale(locale, "/services"),
-    homeHref: withLocale(locale, "/"),
-  };
-
-  const reduce = useReducedMotion();
-  const ease = [0.22, 1, 0.36, 1] as const;
+  const containerRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
-    if (reduce || stackImages.length < 2) return;
-    const id = setInterval(() => {
-      setActiveIndex((current) => (current + 1) % stackImages.length);
-    }, 4500);
-    return () => clearInterval(id);
-  }, [reduce, stackImages.length]);
+    let ctx: { revert: () => void } | null = null;
+    let cancelled = false;
 
-  const fadeUp = {
-    hidden: { opacity: 0, y: reduce ? 0 : 16 },
-    show: { opacity: 1, y: 0, transition: { duration: 0.65, ease } },
-  };
+    const init = async () => {
+      const gsap = await loadGsap();
+      if (cancelled || !gsap || !containerRef.current) return;
+      const el = containerRef.current;
 
-  const fade = {
-    hidden: { opacity: 0 },
-    show: { opacity: 1, transition: { duration: 0.6, ease } },
-  };
+      ctx = gsap.context(() => {
+        // Hero Section Background Parallax & Animations
+        gsap.fromTo(
+          ".gsap-hero-bg",
+          { scale: 1.15, opacity: 0 },
+          { scale: 1, opacity: 1, duration: 1.5, ease: "power3.out" }
+        );
+        gsap.fromTo(
+          ".gsap-hero-title",
+          { opacity: 0, y: 30 },
+          { opacity: 1, y: 0, duration: 0.8, delay: 0.3, ease: "power3.out" }
+        );
+        gsap.fromTo(
+          ".gsap-hero-crumb",
+          { opacity: 0, y: 20 },
+          { opacity: 1, y: 0, duration: 0.8, delay: 0.6, ease: "power3.out" }
+        );
 
-  const stagger = {
-    hidden: {},
-    show: { transition: { staggerChildren: 0.08, delayChildren: 0.08 } },
-  };
+        gsap.to(".gsap-hero-bg", {
+          yPercent: 20,
+          ease: "none",
+          scrollTrigger: {
+            trigger: ".gsap-hero-section",
+            start: "top top",
+            end: "bottom top",
+            scrub: true,
+          },
+        });
 
-  const arrow = isRtl ? (
-    <span className="ms-2 inline-flex h-4 w-4 items-center justify-center">
-      &larr;
-    </span>
-  ) : (
-    <span className="ms-2 inline-flex h-4 w-4 items-center justify-center">
-      &rarr;
-    </span>
-  );
-  const aboutCrumbLabel = locale === "ar" ? "عن المؤسسة" : "About";
-  const aboutCurrentLabel = locale === "ar" ? "من نحن" : "Who we are";
+        // Section 2: Journey Text
+        gsap.fromTo(
+          ".gsap-journey-el",
+          { opacity: 0, x: isAr ? 30 : -30 },
+          {
+            opacity: 1,
+            x: 0,
+            duration: 0.8,
+            stagger: 0.2,
+            ease: "power3.out",
+            scrollTrigger: {
+              trigger: ".gsap-journey-section",
+              start: "top 60%",
+              once: true,
+            },
+          }
+        );
+        
+        // Section 2: Journey Images Timeline
+        const journeyImgTl = gsap.timeline({
+          scrollTrigger: {
+            trigger: ".gsap-journey-section",
+            start: "top 60%",
+            once: true,
+          },
+          onComplete: () => {
+            gsap.to(".gsap-journey-float", {
+              y: -10,
+              duration: 2.5,
+              yoyo: true,
+              repeat: -1,
+              ease: "power1.inOut",
+              stagger: 0.5,
+            });
+          }
+        });
+
+        journeyImgTl.fromTo(
+          ".gsap-journey-img-wrapper",
+          { opacity: 0, x: -150, filter: "blur(10px)" },
+          {
+            opacity: 1,
+            x: 0,
+            filter: "blur(0px)",
+            duration: 1.2,
+            ease: "power3.out",
+          }
+        );
+
+        // Section 3: Vision/Mission/Values
+        gsap.fromTo(
+          ".gsap-card",
+          { opacity: 0, y: 50 },
+          {
+            opacity: 1,
+            y: 0,
+            duration: 0.7,
+            stagger: 0.15,
+            ease: "power3.out",
+            scrollTrigger: {
+              trigger: ".gsap-cards-section",
+              start: "top 80%",
+              once: true,
+            },
+          }
+        );
+
+        // Floating icons in the cards
+        gsap.to(".gsap-icon", {
+          y: -10,
+          duration: 2,
+          yoyo: true,
+          repeat: -1,
+          ease: "power1.inOut",
+          stagger: {
+            each: 0.3,
+            from: "start",
+          },
+        });
+
+        // Section 4: Goals
+        gsap.fromTo(
+          ".gsap-goal-title",
+          { opacity: 0, y: 30 },
+          {
+            opacity: 1,
+            y: 0,
+            duration: 0.6,
+            ease: "power3.out",
+            scrollTrigger: {
+              trigger: ".gsap-goals-section",
+              start: "top 80%",
+              once: true,
+            },
+          }
+        );
+
+        gsap.fromTo(
+          ".gsap-goal-item",
+          { opacity: 0, x: isAr ? 30 : -30 },
+          {
+            opacity: 1,
+            x: 0,
+            duration: 0.5,
+            stagger: 0.1,
+            ease: "power3.out",
+            scrollTrigger: {
+              trigger: ".gsap-goals-section",
+              start: "top 75%",
+              once: true,
+            },
+          }
+        );
+      }, el);
+    };
+
+    void init();
+
+    return () => {
+      cancelled = true;
+      ctx?.revert();
+    };
+  }, [isAr]);
 
   return (
     <main
+      ref={containerRef}
       dir={dir}
       data-locale={locale}
-      className={cn("bg-bg text-text", bodyFontClass)}
+      className={cn("bg-bg text-text min-h-screen", bodyFontClass)}
     >
-      {/* HERO: heavy visual */}
-      <section className="relative overflow-hidden border-b border-border/60">
-        <div className="relative h-[65vh] min-h-[480px] w-full">
+      {/* SECTION 1: HERO */}
+      <section className="gsap-hero-section relative w-full h-[350px] md:h-[400px] lg:h-[450px] overflow-hidden">
+        {/* Background Image with GSAP Parallax */}
+        <div className="absolute inset-x-0 -top-[20%] h-[140%] z-0">
           <Image
-            src={heroImage.src}
-            alt={heroImage.alt || title}
+            src={heroImageSrc}
+            alt={title}
             fill
             priority
+            className="gsap-hero-bg object-cover object-center"
             sizes="100vw"
-            className="object-cover"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-bg via-bg/80 to-transparent" />
-          <div className="absolute inset-0 bg-brand-primary/20 mix-blend-multiply" />
+          {/* Overlay gradient: Darker on the right where text is in RTL */}
+          <div 
+            className={cn(
+              "absolute inset-0",
+              isAr 
+                ? "bg-gradient-to-l from-black/80 via-black/40 to-transparent" 
+                : "bg-gradient-to-r from-black/80 via-black/40 to-transparent"
+            )} 
+          />
         </div>
 
-        <div className="absolute inset-0 z-10">
-          <Container>
-            <motion.div
-              initial="hidden"
-              animate="show"
-              variants={stagger}
-              className={cn(
-                "flex h-[65vh] min-h-[480px] flex-col justify-end pb-12 sm:pb-16",
-                isRtl ? "text-right items-start" : "text-left items-start",
-              )}
-            >
-              <div className="mb-6">
-                <Breadcrumbs
-                  locale={locale}
-                  items={[{ label: aboutCrumbLabel, href: `/${locale}/about` }]}
-                  currentLabel={aboutCurrentLabel}
+        <div className="relative z-10 w-full h-full max-w-7xl mx-auto px-6 lg:px-8 flex flex-col justify-center">
+          <div className={cn("max-w-xl", isAr ? "ml-auto text-right" : "mr-auto text-left")}>
+            <h1 className={cn("gsap-hero-title text-4xl md:text-5xl lg:text-6xl font-extrabold text-white mb-6 drop-shadow-md opacity-0", headingClass)}>
+              {title}
+            </h1>
+
+            <div className="gsap-hero-crumb opacity-0 flex items-center gap-2 text-white/90 text-sm md:text-base font-medium">
+              <Link 
+                href={`/${locale}`} 
+                className="flex items-center gap-1.5 hover:text-brand-primary transition-colors"
+              >
+                <HomeIcon className="w-4 h-4" />
+                <span>{breadcrumbHome}</span>
+              </Link>
+              
+              {isAr ? <ChevronLeft className="w-4 h-4 text-white/60" /> : <ChevronRight className="w-4 h-4 text-white/60" />}
+              
+              <span className="text-white drop-shadow-sm">{title}</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* SECTION 2: OUR JOURNEY */}
+      <section className="gsap-journey-section relative py-20 lg:py-28 overflow-hidden">
+        <div className="max-w-7xl mx-auto px-6 lg:px-8">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 lg:gap-24 items-center">
+            
+            {/* Right Column (Text blocks in RTL) */}
+            <div className="gsap-journey-text order-2 lg:order-1">
+              <h2 className={cn("gsap-journey-el opacity-0 text-3xl md:text-4xl lg:text-5xl font-extrabold mb-8 !leading-snug text-brand-primary", headingClass)}>
+                {isAr ? "رحلتنا بثلاث خطوات" : "Our Journey in Three Steps"}
+              </h2>
+              
+              <div className="gsap-journey-el opacity-0 space-y-6 text-muted/90 text-lg md:text-xl leading-relaxed">
+                {isAr ? (
+                  <p className="text-justify font-medium">
+                    مؤسسة الرعاية النفسية التنموية هي مؤسسة يمنية غير حكومية تقدم الدعم التنموي والإنساني والمساعدات للفئات الأكثر ضعفاً في اليمن، بما في ذلك تقديم خدمات العلاج والإرشاد النفسي والاجتماعي للأفراد والأسر الذين يعانون من مشكلات نفسية واجتماعية، كما تقدم المؤسسة البرامج التدريبية النفسية المتخصصة لمقدمي الخدمات في كل القطاعات. تأسست مؤسسة الرعاية النفسية التنموية نهاية العام ٢٠١٩م كنتاج للاحتياج الكبير لبناء قدرات المجتمعات المحلية المتضررة من النزاعات والاستجابة لاحتياجاتهم الإنسانية والإغاثية كالصحة والتعليم والتنمية. تعمل المؤسسة بترخيص من وزارة الشؤون الاجتماعية والعمل ونطاق عمل المؤسسة يشمل كل المحافظات اليمنية.
+                  </p>
+                ) : (
+                  <p>
+                    Psychiatric Care Developmental Foundation (PCDF) is a Yemeni non-governmental organization that provides developmental and humanitarian support and assistance to the most vulnerable groups in Yemen. This includes providing psychological and social counseling and treatment services to individuals and families suffering from psychological and social problems. The foundation also provides specialized psychological training programs for service providers in all sectors. PCDF was established at the end of 2019 as a result of the great need to build the capacities of local communities affected by conflicts and to respond to their humanitarian and relief needs such as health, education, and development. The foundation operates under a license from the Ministry of Social Affairs and Labor, and its scope of work covers all Yemeni governorates.
+                  </p>
+                )}
+              </div>
+            </div>
+
+            {/* Left Column (Images in RTL) */}
+            <div className="gsap-journey-img-wrapper opacity-0 order-1 lg:order-2 relative w-full aspect-[4/3] sm:aspect-square max-w-md mx-auto lg:max-w-none lg:mx-0">
+              <div 
+                className={cn(
+                  "absolute top-[15%] bottom-0 w-[85%] rounded-[20px] border-[4px] border-brand-primary pointer-events-none z-0",
+                  isAr ? "left-0" : "right-0"
+                )}
+              />
+              
+              <div 
+                className={cn(
+                  "gsap-journey-float absolute top-[2%] w-[75%] h-[80%] rounded-[32px] overflow-hidden shadow-2xl z-30 transition-transform duration-500 hover:scale-[1.02]",
+                  isAr ? "left-[-13%]" : "right-[-13%]"
+                )}
+              >
+                <div className="absolute inset-0 z-10" />
+                <Image
+                  src="/7-2.JPG"
+                  alt={isAr ? "طالبات في المدرسة" : "Students at school"}
+                  fill
+                  className="object-cover object-center"
+                  sizes="(max-width: 768px) 100vw, 50vw"
                 />
               </div>
-              <motion.div
-                variants={fade}
-                className="inline-flex items-center gap-2 rounded-full border border-brand-primary/20 bg-brand-primary/10 px-4 py-2 text-xs font-bold uppercase tracking-widest text-brand-primary backdrop-blur-md"
-              >
-                <span className="h-2 w-2 rounded-full bg-brand-secondary animate-pulse" />
-                {locale === "ar" ? "نبذة عن المؤسسة" : "Institution overview"}
-              </motion.div>
 
-              <motion.h1
-                variants={fadeUp}
-                className="mt-6 max-w-4xl text-4xl font-extrabold leading-tight tracking-tight text-text sm:text-5xl lg:text-7xl"
+              <div 
+                className={cn(
+                  "gsap-journey-float absolute bottom-[-10%] w-[75%] h-[80%] rounded-[32px] overflow-hidden shadow-xl z-20 transition-transform duration-500 hover:scale-[1.02]",
+                  isAr ? "right-[0%]" : "left-[0%]"
+                )}
               >
-                {title}
-              </motion.h1>
+                <div className="absolute inset-0 z-10" />
+                <Image
+                  src="/A7M00471.jpg"
+                  alt={isAr ? "مستفيدون" : "Beneficiaries"}
+                  fill
+                  className="object-cover object-center"
+                  sizes="(max-width: 768px) 100vw, 50vw"
+                />
+              </div>
+            </div>
 
-              {subtitle ? (
-                <motion.p
-                  variants={fadeUp}
-                  className="mt-6 max-w-2xl text-lg leading- relaxed text-muted/90 sm:text-xl"
-                >
-                  {subtitle}
-                </motion.p>
-              ) : null}
-            </motion.div>
-          </Container>
+          </div>
         </div>
       </section>
 
-      {/* Who we are */}
-      <AboutShowcaseSection content={content} locale={locale} hideButton />
+      {/* SECTION 3: VISION, MISSION, VALUES */}
+      <section className="gsap-cards-section relative py-20 lg:py-28 bg-[#17A3DD] overflow-hidden">
+        <div className="absolute top-[-150px] left-1/2 -translate-x-1/2 w-full max-w-[700px] h-[500px] opacity-40 pointer-events-none flex justify-center z-0">
+          <Image 
+            src="/Group 14.svg" 
+            alt="Decorative background" 
+            fill 
+            className="object-contain object-top rotate-90 transition-transform duration-300"
+          />
+        </div>
 
-      {/* Vision / Mission */}
-      <section className="relative overflow-hidden py-20 sm:py-32">
-        <div className="absolute inset-0 bg-surface/30" />
-        {/* Decorative Orbs */}
-        <div className="absolute -left-40 top-20 h-96 w-96 rounded-full bg-brand-primary/10 blur-3xl" />
-        <div className="absolute -right-40 bottom-20 h-96 w-96 rounded-full bg-brand-secondary/10 blur-3xl" />
-
-        <Container>
-          <motion.div
-            initial="hidden"
-            whileInView="show"
-            viewport={{ once: true, margin: "-80px" }}
-            variants={stagger}
-            className={cn(isRtl ? "text-right" : "text-left")}
-          >
-            <header className="mb-12 text-center sm:mb-16">
-              <h2 className="text-3xl font-extrabold tracking-tight text-text sm:text-5xl">
-                {locale === "ar" ? "رؤيتنا ورسالتنا" : "Our Vision & Mission"}
-              </h2>
-              <p className="mx-auto mt-4 max-w-2xl text-lg text-muted">
-                {locale === "ar"
-                  ? "نعمل برؤية واضحة ورسالة نبيلة لتمكين المجتمعات."
-                  : "Empowering communities with a clear vision and noble mission."}
-              </p>
-            </header>
-
-            <div className="grid gap-8 lg:grid-cols-2">
-              {/* Vision Card */}
-              <motion.div
-                variants={fadeUp}
-                whileHover={{ y: -8 }}
-                transition={{ duration: 0.3 }}
-                className={cn(
-                  "group relative overflow-hidden rounded-[2.5rem] border border-border/50 bg-white/60 p-10 shadow-lg backdrop-blur-xl transition-all hover:border-brand-primary/40 hover:shadow-2xl dark:bg-surface/40",
-                  isRtl ? "text-right" : "text-left",
-                )}
-              >
-                <div className="absolute inset-x-0 top-0 h-2 bg-brand-primary transition-all duration-300 group-hover:h-3" />
-                <div
-                  className={cn(
-                    "mb-8 flex items-center gap-6",
-                    isRtl ? "flex-row" : "flex-row",
-                  )}
-                >
-                  <span className="flex h-20 w-20 shrink-0 items-center justify-center rounded-3xl bg-brand-primary/10 text-brand-primary transition-colors group-hover:bg-brand-primary group-hover:text-white">
-                    <IconImage
-                      src={vision.icon?.src || "/images/problem/protection.svg"}
-                      alt={vision.icon?.alt || vision.title}
-                    />
-                  </span>
-                  <div>
-                    <h3 className="text-sm font-bold uppercase tracking-wider text-brand-primary">
-                      {vision.subtitle || (locale === "ar" ? "الرؤية" : "Vision")}
-                    </h3>
-                    <h4 className="mt-1 text-2xl font-bold text-text sm:text-3xl">
-                      {vision.title}
-                    </h4>
-                  </div>
-                </div>
-                <p className="text-lg leading-relaxed text-muted/90">
-                  {vision.text || "—"}
-                </p>
-              </motion.div>
-
-              {/* Mission Card */}
-              <motion.div
-                variants={fadeUp}
-                whileHover={{ y: -8 }}
-                transition={{ duration: 0.3 }}
-                className={cn(
-                  "group relative overflow-hidden rounded-[2.5rem] border border-border/50 bg-white/60 p-10 shadow-lg backdrop-blur-xl transition-all hover:border-brand-secondary/40 hover:shadow-2xl dark:bg-surface/40",
-                  isRtl ? "text-right" : "text-left",
-                )}
-              >
-                <div className="absolute inset-x-0 top-0 h-2 bg-brand-secondary transition-all duration-300 group-hover:h-3" />
-                <div
-                  className={cn(
-                    "mb-8 flex items-center gap-6",
-                    isRtl ? "flex-row" : "flex-row",
-                  )}
-                >
-                  <span className="flex h-20 w-20 shrink-0 items-center justify-center rounded-3xl bg-brand-secondary/10 text-brand-secondary transition-colors group-hover:bg-brand-secondary group-hover:text-white">
-                    <IconImage
-                      src={mission.icon?.src || "/images/problem/education.svg"}
-                      alt={mission.icon?.alt || mission.title}
-                    />
-                  </span>
-                  <div>
-                    <h3 className="text-sm font-bold uppercase tracking-wider text-brand-secondary">
-                      {mission.subtitle || (locale === "ar" ? "الرسالة" : "Mission")}
-                    </h3>
-                    <h4 className="mt-1 text-2xl font-bold text-text sm:text-3xl">
-                      {mission.title}
-                    </h4>
-                  </div>
-                </div>
-                <p className="text-lg leading-relaxed text-muted/90">
-                  {mission.text || "—"}
-                </p>
-              </motion.div>
-            </div>
-          </motion.div>
-        </Container>
-      </section>
-
-      {/* Values system grid */}
-      <section className="py-20 sm:py-32 bg-surface/20">
-        <Container>
-          <motion.div
-            initial="hidden"
-            whileInView="show"
-            viewport={{ once: true, margin: "-80px" }}
-            variants={stagger}
-          >
-            <div className="mb-16 text-center">
-              <h2 className="text-3xl font-extrabold tracking-tight text-text sm:text-5xl">
-                {locale === "ar" ? "أسس وقيم عملنا" : "Our Core Values"}
-              </h2>
-              <p className="mx-auto mt-4 max-w-2xl text-lg text-muted">
-                {locale === "ar"
-                  ? "المبادئ التي تقود كل قرار نتخذه وكل مشروع ننفذه."
-                  : "The principles that drive every decision we make and every project we undertake."}
+        <div className="max-w-7xl mx-auto px-6 lg:px-8 relative z-10">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8">
+            
+            {/* Vision Card (Right in RTL) */}
+            <div className={cn("gsap-card opacity-0 bg-[#F8F9FA] rounded-[32px] p-8 lg:p-10 flex flex-col items-center text-center shadow-lg", isAr ? "order-1" : "order-3")}>
+              <div className="gsap-icon">
+                <Eye className="w-16 h-16 text-brand-primary mb-6" strokeWidth={1.5} />
+              </div>
+              <h3 className={cn("text-3xl font-extrabold text-[#555] mb-6", headingClass)}>
+                {isAr ? "الرؤية" : "Vision"}
+              </h3>
+              <p className="text-[#666] text-lg font-medium leading-relaxed">
+                {isAr 
+                  ? "مستقبل يتمكن فيه الأفراد المستضعفون في اليمن من تحقيق رفاههم، مما يسهم في بناء حياة أفضل للجميع." 
+                  : "A future where vulnerable individuals in Yemen can achieve their well-being, contributing to building a better life for all."}
               </p>
             </div>
 
-            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              {(values.length ? values : [{ title: "—", description: "" }])
-                .slice(0, 9)
-                .map((item, idx) => {
-                  const isPrimary = idx % 2 === 0;
-                  return (
-                    <motion.div
-                      key={`${item.title}-${idx}`}
-                      variants={fadeUp}
-                      whileHover={{ y: -5 }}
-                      transition={{ duration: 0.2 }}
-                      className={cn(
-                        "group relative overflow-hidden rounded-[2rem] border bg-white p-8 shadow-sm transition-all hover:shadow-xl dark:bg-surface/30",
-                        isPrimary
-                          ? "border-brand-primary/20 hover:border-brand-primary/50"
-                          : "border-brand-secondary/20 hover:border-brand-secondary/50",
-                      )}
-                    >
-                      <div
-                        className={cn(
-                          "absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-5",
-                          isPrimary ? "bg-brand-primary" : "bg-brand-secondary"
-                        )}
-                      />
-                      
-                      <div className="relative z-10 flex flex-col items-center text-center">
-                        <span
-                          className={cn(
-                            "mb-6 flex h-16 w-16 items-center justify-center rounded-3xl text-3xl shadow-sm transition-transform duration-300 group-hover:scale-110 group-hover:rotate-3",
-                            isPrimary 
-                              ? "bg-brand-primary/10 text-brand-primary" 
-                              : "bg-brand-secondary/10 text-brand-secondary",
-                          )}
-                        >
-                          <IconImage
-                            src={item.icon?.src || "/images/problem/health.svg"}
-                            alt={item.icon?.alt || item.title}
-                          />
-                        </span>
-                        
-                        <div
-                          className={cn(
-                            "mb-3 text-xl font-bold text-text",
-                            headingFontClass,
-                          )}
-                        >
-                          {item.title || (locale === "ar" ? "قيمة" : "Value")}
-                        </div>
-                        <div className="text-base leading-relaxed text-muted/90">
-                          {item.description || "—"}
-                        </div>
-                      </div>
-                    </motion.div>
-                  );
-                })}
-            </div>
-          </motion.div>
-        </Container>
-      </section>
-
-      {/* Goals section */}
-      <section className="relative overflow-hidden bg-brand-primary/5 py-20 sm:py-32">
-        <Container>
-          <motion.div
-            initial="hidden"
-            whileInView="show"
-            viewport={{ once: true, margin: "-80px" }}
-            variants={stagger}
-            className="relative"
-          >
-            <header className="mb-12 text-center sm:mb-16">
-              <h2 className="text-3xl font-extrabold tracking-tight text-text sm:text-5xl">
-                {locale === "ar"
-                  ? "أهداف واضحة وقابلة للقياس"
-                  : "Focused, Measurable Objectives"}
-              </h2>
-              <p className="mx-auto mt-4 max-w-2xl text-lg text-muted">
-                {locale === "ar"
-                  ? "نقاط تركيزنا لتحقيق التأثير المستدام."
-                  : "Our focus areas to drive sustainable impact."}
+            {/* Mission Card (Center) */}
+            <div className="gsap-card opacity-0 bg-[#F8F9FA] rounded-[32px] p-8 lg:p-10 flex flex-col items-center text-center shadow-lg order-2">
+              <div className="gsap-icon">
+                <Target className="w-16 h-16 text-brand-primary mb-6" strokeWidth={1.5} />
+              </div>
+              <h3 className={cn("text-3xl font-extrabold text-[#555] mb-6", headingClass)}>
+                {isAr ? "الرسالة" : "Mission"}
+              </h3>
+              <p className="text-[#666] text-lg font-medium leading-relaxed">
+                {isAr 
+                  ? "تمكين الأفراد المستضعفين في اليمن من تعزيز رفاههم من خلال تسهيل الوصول إلى خدمات الصحة والحماية والتعليم." 
+                  : "Empowering vulnerable individuals in Yemen to enhance their well-being by facilitating access to health, protection, and education services."}
               </p>
-            </header>
+            </div>
 
-            <div className="grid gap-8 lg:grid-cols-12 lg:items-start">
-              {/* Primary Goal */}
-              <motion.div
-                variants={fadeUp}
-                className="relative overflow-hidden rounded-[2.5rem] border border-brand-primary/20 bg-brand-primary p-10 text-white shadow-xl lg:col-span-5"
-              >
-                <div className="absolute inset-x-0 top-0 h-2 bg-white/20" />
-                <div className="absolute -right-20 -top-20 h-64 w-64 rounded-full bg-white/10 blur-3xl" />
-                
-                <div
-                  className={cn(
-                    "relative z-10 flex flex-col gap-6",
-                    isRtl ? "text-right" : "text-left",
+            {/* Values Card (Left in RTL) */}
+            <div className={cn("gsap-card opacity-0 bg-[#F8F9FA] rounded-[32px] p-8 lg:p-10 flex flex-col items-center text-center shadow-lg", isAr ? "order-3" : "order-1")}>
+              <div className="gsap-icon">
+                <Gem className="w-16 h-16 text-brand-primary mb-6" strokeWidth={1.5} />
+              </div>
+              <h3 className={cn("text-3xl font-extrabold text-[#555] mb-6", headingClass)}>
+                {isAr ? "القيم" : "Values"}
+              </h3>
+              <div className="w-full">
+                <ul className="text-[#666] text-lg font-medium grid grid-cols-2 gap-x-4 gap-y-3 mx-auto text-start">
+                  {isAr ? (
+                    <>
+                      <li className="flex items-center gap-2"><span className="w-2 h-2 rounded-full bg-brand-primary shrink-0" />الإنسانية.</li>
+                      <li className="flex items-center gap-2"><span className="w-2 h-2 rounded-full bg-brand-primary shrink-0" />الحياد.</li>
+                      <li className="flex items-center gap-2"><span className="w-2 h-2 rounded-full bg-brand-primary shrink-0" />الشفافية.</li>
+                      <li className="flex items-center gap-2"><span className="w-2 h-2 rounded-full bg-brand-primary shrink-0" />المسؤولية.</li>
+                      <li className="flex items-center gap-2"><span className="w-2 h-2 rounded-full bg-brand-primary shrink-0" />الكفاءة.</li>
+                      <li className="flex items-center gap-2"><span className="w-2 h-2 rounded-full bg-brand-primary shrink-0" />الاستقلال.</li>
+                      <li className="flex items-center gap-2 col-span-2"><span className="w-2 h-2 rounded-full bg-brand-primary shrink-0" />الشراكة والعمل الجماعي.</li>
+                    </>
+                  ) : (
+                    <>
+                      <li className="flex items-center gap-2"><span className="w-2 h-2 rounded-full bg-brand-primary shrink-0" />Humanity</li>
+                      <li className="flex items-center gap-2"><span className="w-2 h-2 rounded-full bg-brand-primary shrink-0" />Neutrality</li>
+                      <li className="flex items-center gap-2"><span className="w-2 h-2 rounded-full bg-brand-primary shrink-0" />Transparency</li>
+                      <li className="flex items-center gap-2"><span className="w-2 h-2 rounded-full bg-brand-primary shrink-0" />Responsibility</li>
+                      <li className="flex items-center gap-2"><span className="w-2 h-2 rounded-full bg-brand-primary shrink-0" />Efficiency</li>
+                      <li className="flex items-center gap-2"><span className="w-2 h-2 rounded-full bg-brand-primary shrink-0" />Independence</li>
+                      <li className="flex items-center gap-2 col-span-2"><span className="w-2 h-2 rounded-full bg-brand-primary shrink-0" />Partnership and Teamwork</li>
+                    </>
                   )}
-                >
-                  <span className="flex h-16 w-16 items-center justify-center rounded-2xl bg-white text-brand-primary shadow-lg">
-                    <IconImage
-                      src={featuredGoal?.icon?.src || "/images/problem/protection.svg"}
-                      alt={featuredGoal?.icon?.alt || featuredGoal?.title}
-                    />
-                  </span>
-                  <div>
-                    <div className="mb-2 text-sm font-bold uppercase tracking-wider text-white/80">
-                      {locale === "ar" ? "الهدف المحوري" : "Primary Objective"}
-                    </div>
-                    <div className="text-3xl font-bold leading-tight sm:text-4xl">
-                      {featuredGoal?.title ||
-                        (locale === "ar" ? "الهدف الأهم" : "Featured goal")}
-                    </div>
-                  </div>
-                  <p className="text-lg leading-relaxed text-white/90">
-                    {featuredGoal?.description || "—"}
-                  </p>
-                </div>
-              </motion.div>
-
-              {/* Other Goals Grid */}
-              <div className="grid gap-4 sm:grid-cols-2 lg:col-span-7">
-                {(remainingGoals.length
-                  ? remainingGoals
-                  : [{ title: "", description: "—" }]
-                )
-                  .slice(0, 8)
-                  .map((goal, idx) => (
-                    <motion.div
-                      key={`${goal.title}-${idx}`}
-                      variants={fadeUp}
-                      whileHover={{ scale: 1.02 }}
-                      transition={{ duration: 0.2 }}
-                      className="group relative flex flex-col justify-between overflow-hidden rounded-3xl border border-border/60 bg-white p-6 shadow-sm transition-all hover:border-brand-primary/30 hover:shadow-lg dark:bg-surface/50"
-                    >
-                      <div className="mb-4 flex items-center justify-between">
-                        <span className="flex h-10 w-10 items-center justify-center rounded-full bg-brand-primary/10 text-sm font-bold text-brand-primary transition-colors group-hover:bg-brand-primary group-hover:text-white">
-                          0{idx + 2}
-                        </span>
-                      </div>
-                      
-                      <div>
-                        <div
-                          className={cn(
-                            "mb-2 text-lg font-bold text-text",
-                            headingFontClass,
-                          )}
-                        >
-                          {goal.title ||
-                            (locale === "ar"
-                              ? `هدف رقم ${idx + 2}`
-                              : `Goal ${idx + 2}`)}
-                        </div>
-                        <div className="text-sm leading-relaxed text-muted/90">
-                          {goal.description || "—"}
-                        </div>
-                      </div>
-                    </motion.div>
-                  ))}
+                </ul>
               </div>
             </div>
-          </motion.div>
-        </Container>
+
+          </div>
+        </div>
+      </section>
+
+      {/* SECTION 4: GOALS */}
+      <section className="gsap-goals-section relative py-20 lg:py-28 bg-bg overflow-hidden">
+        <div className="max-w-7xl mx-auto px-6 lg:px-8">
+          <div className={cn("max-w-5xl", isAr ? "ml-auto" : "mr-auto")}>
+            <h2 className={cn(
+              "gsap-goal-title opacity-0 text-3xl md:text-4xl lg:text-5xl font-extrabold mb-12 text-primary",
+              headingClass,
+              isAr ? "text-right" : "text-left"
+            )}>
+              {isAr ? "الأهداف" : "Our Goals"}
+            </h2>
+
+            <ul className="space-y-6">
+              {isAr ? (
+                <>
+                  <li className="gsap-goal-item opacity-0 flex items-start gap-4 group">
+                    <span className="w-2.5 h-2.5 rounded-full bg-brand-primary shrink-0 mt-2.5 transition-transform duration-300 group-hover:scale-150" />
+                    <span className="text-xl font-medium text-[#666] leading-relaxed transition-colors duration-300 group-hover:text-text">العمل على تعزيز الوعي الفردي والجماعي بالصحة النفسية والاجتماعية من خلال تقديم البرامج المتخصصة في الصحة النفسية والإرشاد النفسي والاجتماعي.</span>
+                  </li>
+                  <li className="gsap-goal-item opacity-0 flex items-start gap-4 group">
+                    <span className="w-2.5 h-2.5 rounded-full bg-brand-primary shrink-0 mt-2.5 transition-transform duration-300 group-hover:scale-150" />
+                    <span className="text-xl font-medium text-[#666] leading-relaxed transition-colors duration-300 group-hover:text-text">السعي لتأمين الدعم اللازم وتحقيق الوقاية والعلاج النفسي والاجتماعي أثناء وبعد الأزمات والكوارث بكافة أشكالها.</span>
+                  </li>
+                  <li className="gsap-goal-item opacity-0 flex items-start gap-4 group">
+                    <span className="w-2.5 h-2.5 rounded-full bg-brand-primary shrink-0 mt-2.5 transition-transform duration-300 group-hover:scale-150" />
+                    <span className="text-xl font-medium text-[#666] leading-relaxed transition-colors duration-300 group-hover:text-text">توفير بيئة آمنة وصحية نفسياً لذوي الاحتياجات الخاصة والفئات الأكثر عرضة للخطر وفق مبادئ حقوق الإنسان.</span>
+                  </li>
+                  <li className="gsap-goal-item opacity-0 flex items-start gap-4 group">
+                    <span className="w-2.5 h-2.5 rounded-full bg-brand-primary shrink-0 mt-2.5 transition-transform duration-300 group-hover:scale-150" />
+                    <span className="text-xl font-medium text-[#666] leading-relaxed transition-colors duration-300 group-hover:text-text">المساهمة في تعزيز وصول فرص التعليم لكافة فئات المجتمع.</span>
+                  </li>
+                  <li className="gsap-goal-item opacity-0 flex items-start gap-4 group">
+                    <span className="w-2.5 h-2.5 rounded-full bg-brand-primary shrink-0 mt-2.5 transition-transform duration-300 group-hover:scale-150" />
+                    <span className="text-xl font-medium text-[#666] leading-relaxed transition-colors duration-300 group-hover:text-text">المساهمة في التمكين الاقتصادي لكافة فئات المجتمع وتعزيز سبل المعيشة لتحقيق التنمية المستدامة.</span>
+                  </li>
+                </>
+              ) : (
+                <>
+                  <li className="gsap-goal-item opacity-0 flex items-start gap-4 group">
+                    <span className="w-2.5 h-2.5 rounded-full bg-brand-primary shrink-0 mt-2.5 transition-transform duration-300 group-hover:scale-150" />
+                    <span className="text-xl font-medium text-[#666] leading-relaxed transition-colors duration-300 group-hover:text-text">Promote individual and collective awareness of mental and social health by providing specialized programs in mental health and psychosocial counseling.</span>
+                  </li>
+                  <li className="gsap-goal-item opacity-0 flex items-start gap-4 group">
+                    <span className="w-2.5 h-2.5 rounded-full bg-brand-primary shrink-0 mt-2.5 transition-transform duration-300 group-hover:scale-150" />
+                    <span className="text-xl font-medium text-[#666] leading-relaxed transition-colors duration-300 group-hover:text-text">Strive to secure necessary support and achieve psychosocial prevention and treatment during and after crises and disasters of all kinds.</span>
+                  </li>
+                  <li className="gsap-goal-item opacity-0 flex items-start gap-4 group">
+                    <span className="w-2.5 h-2.5 rounded-full bg-brand-primary shrink-0 mt-2.5 transition-transform duration-300 group-hover:scale-150" />
+                    <span className="text-xl font-medium text-[#666] leading-relaxed transition-colors duration-300 group-hover:text-text">Provide a safe and psychologically healthy environment for people with special needs and the most vulnerable groups in accordance with human rights principles.</span>
+                  </li>
+                  <li className="gsap-goal-item opacity-0 flex items-start gap-4 group">
+                    <span className="w-2.5 h-2.5 rounded-full bg-brand-primary shrink-0 mt-2.5 transition-transform duration-300 group-hover:scale-150" />
+                    <span className="text-xl font-medium text-[#666] leading-relaxed transition-colors duration-300 group-hover:text-text">Contribute to enhancing access to educational opportunities for all segments of society.</span>
+                  </li>
+                  <li className="gsap-goal-item opacity-0 flex items-start gap-4 group">
+                    <span className="w-2.5 h-2.5 rounded-full bg-brand-primary shrink-0 mt-2.5 transition-transform duration-300 group-hover:scale-150" />
+                    <span className="text-xl font-medium text-[#666] leading-relaxed transition-colors duration-300 group-hover:text-text">Contribute to economic empowerment for all segments of society and enhance livelihoods to achieve sustainable development.</span>
+                  </li>
+                </>
+              )}
+            </ul>
+          </div>
+        </div>
       </section>
     </main>
   );

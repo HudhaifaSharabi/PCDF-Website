@@ -1,8 +1,8 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import { useLanguage } from "./language-provider";
-import { ChildrenIcon } from "./ui/children-icon";
-import { useScrollReveal } from "../hooks/useScrollReveal";
+import { loadGsap } from "../lib/gsap";
 
 export function SuccessBannerSection() {
   const { t, direction } = useLanguage();
@@ -11,13 +11,53 @@ export function SuccessBannerSection() {
   const heading = t.successBanner?.heading || "هكذا يبدو النجاح";
   const subtitle = t.successBanner?.subtitle || ".قبل كان خوف وانقطاع... بعد التدخل صار تعليم آمن، رعاية قريبة، وتمكين حقيقي.";
 
-  const contentRef = useScrollReveal<HTMLDivElement>({
-    targets: "h2, .divider-row, p",
-    from: { opacity: 0, y: 50 },
-    start: "top 80%",
-  });
+  const sectionRef = useRef<HTMLElement>(null);
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  const subtitleRef = useRef<HTMLParagraphElement>(null);
+
+  useEffect(() => {
+    const section = sectionRef.current;
+    if (!section) return;
+
+    let ctx: { revert: () => void } | null = null;
+    let cancelled = false;
+
+    const run = async () => {
+      const gsap = await loadGsap();
+      if (cancelled || !gsap) return;
+
+      const heading = headingRef.current;
+      const subtitle = subtitleRef.current;
+
+      if (heading) gsap.set(heading, { opacity: 0, y: 50, filter: 'blur(16px)' });
+      if (subtitle) gsap.set(subtitle, { opacity: 0, y: 30, filter: 'blur(8px)' });
+
+      ctx = gsap.context(() => {
+        const tl = gsap.timeline({
+          scrollTrigger: { trigger: section, start: 'top 75%', once: true },
+        });
+
+        if (heading) {
+          tl.to(heading, { opacity: 1, y: 0, filter: 'blur(0px)', duration: 1.5, ease: 'power3.out' }, 0);
+        }
+        if (subtitle) {
+          tl.to(subtitle, { opacity: 1, y: 0, filter: 'blur(0px)', duration: 1.2, ease: 'power2.out' }, 0.5);
+        }
+      }, section);
+    };
+
+    const obs = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return;
+      obs.disconnect();
+      void run();
+    }, { rootMargin: '100px' });
+    obs.observe(section);
+
+    return () => { cancelled = true; obs.disconnect(); ctx?.revert(); };
+  }, []);
+
   return (
-    <section id="success-banner" className="relative w-full py-24 md:py-32" dir={direction}>
+    <section ref={sectionRef} id="success-banner" className="relative w-full py-12 sm:py-20" dir={direction}>
       {/* Fixed Background Image (Parallax Effect) */}
       <div 
         className="absolute inset-0 z-0 bg-cover bg-center bg-no-repeat bg-fixed"
@@ -28,15 +68,15 @@ export function SuccessBannerSection() {
       </div>
 
       {/* Content Container */}
-      <div ref={contentRef} className="relative z-10 mx-auto flex w-full max-w-4xl flex-col items-center justify-center px-6 text-center text-white">
-        <h2 className="text-4xl font-extrabold sm:text-5xl lg:text-6xl drop-shadow-md mb-4">
+      <div className="relative z-10 mx-auto flex w-full max-w-4xl flex-col items-center justify-center px-6 text-center text-white">
+        <h2 ref={headingRef} className="text-4xl font-extrabold sm:text-5xl lg:text-6xl drop-shadow-md mb-8 sm:mb-12">
           {heading}
         </h2>
         
         {/* Icon Divider */}
        
 
-        <p className="max-w-3xl text-lg sm:text-xl md:text-2xl font-medium leading-relaxed drop-shadow-sm text-white/90">
+        <p ref={subtitleRef} className="max-w-3xl text-lg sm:text-xl md:text-2xl font-medium leading-relaxed drop-shadow-sm text-white/90">
           {subtitle}
         </p>
       </div>

@@ -25,7 +25,7 @@ export function SiteFooter({ locale }: { locale: Locale }) {
     <footer className="relative mt-40 border-t border-transparent bg-[#585858]" dir={direction}>
       {/* Decorative Brain Background */}
       {/* Decorative Brain Background */}
-      <div className="absolute top-0 bottom-0 rtl:-right-5 ltr:-right-5 w-[120px] sm:w-[160px] lg:w-[220px]  pointer-events-none overflow-hidden">
+      <div className="absolute top-0 bottom-0 rtl:-right-5 ltr:-left-5 w-[120px] sm:w-[160px] lg:w-[220px]  pointer-events-none overflow-hidden">
         <Image
           src="/Group 14.svg"
           alt=""
@@ -34,7 +34,7 @@ export function SiteFooter({ locale }: { locale: Locale }) {
           className="object-contain object-left rtl:object-right scale-x-100 rtl:-scale-x-100"
         />
       </div>    
-      <div className="relative z-10 w-full text-white">
+      <div className="relative z-10 w-full text-white ">
         {/* CTA */}
         <DonationCta />
 

@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
@@ -95,7 +95,7 @@ export default function AboutShowcaseSection({
   return (
     <section
       id="about-showcase"
-      className="relative overflow-hidden bg-brand-primary py-16 sm:py-24 lg:py-32"
+      className="relative overflow-hidden bg-brand-primary py-12 sm:py-20"
       dir={direction}
     >
       <BrainSvg 

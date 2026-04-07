@@ -1,11 +1,7 @@
-﻿import type { Metadata } from "next";
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { SkeletonFallback } from "../../../components/ui/skeleton-fallback";
 import { defaultLocale, isLocale } from "../../../lib/locale";
-import {
-  getAboutContentOrNull,
-  getAboutSeo,
-} from "../../../src/lib/server/get-about";
+import { getAboutSeo } from "../../../src/lib/server/get-about";
 import AboutPageClient from "./AboutPageClient";
 
 export async function generateMetadata({
@@ -31,11 +27,6 @@ export default async function AboutPage({
   if (!isLocale(params.locale)) notFound();
 
   const locale = params.locale as "ar" | "en";
-  const content = await getAboutContentOrNull(locale);
-  if (!content) {
-    const dir: "rtl" | "ltr" = locale === "ar" ? "rtl" : "ltr";
-    return <SkeletonFallback dir={dir} />;
-  }
 
-  return <AboutPageClient content={content} locale={locale} />;
+  return <AboutPageClient locale={locale} />;
 }

@@ -9,6 +9,8 @@ import {
   Shield,
   HeartHandshake,
   Lightbulb,
+  ArrowRight,
+  ArrowLeft
 } from "lucide-react";
 import Image from "next/image";
 import { cn } from "../lib/utils";
@@ -158,28 +160,24 @@ export function PlanSection() {
       id="plan"
       ref={sectionRef}
       dir={direction}
-      className="relative flex min-h-screen items-center justify-center bg-surface/50"
+      className="relative bg-surface/50"
     >
-      <div className="relative z-20 w-full flex flex-col items-center px-6 py-24">
+      <div className="relative z-20 mx-auto max-w-[1400px] w-full flex flex-col items-center px-6 pt-20 ">
         {/* Custom Header matching the screenshot */}
-        <div ref={headingEl} className="mx-auto  flex w-full max-w-4xl flex-col items-center justify-center text-center">
-          
-         
+        <div ref={headingEl} className="mx-auto flex w-full max-w-4xl flex-col items-center justify-center text-center mb-8 sm:mb-12">
           <div className="flex items-center gap-6">
             <div className="h-0.5 w-40 bg-slate-300 dark:bg-slate-700 rounded-3xl"></div>
-            <div className="flex -space-x-2 rtl:space-x-reverse">
-            </div>
-            <h2 className=" text-3xl font-extrabold text-primary sm:text-4xl lg:text-5xl">
-            {language === "ar"
-              ? "رحلتنا بثلاث خطوات"
-              : "Our Journey in 3 Steps"}
-          </h2>
+            <h2 className="text-3xl font-extrabold text-primary sm:text-4xl lg:text-5xl">
+              {language === "ar"
+                ? "البرامج"
+                : "Programes"}
+            </h2>
             <div className="h-0.5 w-40 bg-slate-300 dark:bg-slate-700 rounded-3xl"></div>
           </div>
         </div>
 
-        <div className="w-full py-16 overflow-hidden" style={{ perspective: '1000px' }}>
-          <div ref={(el) => { (containerRef as any).current = el; (swiperWrap as any).current = el; }} className="w-full">
+        <div className="w-full -mt-4 sm:-mt-8 pb-12" style={{ perspective: '1000px' }}>
+          <div ref={(el) => { (containerRef as any).current = el; (swiperWrap as any).current = el; }} className="w-full relative">
           {isMounted && (
             <Swiper
               grabCursor={true}
@@ -198,6 +196,10 @@ export function PlanSection() {
               }}
               loop={true}
               keyboard={{ enabled: true }}
+              navigation={{
+                nextEl: '.plan-next',
+                prevEl: '.plan-prev',
+              }}
               modules={[Autoplay, Keyboard, Navigation]}
               className="w-full"
               dir={direction}
@@ -219,7 +221,7 @@ export function PlanSection() {
                           className={cn(
                             "group relative flex aspect-square w-full mx-auto flex-col overflow-hidden rounded-[2.5rem] bg-surface transition-all duration-500 ease-[cubic-bezier(0.25,1,0.5,1)] hover:-translate-y-4 hover:shadow-[0_24px_64px_var(--color-brand-primary,rgba(23,163,221,0.4))]",
                             isActive
-                              ? "shadow-[0_24px_64px_rgba(0,0,0,0.35)] ring-[4px] ring-brand-primary/30 hover:ring-brand-primary/60"
+                              ? "ring-[4px] ring-brand-primary/30 hover:ring-brand-primary/60"
                               : "shadow-xl border border-transparent hover:border-brand-primary/30",
                           )}
                         >
@@ -276,6 +278,31 @@ export function PlanSection() {
               })}
             </Swiper>
           )}
+
+            {/* Custom Navigation */}
+            {isMounted && (
+              <>
+                <button 
+                  className={cn(
+                    "plan-prev absolute top-1/2 -translate-y-1/2 z-40 flex h-12 w-12 sm:h-14 sm:w-14 items-center justify-center rounded-full bg-white/90 backdrop-blur-md dark:bg-surface/90 shadow-[0_8px_30px_rgba(0,0,0,0.12)] border border-slate-200 dark:border-slate-800 text-brand-primary transition-all duration-300 hover:scale-110 hover:bg-brand-primary hover:text-white hover:border-brand-primary hover:shadow-[0_8px_30px_rgba(23,163,221,0.4)] focus:outline-none group",
+                    direction === 'rtl' ? 'right-2 sm:right-6 lg:right-12' : 'left-2 sm:left-6 lg:left-12'
+                  )}
+                  aria-label="Previous slide"
+                >
+                  {direction === 'rtl' ? <ArrowRight className="h-6 w-6 transition-transform group-hover:translate-x-1" strokeWidth={2} /> : <ArrowLeft className="h-6 w-6 transition-transform group-hover:-translate-x-1" strokeWidth={2} />}
+                </button>
+
+                <button 
+                  className={cn(
+                    "plan-next absolute top-1/2 -translate-y-1/2 z-40 flex h-12 w-12 sm:h-14 sm:w-14 items-center justify-center rounded-full bg-white/90 backdrop-blur-md dark:bg-surface/90 shadow-[0_8px_30px_rgba(0,0,0,0.12)] border border-slate-200 dark:border-slate-800 text-brand-primary transition-all duration-300 hover:scale-110 hover:bg-brand-primary hover:text-white hover:border-brand-primary hover:shadow-[0_8px_30px_rgba(23,163,221,0.4)] focus:outline-none group",
+                    direction === 'rtl' ? 'left-2 sm:left-6 lg:left-12' : 'right-2 sm:right-6 lg:right-12'
+                  )}
+                  aria-label="Next slide"
+                >
+                  {direction === 'rtl' ? <ArrowLeft className="h-6 w-6 transition-transform group-hover:-translate-x-1" strokeWidth={2} /> : <ArrowRight className="h-6 w-6 transition-transform group-hover:translate-x-1" strokeWidth={2} />}
+                </button>
+              </>
+            )}
           </div>
         </div>
       </div>

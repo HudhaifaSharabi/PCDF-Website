@@ -1,15 +1,58 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import Image from "next/image";
 import { useLanguage } from "./language-provider";
-import { useScrollReveal } from "../hooks/useScrollReveal";
+import { loadGsap } from "../lib/gsap";
 import type { PartnersContent, PartnerItem } from "../src/lib/server/get-partners";
 
 export function PartnersSection({ content }: { content: PartnersContent }) {
   const { direction, language } = useLanguage();
 
-  const headingRef = useScrollReveal<HTMLDivElement>({ from: { opacity: 0, y: 30 }, start: "top 90%" });
-  const marqueeRef = useScrollReveal<HTMLDivElement>({ from: { opacity: 0 }, start: "top 88%", delay: 0.2, vars: { duration: 1 } });
+  const sectionRef = useRef<HTMLElement>(null);
+  const headingWrapRef = useRef<HTMLDivElement>(null);
+  const marqueeWrapRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const section = sectionRef.current;
+    if (!section) return;
+
+    let ctx: { revert: () => void } | null = null;
+    let cancelled = false;
+
+    const run = async () => {
+      const gsap = await loadGsap();
+      if (cancelled || !gsap) return;
+
+      const heading = headingWrapRef.current;
+      const marquee = marqueeWrapRef.current;
+
+      if (heading) gsap.set(heading, { opacity: 0, y: -40 });
+      if (marquee) gsap.set(marquee, { opacity: 0, scaleX: 1.2 });
+
+      ctx = gsap.context(() => {
+        const tl = gsap.timeline({
+          scrollTrigger: { trigger: section, start: 'top 85%', once: true },
+        });
+
+        if (heading) {
+          tl.to(heading, { opacity: 1, y: 0, duration: 1, ease: 'power3.out' }, 0);
+        }
+        if (marquee) {
+          tl.to(marquee, { opacity: 1, scaleX: 1, duration: 1.5, ease: 'elastic.out(1, 0.5)' }, 0.3);
+        }
+      }, section);
+    };
+
+    const obs = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return;
+      obs.disconnect();
+      void run();
+    }, { rootMargin: '100px' });
+    obs.observe(section);
+
+    return () => { cancelled = true; obs.disconnect(); ctx?.revert(); };
+  }, []);
 
   const basePartners = content.partners;
   
@@ -23,22 +66,25 @@ export function PartnersSection({ content }: { content: PartnersContent }) {
   return (
     <section
       id="partners"
-      className="relative bg-white dark:bg-surface/50 py-12 border-y border-slate-100 dark:border-slate-800"
+      ref={sectionRef}
+      className="relative bg-white dark:bg-surface/50 py-20 sm:py-20 border-y border-slate-100 dark:border-slate-800 overflow-hidden"
       dir={direction}
     >
       <div className="relative z-20 mx-auto max-w-7xl px-6">
         {/* Heading */}
-        <div ref={headingRef} className="flex items-center gap-6 justify-center pb-10 text-center">
-          <div className="h-0.5 w-40 bg-slate-300 dark:bg-slate-700 rounded-3xl"></div>
-          <h2 className="mb-4 text-3xl font-extrabold text-primary sm:text-4xl lg:text-5xl">
-            {content.heading}
-          </h2>
-          <div className="h-0.5 w-40 bg-slate-300 dark:bg-slate-700 rounded-3xl"></div>
+        <div ref={headingWrapRef} className="mx-auto flex w-full max-w-4xl flex-col items-center justify-center text-center mb-16 sm:mb-16">
+          <div className="flex items-center gap-6">
+            <div className="h-0.5 w-40 bg-slate-300 dark:bg-slate-700 rounded-3xl"></div>
+            <h2 className="text-3xl font-extrabold text-primary sm:text-4xl lg:text-5xl pb-6">
+              {content.heading}
+            </h2>
+            <div className="h-0.5 w-40 bg-slate-300 dark:bg-slate-700 rounded-3xl"></div>
+          </div>
         </div>
 
         {/* Marquee */}
         <div 
-          ref={marqueeRef}
+          ref={marqueeWrapRef}
           className="group relative flex overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_8%,black_92%,transparent)]"
           dir="ltr"
         >

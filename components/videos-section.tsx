@@ -1,12 +1,13 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { useEffect } from "react";
 import Image from "next/image";
 import { useLanguage } from "./language-provider";
 import { Play, X } from "lucide-react";
 import { cn } from "../lib/utils";
 import { ChildrenIcon } from "./ui/children-icon";
-import { useScrollReveal } from "../hooks/useScrollReveal";
+import { loadGsap } from "../lib/gsap";
 
 // Helper to extract YouTube video ID from various formats
 const getYoutubeId = (url: string) => {
@@ -26,9 +27,60 @@ export function VideosSection() {
   const heading = t.videos?.heading || "فيديوهات";
   const items = t.videos?.items || [];
 
-  const headingReveal = useScrollReveal<HTMLDivElement>({ from: { opacity: 0, y: 40 }, start: "top 88%" });
-  const gridReveal = useScrollReveal<HTMLDivElement>({ targets: ".video-card", from: { opacity: 0, y: 70, scale: 0.95 }, start: "top 82%" });
-  const btnReveal = useScrollReveal<HTMLDivElement>({ from: { opacity: 0, y: 30 }, start: "top 92%", delay: 0.5 });
+  const headingWrapRef = useRef<HTMLDivElement>(null);
+  const gridWrapRef = useRef<HTMLDivElement>(null);
+  const btnWrapRef = useRef<HTMLDivElement>(null);
+
+  // GSAP Entrance
+  useEffect(() => {
+    const section = sectionRef.current;
+    if (!section) return;
+
+    let ctx: { revert: () => void } | null = null;
+    let cancelled = false;
+
+    const run = async () => {
+      const gsap = await loadGsap();
+      if (cancelled || !gsap) return;
+
+      const heading = headingWrapRef.current;
+      const blueBg = gridWrapRef.current;
+      const cards = section.querySelectorAll('.video-card');
+      const btn = btnWrapRef.current;
+
+      if (heading) gsap.set(heading, { opacity: 0, y: -30 });
+      if (blueBg) gsap.set(blueBg, { transformOrigin: 'top center', scaleY: 0, opacity: 0 });
+      if (cards.length) gsap.set(cards, { opacity: 0, scale: 0.5, rotate: -10 });
+      if (btn) gsap.set(btn, { opacity: 0, y: 20 });
+
+      ctx = gsap.context(() => {
+        const tl = gsap.timeline({
+          scrollTrigger: { trigger: section, start: 'top 85%', once: true },
+        });
+
+        if (heading) tl.to(heading, { opacity: 1, y: 0, duration: 0.8, ease: 'power2.out' }, 0);
+        if (blueBg) tl.to(blueBg, { scaleY: 1, opacity: 1, duration: 1, ease: 'power3.inOut' }, 0.2);
+        
+        if (cards.length) {
+          tl.to(cards, {
+            opacity: 1, scale: 1, rotate: 0, duration: 0.8, stagger: 0.1, ease: 'back.out(1.5)'
+          }, 0.8);
+        }
+
+        if (btn) tl.to(btn, { opacity: 1, y: 0, duration: 0.6, ease: 'power2.out' }, 1.0);
+
+      }, section);
+    };
+
+    const obs = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return;
+      obs.disconnect();
+      void run();
+    }, { rootMargin: '100px' });
+    obs.observe(section);
+
+    return () => { cancelled = true; obs.disconnect(); ctx?.revert(); };
+  }, []);
 
   return (
     <section
@@ -38,20 +90,17 @@ export function VideosSection() {
       dir={direction}
     >
       {/* Top Split Header */}
-      <div ref={headingReveal} className="flex items-center gap-6 justify-center bg-white py-16 text-center">
-       <div className="h-0.5 w-40 bg-slate-300 dark:bg-slate-700 rounded-3xl"></div>
-            <div className="flex -space-x-2 rtl:space-x-reverse">
-              {/* Decorative icon matching the screenshot */}
-              <h2 className="mb-4 text-3xl font-extrabold text-primary sm:text-4xl lg:text-5xl">
-                {heading}
-              </h2>
-            </div>
-            <div className="h-0.5 w-40 bg-slate-300 dark:bg-slate-700 rounded-3xl"></div>          
+      <div ref={headingWrapRef} className="flex items-center gap-6 justify-center bg-white pt-12 sm:pt-20 pb-12 sm:pb-20 text-center ">
+        <div className="h-0.5 w-40 bg-slate-300 dark:bg-slate-700 rounded-3xl"></div>
+        <h2 className="text-3xl font-extrabold text-primary sm:text-4xl lg:text-5xl ">
+          {heading}
+        </h2>
+        <div className="h-0.5 w-40 bg-slate-300 dark:bg-slate-700 rounded-3xl"></div>          
       </div>
 
       {/* Blue Background Grid Area */}
-      <div className="w-full bg-[#00a3e0] py-16 px-6 relative border-y border-white/20">
-        <div ref={gridReveal} className="mx-auto flex w-full max-w-7xl flex-row justify-center gap-6 flex-wrap lg:flex-nowrap">
+      <div ref={gridWrapRef} className="w-full bg-[#00a3e0] pt-4 sm:pt-6 pb-12 sm:pb-20 px-6 relative border-y border-white/20">
+        <div className="mx-auto flex w-full max-w-7xl flex-row justify-center gap-6 flex-wrap lg:flex-nowrap">
           {items.map((video, idx) => (
             <div 
               key={idx} 
@@ -89,7 +138,7 @@ export function VideosSection() {
         </div>
 
         {/* View All Videos Button */}
-        <div ref={btnReveal} className="mt-12 flex justify-center">
+        <div ref={btnWrapRef} className="mt-12 flex justify-center">
           <a
             href="/videos"
             className="group inline-flex items-center gap-2 rounded-full border-2 border-white px-8 py-3 text-sm font-bold text-white transition-all duration-300 hover:bg-white hover:text-[#00a3e0] hover:scale-105"

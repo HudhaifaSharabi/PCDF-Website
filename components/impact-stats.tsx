@@ -11,131 +11,96 @@ export function ImpactStats() {
   const { t, direction, language: locale } = useLanguage();
   const countersRef = useRef<HTMLDivElement | null>(null);
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
-
-  // ── Dramatic entrance animation ──────────────────────────────────────────
-  useEffect(() => {
-    const container = countersRef.current;
-    if (!container) return;
-    let entranceCtx: { revert: () => void } | null = null;
-    let cancelled = false;
-
-    const runEntrance = async () => {
-      const gsap = await loadGsap();
-      if (cancelled || !gsap) return;
-
-      // Start everything invisible
-      const titleCell = container.querySelector<HTMLElement>('.stat-title-cell');
-      const statCells = Array.from(container.querySelectorAll<HTMLElement>('.stat-cell'));
-
-      if (titleCell) gsap.set(titleCell, { opacity: 0, x: direction === 'rtl' ? 120 : -120, skewX: direction === 'rtl' ? -8 : 8 });
-      statCells.forEach((el, i) => {
-        gsap.set(el, { opacity: 0, y: 100, rotateX: 45, scale: 0.7 });
-      });
-
-      entranceCtx = gsap.context(() => {
-        // Title cell swoops in from the side
-        if (titleCell) {
-          gsap.to(titleCell, {
-            opacity: 1, x: 0, skewX: 0,
-            duration: 1.0,
-            ease: 'power4.out',
-            scrollTrigger: { trigger: container, start: 'top 80%', once: true },
-          });
-        }
-        // Stat cells fly in with stagger + perspective flip
-        statCells.forEach((el, i) => {
-          gsap.to(el, {
-            opacity: 1, y: 0, rotateX: 0, scale: 1,
-            duration: 0.9,
-            ease: 'back.out(1.4)',
-            delay: 0.2 + i * 0.15,
-            scrollTrigger: { trigger: container, start: 'top 80%', once: true },
-          });
-        });
-      }, container);
-    };
-
-    const obs = new IntersectionObserver(([e]) => {
-      if (!e.isIntersecting) return;
-      obs.disconnect();
-      void runEntrance();
-    }, { rootMargin: '100px' });
-    obs.observe(container);
-
-    return () => { cancelled = true; obs.disconnect(); entranceCtx?.revert(); };
-  }, [direction]);
-
-  const bgImages = [
-    "/7-2.JPG", // 0
-    "/pcf-human-stories.jpg",      // 1
-    "/90.JPG",                   // 2
-    "/A7M00471.jpg"    // 3
-  ];
+  const [isMounted, setIsMounted] = useState(false);
 
   useEffect(() => {
+    setIsMounted(true);
+  }, []);
+
+  // ── Unified GSAP Entrance & Counters ────────────────────────────────
+  useEffect(() => {
+    if (!isMounted) return;
     const container = countersRef.current;
     if (!container) return;
-
+    
     let ctx: { revert: () => void } | null = null;
     let cancelled = false;
-    let observer: IntersectionObserver | null = null;
 
-    const start = async () => {
+    const runGSAP = async () => {
       const gsap = await loadGsap();
       if (cancelled || !gsap) return;
 
+      const bgContainer = document.querySelector<HTMLElement>('.impact-bg-container');
+      const titleCell = container.querySelector<HTMLElement>('.stat-title-cell');
+      const statCells = Array.from(container.querySelectorAll<HTMLElement>('.stat-cell'));
+      const counterTargets = Array.from(container.querySelectorAll<HTMLElement>("[data-counter]"));
+
+      if (bgContainer) gsap.set(bgContainer, { clipPath: direction === 'rtl' ? 'inset(0 0 0 100%)' : 'inset(0 100% 0 0)' });
+      if (titleCell) gsap.set(titleCell, { opacity: 0, scale: 0.8, filter: 'blur(10px)' });
+      statCells.forEach((el) => {
+        gsap.set(el, { opacity: 0, scale: 0 });
+      });
+
       ctx = gsap.context(() => {
-        if (!countersRef.current) return;
-        const targets = Array.from(
-          countersRef.current.querySelectorAll<HTMLElement>("[data-counter]")
-        );
-        targets.forEach((target) => {
+        const tl = gsap.timeline({
+          scrollTrigger: { trigger: container, start: 'top 80%', once: true },
+        });
+
+        // Background sweep reveal
+        if (bgContainer) {
+          tl.to(bgContainer, {
+            clipPath: 'inset(0 0% 0 0)',
+            duration: 1.5,
+            ease: 'power3.inOut',
+          }, 0);
+        }
+
+        // Title cell bubble up
+        if (titleCell) {
+          tl.to(titleCell, {
+            opacity: 1, scale: 1, filter: 'blur(0px)',
+            duration: 1.2,
+            ease: 'expo.out',
+          }, 0.4);
+        }
+
+        // Stat cells pop with elastic effect
+        statCells.forEach((el, i) => {
+          tl.to(el, {
+            opacity: 1, scale: 1,
+            duration: 1.2,
+            ease: 'elastic.out(1, 0.5)',
+          }, 0.6 + i * 0.15);
+        });
+
+        // Counter Animations synced with popup
+        counterTargets.forEach((target, i) => {
           const endValue = Number(target.dataset.counter);
-          const counter = { value: 0 };
+          const counterObj = { value: 0 };
           target.textContent = "0";
-          gsap.to(counter, {
+
+          gsap.to(counterObj, {
             value: endValue,
             duration: 2,
             ease: "power3.out",
+            delay: 0.6 + i * 0.15,
             scrollTrigger: {
-              trigger: target,
-              start: "top 85%",
+              trigger: container, // Use container to avoid target's initial scale:0 confusing ScrollTrigger
+              start: "top 80%",
+              once: true
             },
             onUpdate: () => {
-              const formatted = new Intl.NumberFormat(
-                direction === "rtl" ? "ar" : "en"
-              ).format(Math.round(counter.value));
-              target.textContent = formatted;
+              target.textContent = new Intl.NumberFormat(direction === "rtl" ? "ar" : "en").format(Math.round(counterObj.value));
             },
           });
         });
-      }, countersRef);
+      });
     };
 
-    if (typeof IntersectionObserver === "undefined") {
-      void start();
-      return () => {
-        cancelled = true;
-        ctx?.revert();
-      };
-    }
+    runGSAP();
 
-    observer = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry.isIntersecting) return;
-        observer?.disconnect();
-        void start();
-      },
-      { rootMargin: "200px" }
-    );
-    observer.observe(container);
-
-    return () => {
-      cancelled = true;
-      observer?.disconnect();
-      ctx?.revert();
-    };
-  }, [direction]);
+    return () => { cancelled = true; ctx?.revert(); };
+  }, [isMounted, direction]);
 
   // Map icons based on stat index
   const getIconForIndex = (index: number) => {
@@ -146,17 +111,19 @@ export function ImpactStats() {
     return Briefcase;
   };
 
-  const [isMounted, setIsMounted] = useState(false);
-  useEffect(() => {
-    setIsMounted(true);
-  }, []);
-
   if (!isMounted) return null;
+
+  const bgImages = [
+    "/7-2.JPG", // 0
+    "/pcf-human-stories.jpg",      // 1
+    "/90.JPG",                   // 2
+    "/A7M00471.jpg"    // 3
+  ];
 
   return (
     <section id="impact" className="relative w-full border-y border-white/20 overflow-hidden" dir={direction}>
       {/* Background Image & Overlay */}
-      <div className="absolute inset-0 z-0 select-none pointer-events-none bg-black">
+      <div className="impact-bg-container absolute inset-0 z-0 select-none pointer-events-none bg-black">
         {/* Default Desktop Image */}
         <Image
           src="/yemen-young-girls-hero.jpg"

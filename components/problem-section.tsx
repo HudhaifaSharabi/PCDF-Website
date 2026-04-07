@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import Image from "next/image";
 import { useLanguage } from "./language-provider";
-import { useScrollReveal } from "../hooks/useScrollReveal";
+import { loadGsap } from "../lib/gsap";
 import { cn } from "../lib/utils";
 
 // Custom icon representing the two children seen in the design
@@ -36,44 +36,93 @@ const ChildrenIcon = ({ className }: { className?: string }) => (
 export function ProblemSection() {
   const { t, direction, language: locale } = useLanguage();
   const [isMounted, setIsMounted] = useState(false);
+  const sectionRef = useRef<HTMLElement>(null);
+  const headingWrapRef = useRef<HTMLDivElement>(null);
+  const cardsWrapRef = useRef<HTMLDivElement>(null);
+  const footerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     setIsMounted(true);
   }, []);
 
-  const headingRef = useScrollReveal<HTMLDivElement>({ from: { opacity: 0, y: 40 }, start: "top 88%" });
-  const gridRef = useScrollReveal<HTMLDivElement>({ targets: "article", from: { opacity: 0, y: 60 }, start: "top 85%" });
-  const footerRef = useScrollReveal<HTMLDivElement>({ from: { opacity: 0, y: 30 }, start: "top 92%", delay: 0.4 });
+  // ── GSAP 3D Flip & Bounce Stagger ──────────────────────────────────────────
+  useEffect(() => {
+    if (!isMounted) return;
+    const section = sectionRef.current;
+    if (!section) return;
+
+    let ctx: { revert: () => void } | null = null;
+    let cancelled = false;
+
+    const run = async () => {
+      const gsap = await loadGsap();
+      if (cancelled || !gsap) return;
+
+      const heading = headingWrapRef.current;
+      const cards = cardsWrapRef.current?.querySelectorAll('article');
+      const footer = footerRef.current;
+
+      // Initial States
+      if (heading) gsap.set(heading, { opacity: 0, rotateX: -90, transformOrigin: 'top center', transformPerspective: 1000 });
+      if (cards) gsap.set(cards, { opacity: 0, scale: 0.8, y: 100 });
+      if (footer) gsap.set(footer, { opacity: 0, scale: 0.9, y: 30 });
+
+      ctx = gsap.context(() => {
+        const tl = gsap.timeline({
+          scrollTrigger: { trigger: section, start: 'top 80%', once: true },
+        });
+
+        if (heading) {
+          tl.to(heading, {
+            opacity: 1, rotateX: 0, duration: 1.2, ease: 'expo.out'
+          }, 0);
+        }
+
+        if (cards && cards.length) {
+          tl.to(cards, {
+            opacity: 1, scale: 1, y: 0, duration: 1, stagger: 0.15, ease: 'back.out(1.7)'
+          }, 0.2);
+        }
+
+        if (footer) {
+          tl.to(footer, {
+            opacity: 1, scale: 1, y: 0, duration: 0.8, ease: 'back.out(1.5)'
+          }, 0.4 + (cards ? cards.length * 0.15 : 0));
+        }
+
+      }, section);
+    };
+
+    run();
+
+    return () => { cancelled = true; ctx?.revert(); };
+  }, [isMounted, direction, locale]);
 
   if (!isMounted) return null;
 
   return (
     <section
       id="problem"
+      ref={sectionRef}
       className="relative isolate bg-[#fafafa] dark:bg-surface/50 text-text"
       dir={direction}
     >
 
-      <div className="relative mx-auto flex min-h-screen w-full max-w-[1400px] flex-col justify-center gap-16 ">
+      <div className="relative mx-auto flex w-full max-w-[1400px] flex-col px-6 py-6" style={{ perspective: '1200px' }}>
         
         {/* Custom Header matching the screenshot */}
-        <div ref={headingRef} className="mx-auto flex w-full max-w-4xl flex-col items-center justify-center text-center">
-          
-         
+        <div ref={headingWrapRef} className="mx-auto flex w-full max-w-4xl flex-col items-center justify-center text-center mb-8 sm:mb-12">
           <div className="flex items-center gap-6">
             <div className="h-0.5 w-40 bg-slate-300 dark:bg-slate-700 rounded-3xl"></div>
-            <div className="flex -space-x-2 rtl:space-x-reverse">
-              {/* Decorative icon matching the screenshot */}
-              <h2 className="mb-4 text-3xl font-extrabold text-primary sm:text-4xl lg:text-5xl">
-                {t.problem.heading}
-              </h2>
-            </div>
+            <h2 className="text-3xl font-extrabold text-primary sm:text-4xl lg:text-5xl">
+              {t.problem.heading}
+            </h2>
             <div className="h-0.5 w-40 bg-slate-300 dark:bg-slate-700 rounded-3xl"></div>
           </div>
         </div>
 
         {/* Standard Grid Layout, NO Overlap */}
-        <div ref={gridRef} className="mx-auto grid w-full grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <div ref={cardsWrapRef} className="mx-auto grid w-full grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 px-6 pt-6 ">
           {t.problem.cards.map((card, index) => {
             const overrideTitlesAr = [
               "ضمن مشروع الدعم النفسي.. مؤسسة الرعاية النفسية التنموية تنظم مخيمًا نفسيًا طبيًا",
@@ -113,7 +162,7 @@ export function ProblemSection() {
                     className="object-cover transition-transform duration-700 group-hover:scale-105"
                   />
                   {/* Cyan Brand Color Overlay on Hover */}
-                  <div className="absolute inset-0 bg-transparent transition-colors duration-500 group-hover:bg-primary/20 mix-blend-multiply z-10" />
+                  <div className="absolute inset-0 bg-transparent transition-colors duration-500  mix-blend-multiply z-10" />
                 </div>
 
                 {/* Date Tag - Top Corner */}
@@ -124,17 +173,14 @@ export function ProblemSection() {
                 </div>
                 
                 {/* Frosted Bottom Content */}
-                <div className="absolute inset-x-0 bottom-0 flex min-h-[45%] flex-col items-start justify-start border-t border-brand-primary/10 bg-white/70 p-6 text-start  transition-all duration-500 group-hover:bg-white/95 dark:bg-slate-900/90 dark:group-hover:bg-slate-900 rounded-b-[2rem] z-20">
+                <div className="absolute inset-x-0 bottom-0 flex min-h-[30%] flex-col items-start justify-start border-t border-brand-primary/10 bg-white/70 p-6 text-start  transition-all duration-500 group-hover:bg-white/95 dark:bg-slate-900/90 dark:group-hover:bg-slate-900 rounded-b-[2rem] z-20">
                   
                   {/* Title */}
-                  <h3 className="mb-2 text-xl font-bold text-slate-800 dark:text-slate-100 group-hover:text-brand-primary transition-colors line-clamp-1" title={finalTitle}>
+                  <h3 className="mb-2 text-lg font-bold text-slate-800 dark:text-slate-100 group-hover:text-brand-primary transition-colors " title={finalTitle}>
                     {finalTitle}
                   </h3>
                   
-                  {/* Description */}
-                  <p className="text-sm font-medium leading-relaxed text-slate-600 dark:text-slate-400 line-clamp-2 mb-4">
-                    {card.description}
-                  </p>
+                  
                   
                   {/* Read More Button */}
                   <button className="mt-auto flex items-center gap-2 text-sm font-bold text-brand-primary transition-all duration-300 hover:text-cyan-600">
