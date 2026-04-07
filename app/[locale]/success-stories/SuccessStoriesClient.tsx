@@ -20,6 +20,7 @@ export default function SuccessStoriesClient({
   stories,
   title,
   description,
+  imageSrc,
 }: {
   locale: Locale;
   stories: SuccessStory[];

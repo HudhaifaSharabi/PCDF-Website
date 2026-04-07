@@ -50,27 +50,19 @@ export function SiteFooter({ locale }: { locale: Locale }) {
                 <Image
                   src="/logo-dark.png"
                   alt="PCF Logo"
-                  width={110}
-                  height={110}
+                  width={180}
+                  height={180}
                   className="block"
                 />
                 <div>
-                  <p className="text-[10px] uppercase tracking-[0.35em] text-white/80">
-                    PCF
-                  </p>
-                  <p className="text-sm font-semibold text-white">
-                    {locale === "ar" ? "بوابتك للتأثير" : "Your gateway to impact"}
-                  </p>
+                 
+                 
                 </div>
               </div>
               <h2 className="text-xl font-semibold leading-tight text-white sm:text-2xl">
                 {t.footer.tagline}
               </h2>
-              <p className="max-w-xl text-xs text-white/70 leading-relaxed">
-                {locale === "ar"
-                  ? "نشارك تقارير أثر موثقة ونبني شراكات مستدامة مع المانحين."
-                  : "We share verified impact reports and build sustainable partnerships."}
-              </p>
+             
             </div>
 
             {/* Links Columns */}

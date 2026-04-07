@@ -18,6 +18,7 @@ export default function GalleryClient({
   albums,
   title,
   description,
+  imageSrc,
 }: {
   locale: "ar" | "en";
   albums: GalleryAlbum[];
