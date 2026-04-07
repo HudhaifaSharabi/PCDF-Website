@@ -59,7 +59,7 @@ export function SiteFooter({ locale }: { locale: Locale }) {
                  
                 </div>
               </div>
-              <h2 className="text-xl font-semibold leading-tight text-white sm:text-2xl">
+              <h2 className="text-l  sm:text-xl">
                 {t.footer.tagline}
               </h2>
              

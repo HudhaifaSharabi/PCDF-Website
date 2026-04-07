@@ -8,6 +8,7 @@ import type { VideoItem } from "../../../data/video-gallery";
 import Pagination from "../../../components/ui/pagination";
 import { ListPageHeader } from "../../../components/list-page-header";
 import { cn } from "../../../lib/utils";
+import { PageHero } from "../../../components/page-hero";
 
 const PAGE_SIZE = 9;
 
@@ -138,9 +139,17 @@ export default function VideoGalleryClient({
   const aboutCrumbLabel = locale === "ar" ? "عن المؤسسة" : "About";
 
   return (
-    <div className="bg-bg/50 dark:bg-bg min-h-screen pt-28">
-      <div className="container mx-auto px-4 py-8 max-w-7xl">
-        <ListPageHeader
+    <>
+      <PageHero
+        title={title}
+        breadcrumbHome={locale === "ar" ? "الرئيسية" : "Home"}
+        locale={locale}
+        imageSrc="/A7M00471.jpg"
+        breadcrumbs={[{ label: title }]}
+      />
+      <div className="bg-bg/50 dark:bg-bg min-h-screen pt-12">
+        <div className="container mx-auto px-4 py-8 max-w-7xl">
+          <ListPageHeader
           locale={locale}
           title={title}
           description={description}
@@ -231,5 +240,6 @@ export default function VideoGalleryClient({
         />
       )}
     </div>
+    </>
   );
 }

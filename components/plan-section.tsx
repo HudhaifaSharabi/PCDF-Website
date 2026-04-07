@@ -176,7 +176,7 @@ export function PlanSection() {
           </div>
         </div>
 
-        <div className="w-full -mt-4 sm:-mt-8 pb-12" style={{ perspective: '1000px' }}>
+        <div className="w-full -mt-4 sm:-mt-8 pb-2" style={{ perspective: '1000px' }}>
           <div ref={(el) => { (containerRef as any).current = el; (swiperWrap as any).current = el; }} className="w-full relative">
           {isMounted && (
             <Swiper

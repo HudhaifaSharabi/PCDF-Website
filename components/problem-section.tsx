@@ -108,7 +108,7 @@ export function ProblemSection() {
       dir={direction}
     >
 
-      <div className="relative mx-auto flex w-full max-w-[1400px] flex-col px-6 py-6" style={{ perspective: '1200px' }}>
+      <div className="relative mx-auto flex w-full max-w-[1400px] flex-col px-6 pb-6" style={{ perspective: '1200px' }}>
         
         {/* Custom Header matching the screenshot */}
         <div ref={headingWrapRef} className="mx-auto flex w-full max-w-4xl flex-col items-center justify-center text-center mb-8 sm:mb-12">
@@ -173,10 +173,10 @@ export function ProblemSection() {
                 </div>
                 
                 {/* Frosted Bottom Content */}
-                <div className="absolute inset-x-0 bottom-0 flex min-h-[30%] flex-col items-start justify-start border-t border-brand-primary/10 bg-white/70 p-6 text-start  transition-all duration-500 group-hover:bg-white/95 dark:bg-slate-900/90 dark:group-hover:bg-slate-900 rounded-b-[2rem] z-20">
+                <div className="absolute inset-x-0 bottom-0 flex min-h-[10%] flex-col items-start justify-start border-t border-brand-primary/10 bg-white/70 px-6 py-2 text-start  transition-all duration-500 group-hover:bg-white/95 dark:bg-slate-900/90 dark:group-hover:bg-slate-900 rounded-b-[2rem] z-20">
                   
                   {/* Title */}
-                  <h3 className="mb-2 text-lg font-bold text-slate-800 dark:text-slate-100 group-hover:text-brand-primary transition-colors " title={finalTitle}>
+                  <h3 className="mb-2 text-l font-bold text-slate-800 dark:text-slate-100 group-hover:text-brand-primary transition-colors " title={finalTitle}>
                     {finalTitle}
                   </h3>
                   

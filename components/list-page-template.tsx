@@ -90,9 +90,7 @@ export function ListPageTemplate({
         >
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
             <div className="max-w-3xl">
-              <h1 className="text-4xl md:text-5xl font-bold text-text mb-4 bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent inline-block">
-                {title}
-              </h1>
+              
               {description && (
                 <p className="text-lg text-muted leading-relaxed">
                   {description}

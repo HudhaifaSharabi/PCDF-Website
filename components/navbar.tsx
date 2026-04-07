@@ -174,16 +174,15 @@ export function Navbar({ locale }: { locale: Locale }) {
     >
       <nav
         className={cn(
-          "mx-auto flex max-w-6xl items-center justify-between gap-6 rounded-b-3xl px-6 transition-all duration-500",
-          scrolled 
-            ? "border border-white/10 bg-white/80 shadow-[0_16px_40px_rgba(15,23,42,0.12)] backdrop-blur-md dark:border-border/50 dark:bg-bg/80 py-3" 
-            : "border-transparent bg-transparent shadow-none py-6"
+          "mx-auto flex max-w-6xl items-center justify-between gap-6 transition-all duration-500",
+          "border border-white/10 bg-white/90 shadow-md backdrop-blur-md dark:border-border/50 dark:bg-bg/90",
+          scrolled ? "py-1.5 px-6 rounded-b-2xl" : "py-4 px-6 rounded-b-3xl"
         )}
         aria-label="Main navigation"
       >
         <Link
           href={withLocale(locale, "#top")}
-          className="flex items-center gap-2"
+          className={cn("flex items-center gap-2 transition-all duration-500", scrolled ? "w-16" : "w-[120px]")}
           aria-label="PCF logo"
         >
           <Image
@@ -191,7 +190,7 @@ export function Navbar({ locale }: { locale: Locale }) {
             alt="PCF Logo"
             width={120}
             height={120}
-            className={cn("transition-opacity", scrolled ? "block dark:hidden" : "hidden")}
+            className="w-full h-auto block dark:hidden"
             priority
           />
           <Image
@@ -199,7 +198,7 @@ export function Navbar({ locale }: { locale: Locale }) {
             alt="PCF Logo"
             width={120}
             height={120}
-            className={cn("transition-opacity", scrolled ? "hidden dark:block" : "block")}
+            className="w-full h-auto hidden dark:block"
             priority
           />
         </Link>
@@ -223,7 +222,7 @@ export function Navbar({ locale }: { locale: Locale }) {
                   key={itemId}
                   href={href}
                   onClick={closeDropdowns}
-                  className={cn("group relative transition hover:text-primary", scrolled ? "text-muted" : "text-white/95 hover:text-white drop-shadow-md")}
+                  className="group relative transition hover:text-primary text-muted"
                   {...targetProps}
                 >
                   <span className="relative">
@@ -253,7 +252,7 @@ export function Navbar({ locale }: { locale: Locale }) {
               >
                 <button
                   type="button"
-                  className={cn("relative transition hover:text-primary", scrolled ? "text-muted" : "text-white/95 hover:text-white drop-shadow-md")}
+                  className="relative transition hover:text-primary text-muted"
                   aria-haspopup="true"
                   aria-expanded={isOpen}
                   onClick={() => openDropdown(itemId)}
@@ -317,13 +316,13 @@ export function Navbar({ locale }: { locale: Locale }) {
         </div>
 
         <div className="flex items-center gap-2">
-          <LanguageToggle className={!scrolled ? "text-white/95 hover:text-white hover:bg-white/10 drop-shadow-md" : "text-muted"} />
-          <ThemeToggle className={!scrolled ? "text-white/95 border-white/20 bg-black/20" : ""} />
+          <LanguageToggle className="text-muted" />
+          <ThemeToggle className="text-muted" />
           {/* Search button */}
           <Link
             href={withLocale(locale, "/search")}
             aria-label={locale === "ar" ? "بحث" : "Search"}
-            className={cn("flex h-9 w-9 items-center justify-center rounded-full transition hover:bg-primary/10 hover:text-primary", scrolled ? "text-muted" : "text-white/95 hover:text-white drop-shadow-md")}
+            className="flex h-9 w-9 items-center justify-center rounded-full transition hover:bg-primary/10 hover:text-primary text-muted"
           >
             <Search className="h-4 w-4" />
           </Link>
@@ -336,7 +335,7 @@ export function Navbar({ locale }: { locale: Locale }) {
           {/* Mobile menu button */}
           <button
             type="button"
-            className={cn("lg:hidden p-2 transition hover:text-primary", scrolled ? "text-text" : "text-white drop-shadow-md")}
+            className="lg:hidden p-2 transition hover:text-primary text-text"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
             aria-label="Toggle mobile menu"
           >

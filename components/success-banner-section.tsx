@@ -57,7 +57,7 @@ export function SuccessBannerSection() {
   }, []);
 
   return (
-    <section ref={sectionRef} id="success-banner" className="relative w-full py-12 sm:py-20" dir={direction}>
+    <section ref={sectionRef} id="success-banner" className="relative w-full py-24 sm:py-40" dir={direction}>
       {/* Fixed Background Image (Parallax Effect) */}
       <div 
         className="absolute inset-0 z-0 bg-cover bg-center bg-no-repeat bg-fixed"

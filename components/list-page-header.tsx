@@ -36,20 +36,10 @@ export function ListPageHeader({
 
   return (
     <>
-      <PageHero
-        title={title}
-        breadcrumbHome={locale === "ar" ? "الرئيسية" : "Home"}
-        locale={locale}
-        imageSrc={imageSrc}
-        breadcrumbs={[{ label: title }]}
-      />
-
       <div className="flex flex-col gap-6 mb-12 bg-surface dark:bg-surface/80 p-8 rounded-[2.5rem] shadow-sm border border-border/60 dark:border-border/20">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
           <div className="max-w-3xl">
-            <h1 className="text-4xl md:text-5xl font-bold text-text mb-4 bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent inline-block">
-              {title}
-            </h1>
+           
             {description && (
               <p className="text-lg text-muted leading-relaxed">
                 {description}

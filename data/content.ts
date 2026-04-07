@@ -340,7 +340,7 @@ const enContent: SiteContent = {
     ],
   },
   problem: {
-    heading: "When crisis shatters lives, children pay the highest price",
+    heading: "News",
     description:
       "In Yemen, families face broken schools, collapsed health systems, and unsafe environments. PCF Yemen tackles the barriers that steal dignity and threaten entire futures.",
     cards: [
@@ -663,7 +663,7 @@ const arContent: SiteContent = {
     ],
   },
   problem: {
-    heading: "عندما تهز الأزمات الحياة، يكون الأطفال أول الضحايا",
+    heading: "الأخبار",
     description:
       "في اليمن، تواجه الأسر مدارس مهدمة، نظام صحي منهار، وبيئات غير آمنة. تعمل PCF اليمن على سد الفجوات التي تسلب الكرامة وتهدد مستقبل الأجيال.",
     cards: [

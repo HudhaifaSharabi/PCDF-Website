@@ -12,6 +12,7 @@ import Pagination from "../../../components/ui/pagination";
 import { ListPageHeader } from "../../../components/list-page-header";
 import { cn } from "../../../lib/utils";
 import { EmptyState } from "../../../components/ui/empty-state";
+import { PageHero } from "../../../components/page-hero";
 
 const PAGE_SIZE = 9;
 
@@ -71,9 +72,17 @@ export default function SuccessStoriesClient({
   const showEmptyState = filteredStories.length === 0;
 
   return (
-    <div className="bg-bg/50 dark:bg-bg min-h-screen pt-28">
-      <div className="container mx-auto px-4 py-8 max-w-7xl">
-        <ListPageHeader
+    <>
+      <PageHero
+        title={title}
+        breadcrumbHome={locale === "ar" ? "الرئيسية" : "Home"}
+        locale={locale}
+        imageSrc={imageSrc || "/pcf-human-stories.jpg"}
+        breadcrumbs={[{ label: title }]}
+      />
+      <div className="bg-bg/50 dark:bg-bg min-h-screen pt-12">
+        <div className="container mx-auto px-4 py-8 max-w-7xl">
+          <ListPageHeader
           locale={locale}
           title={title}
           description={description}
@@ -179,5 +188,6 @@ export default function SuccessStoriesClient({
         )}
       </div>
     </div>
+    </>
   );
 }

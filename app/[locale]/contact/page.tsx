@@ -3,7 +3,7 @@ import { Mail, MessageCircle, PhoneCall, MapPin, Clock } from "lucide-react";
 import type { Locale } from "../../../data/content";
 // import { faqContent } from "../../../data/faqs";
 import { getFaqContent } from "../../../src/lib/server/get-faqs";
-import { Breadcrumbs } from "../../../components/ui/breadcrumbs";
+import { PageHero } from "../../../components/page-hero";
 import { defaultLocale, isLocale, isExternalHref, withLocale } from "../../../lib/locale";
 
 const contactIcons = {
@@ -50,24 +50,20 @@ export default async function ContactPage({ params }: { params: { locale: string
 
   return (
     <main dir={dir} data-locale={locale} className="bg-bg text-text">
-      <section className="relative overflow-hidden bg-bg">
-        <div className="absolute inset-0" aria-hidden="true">
-          <div className="absolute -top-24 end-8 h-72 w-72 rounded-full bg-primary/10 blur-3xl" />
-          <div className="absolute -bottom-24 start-10 h-96 w-96 rounded-full bg-secondary/10 blur-3xl" />
+      <PageHero
+        title={title}
+        breadcrumbHome={locale === "ar" ? "الرئيسية" : "Home"}
+        locale={locale}
+        imageSrc="/A7M00471.jpg"
+        breadcrumbs={[{ label: title }]}
+      />
+      <div className="mx-auto w-full max-w-6xl px-6 pt-12 pb-8">
+        <div className={locale === "ar" ? "text-right" : "text-left"}>
+          <p className="max-w-3xl text-base leading-7 text-muted sm:text-lg">
+            {description}
+          </p>
         </div>
-
-        <div className="relative mx-auto w-full max-w-6xl px-6 pb-10 pt-40">
-          <Breadcrumbs locale={locale} />
-          <div className={locale === "ar" ? "text-right" : "text-left"}>
-            <h1 className="text-4xl font-bold tracking-tight text-text sm:text-5xl">
-              {title}
-            </h1>
-            <p className="mt-4 max-w-3xl text-base leading-7 text-muted sm:text-lg">
-              {description}
-            </p>
-          </div>
-        </div>
-      </section>
+      </div>
 
       <section className="pb-20">
         <div className="mx-auto w-full max-w-6xl px-6">
