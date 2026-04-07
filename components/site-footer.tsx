@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { DonationCta } from "./donation-cta";
 import Image from "next/image";
-import { Facebook, Instagram, Linkedin, Mail, MapPin, Phone } from "lucide-react";
+import { Facebook, Instagram, Linkedin, Mail, MapPin, Phone, Youtube, Twitter } from "lucide-react";
 import { useLanguage } from "./language-provider";
 import type { Locale } from "../data/content";
 import { withLocale } from "../lib/locale";
@@ -16,6 +16,8 @@ const socials = [
     href: "https://linkedin.com/company/PCF",
     label: "LinkedIn",
   },
+  { icon: Youtube, href: "https://youtube.com/@PCF", label: "YouTube" },
+  { icon: Twitter, href: "https://twitter.com/PCF", label: "Twitter" },
 ] as const;
 
 export function SiteFooter({ locale }: { locale: Locale }) {
@@ -48,43 +50,27 @@ export function SiteFooter({ locale }: { locale: Locale }) {
                 <Image
                   src="/logo-dark.png"
                   alt="PCF Logo"
-                  width={72}
-                  height={72}
+                  width={110}
+                  height={110}
                   className="block"
                 />
                 <div>
-                  <p className="text-xs uppercase tracking-[0.35em] text-white/80">
+                  <p className="text-[10px] uppercase tracking-[0.35em] text-white/80">
                     PCF
                   </p>
-                  <p className="text-lg font-semibold text-white">
+                  <p className="text-sm font-semibold text-white">
                     {locale === "ar" ? "بوابتك للتأثير" : "Your gateway to impact"}
                   </p>
                 </div>
               </div>
-              <h2 className="text-2xl font-semibold leading-tight text-white sm:text-3xl">
+              <h2 className="text-xl font-semibold leading-tight text-white sm:text-2xl">
                 {t.footer.tagline}
               </h2>
-              <p className="max-w-xl text-sm text-white/70">
+              <p className="max-w-xl text-xs text-white/70 leading-relaxed">
                 {locale === "ar"
                   ? "نشارك تقارير أثر موثقة ونبني شراكات مستدامة مع المانحين."
                   : "We share verified impact reports and build sustainable partnerships."}
               </p>
-              <div className="flex flex-wrap items-center gap-3">
-                <a
-                  href={`tel:${t.footer.contact.phone}`}
-                  className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/5 px-4 py-2 text-sm text-white/90 hover:bg-white/10"
-                >
-                  <Phone className="h-4 w-4" />
-                  {t.footer.contact.phone}
-                </a>
-                <a
-                  href={`mailto:${t.footer.contact.email}`}
-                  className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/5 px-4 py-2 text-sm text-white/90 hover:bg-white/10"
-                >
-                  <Mail className="h-4 w-4" />
-                  {t.footer.contact.email}
-                </a>
-              </div>
             </div>
 
             {/* Links Columns */}
@@ -111,6 +97,50 @@ export function SiteFooter({ locale }: { locale: Locale }) {
                 </ul>
               </div>
             ))}
+
+            {/* Contact Info & Newsletter */}
+            <div className="space-y-6">
+              <h3 className="text-sm font-bold uppercase tracking-wider text-white">
+                {locale === "ar" ? "تواصل معنا" : "Contact Us"}
+              </h3>
+              <ul className="space-y-4 text-sm font-medium text-white/80">
+                <li>
+                  <a href="#" className="flex items-start gap-3 hover:text-white transition-colors group">
+                    <MapPin className="h-5 w-5 shrink-0 text-white/60 group-hover:text-primary transition-colors" />
+                    <span>{t.footer.contact.address}</span>
+                  </a>
+                </li>
+                <li>
+                  <a href={`tel:${t.footer.contact.phone}`} className="flex items-center gap-3 hover:text-white transition-colors group">
+                    <Phone className="h-5 w-5 shrink-0 text-white/60 group-hover:text-primary transition-colors" />
+                    <span dir="ltr">{t.footer.contact.phone}</span>
+                  </a>
+                </li>
+                <li>
+                  <a href={`mailto:${t.footer.contact.email}`} className="flex items-center gap-3 hover:text-white transition-colors group">
+                    <Mail className="h-5 w-5 shrink-0 text-white/60 group-hover:text-primary transition-colors" />
+                    <span>{t.footer.contact.email}</span>
+                  </a>
+                </li>
+              </ul>
+
+              <div className="pt-4 border-t border-white/10">
+                <h3 className="text-sm font-bold uppercase tracking-wider text-white mb-4">
+                  {locale === "ar" ? "القائمة البريدية" : "Newsletter"}
+                </h3>
+                <form className="flex" onSubmit={(e) => e.preventDefault()}>
+                  <input 
+                    type="email" 
+                    placeholder={locale === "ar" ? "البريد الإلكتروني" : "Email Address"} 
+                    className="w-full bg-white/5 border border-white/20 px-3 py-2 text-sm text-white placeholder:text-white/40 focus:outline-none focus:border-white/40 rounded-l-md rounded-r-none rtl:rounded-l-none rtl:rounded-r-md" 
+                    required
+                  />
+                  <button type="submit" className="bg-primary px-4 py-2 text-sm font-semibold text-white hover:bg-primary/90 transition rounded-r-md rounded-l-none rtl:rounded-l-md rtl:rounded-r-none">
+                    {locale === "ar" ? "اشتراك" : "Subscribe"}
+                  </button>
+                </form>
+              </div>
+            </div>
           </div>
 
           {/* Bottom row */}

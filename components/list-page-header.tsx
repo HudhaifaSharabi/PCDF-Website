@@ -1,6 +1,7 @@
 "use client";
 
 import { PageHero } from "./page-hero";
+import { Search, X } from "lucide-react";
 import { ViewToggle } from "./ui/view-toggle";
 
 type ListPageHeaderProps = {

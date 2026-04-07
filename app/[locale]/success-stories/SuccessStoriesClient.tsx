@@ -25,6 +25,7 @@ export default function SuccessStoriesClient({
   stories: SuccessStory[];
   title: string;
   description?: string;
+  imageSrc?: string;
 }) {
   const searchParams = useSearchParams();
   const initialQuery = searchParams.get("q") || "";
@@ -80,6 +81,7 @@ export default function SuccessStoriesClient({
           query={query}
           setQuery={setQuery}
           resultsCount={filteredStories.length}
+          imageSrc={imageSrc}
         />
 
         {showEmptyState ? (

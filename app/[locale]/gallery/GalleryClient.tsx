@@ -23,6 +23,7 @@ export default function GalleryClient({
   albums: GalleryAlbum[];
   title: string;
   description?: string;
+  imageSrc?: string;
 }) {
   const searchParams = useSearchParams();
   const initialQuery = searchParams.get("q") || "";
@@ -78,6 +79,7 @@ export default function GalleryClient({
           query={query}
           setQuery={setQuery}
           resultsCount={filteredAlbums.length}
+          imageSrc={imageSrc}
         />
 
         {showEmptyState ? (

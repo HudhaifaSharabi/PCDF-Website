@@ -1,4 +1,4 @@
-﻿export type Locale = "en" | "ar";
+export type Locale = "en" | "ar";
 
 export type HomeHeroId =
   | "relief"
@@ -508,22 +508,13 @@ const enContent: SiteContent = {
     rights: "© 2026 PCF. All rights reserved.",
     links: [
       {
-        title: "About PCF",
+        title: "Important Links",
         links: [
           { label: "About Us", href: "/about" },
-          { label: "Partners", href: "/partners" },
-          { label: "Jobs", href: "/jobs" },
-          { label: "Contact Us", href: "/contact" },
-        ],
-      },
-      {
-        title: "Our Impact",
-        links: [
-          { label: "Projects", href: "/projects" },
+          { label: "Our Projects", href: "/projects" },
           { label: "Success Stories", href: "/success-stories" },
-          { label: "Gallery", href: "/gallery" },
-          { label: "Videos", href: "/videos" },
-          { label: "Documents", href: "/documents" },
+          { label: "Jobs", href: "/jobs" },
+          { label: "FAQs", href: "/faqs" },
         ],
       },
     ],
@@ -833,22 +824,13 @@ const arContent: SiteContent = {
     rights: "© 2026 جميع الحقوق محفوظة لمؤسسة الرعاية النفسية التنموية.",
     links: [
       {
-        title: "عن المؤسسة",
+        title: "روابط هامة",
         links: [
           { label: "من نحن", href: "/about" },
-          { label: "شركاؤنا", href: "/partners" },
-          { label: "الوظائف", href: "/jobs" },
-          { label: "تواصل معنا", href: "/contact" },
-        ],
-      },
-      {
-        title: "تأثيرنا",
-        links: [
           { label: "مشاريعنا", href: "/projects" },
           { label: "قصص النجاح", href: "/success-stories" },
-          { label: "معرض الصور", href: "/gallery" },
-          { label: "الفيديوهات", href: "/videos" },
-          { label: "الوثائق", href: "/documents" },
+          { label: "الوظائف", href: "/jobs" },
+          { label: "الأسئلة الشائعة", href: "/faqs" },
         ],
       },
     ],
