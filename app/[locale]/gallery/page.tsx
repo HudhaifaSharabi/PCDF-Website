@@ -42,6 +42,7 @@ export default async function GalleryPage({
         albums={albums}
         title={title}
         description={description}
+        imageSrc="/A7M00471.jpg"
       />
     </main>
   );

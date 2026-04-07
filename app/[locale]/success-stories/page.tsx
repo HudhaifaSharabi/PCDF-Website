@@ -51,6 +51,7 @@ export default async function SuccessStoriesPage({
         stories={stories}
         title={title}
         description={description}
+        imageSrc="/90.JPG"
       />
     </main>
   );

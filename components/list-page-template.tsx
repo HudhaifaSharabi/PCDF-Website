@@ -5,7 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { AnyItem } from "../lib/types";
 import { ItemCard } from "./item-card";
 import { ViewToggle } from "./ui/view-toggle";
-import { Breadcrumbs } from "./ui/breadcrumbs";
+import { PageHero } from "./page-hero";
 import { motion, AnimatePresence } from "framer-motion";
 import { Search, X } from "lucide-react";
 import { cn } from "../lib/utils";
@@ -18,6 +18,7 @@ interface ListPageTemplateProps {
   items: AnyItem[];
   locale: "ar" | "en";
   itemComponent?: React.ElementType<{ item: any; view: "grid" | "list"; locale: "ar" | "en" }>;
+  imageSrc?: string;
 }
 
 export function ListPageTemplate({
@@ -26,6 +27,7 @@ export function ListPageTemplate({
   items,
   locale,
   itemComponent: ItemComponent,
+  imageSrc = "/pcf-human-stories.jpg",
 }: ListPageTemplateProps) {
   const searchParams = useSearchParams();
   const initialQuery = searchParams.get("q") || "";
@@ -70,11 +72,17 @@ export function ListPageTemplate({
   const nextLabel = locale === "ar" ? "\u0627\u0644\u062a\u0627\u0644\u064a" : "Next";
 
   return (
-    <div className="bg-bg/50 dark:bg-bg min-h-screen pt-28">
-      <div className="container mx-auto px-4 py-8 max-w-7xl">
-        <Breadcrumbs locale={locale} />
-        
-        <motion.div 
+    <>
+      <PageHero
+        title={title}
+        breadcrumbHome={locale === "ar" ? "الرئيسية" : "Home"}
+        locale={locale}
+        imageSrc={imageSrc}
+        breadcrumbs={[{ label: title }]}
+      />
+      <div className="bg-bg dark:bg-bg min-h-screen pt-12">
+        <div className="container mx-auto px-4 py-8 max-w-7xl">
+          <motion.div 
           initial={{ opacity: 0, y: -20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, ease: "easeOut" }}
@@ -248,5 +256,6 @@ export function ListPageTemplate({
         )}
       </div>
     </div>
+    </>
   );
 }

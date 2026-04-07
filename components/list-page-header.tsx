@@ -1,7 +1,6 @@
 "use client";
 
-import { Search, X } from "lucide-react";
-import { Breadcrumbs } from "./ui/breadcrumbs";
+import { PageHero } from "./page-hero";
 import { ViewToggle } from "./ui/view-toggle";
 
 type ListPageHeaderProps = {
@@ -13,6 +12,7 @@ type ListPageHeaderProps = {
   query: string;
   setQuery: (value: string) => void;
   resultsCount: number;
+  imageSrc?: string;
 };
 
 export function ListPageHeader({
@@ -24,6 +24,7 @@ export function ListPageHeader({
   query,
   setQuery,
   resultsCount,
+  imageSrc = "/pcf-human-stories.jpg",
 }: ListPageHeaderProps) {
   const searchLabel = locale === "ar" ? "\u0628\u062d\u062b" : "Search";
   const searchPlaceholder =
@@ -34,7 +35,13 @@ export function ListPageHeader({
 
   return (
     <>
-      <Breadcrumbs locale={locale} />
+      <PageHero
+        title={title}
+        breadcrumbHome={locale === "ar" ? "الرئيسية" : "Home"}
+        locale={locale}
+        imageSrc={imageSrc}
+        breadcrumbs={[{ label: title }]}
+      />
 
       <div className="flex flex-col gap-6 mb-12 bg-surface dark:bg-surface/80 p-8 rounded-[2.5rem] shadow-sm border border-border/60 dark:border-border/20">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">

@@ -1,11 +1,11 @@
-﻿import Image from "next/image";
+import Image from "next/image";
 import type { Metadata } from "next";
 import type { Locale } from "../../../data/content";
 import { defaultLocale, isLocale, withLocale } from "../../../lib/locale";
 import AboutShowcaseSection from "../../../components/about-showcase-section";
 import { SkeletonFallback } from "../../../components/ui/skeleton-fallback";
 import { getAboutContentOrNull } from "../../../src/lib/server/get-about";
-import { Breadcrumbs } from "../../../components/ui/breadcrumbs";
+import { PageHero } from "../../../components/page-hero";
 import {
   getPartnersContentOrNull,
   getPartnersSeo,
@@ -35,8 +35,9 @@ export default async function PartnersPage({
   const dir: "rtl" | "ltr" = locale === "ar" ? "rtl" : "ltr";
   const aboutContent = await getAboutContentOrNull(locale);
   const partnersContent = await getPartnersContentOrNull(locale);
-  const aboutCrumbLabel = locale === "ar" ? "عن المؤسسة" : "About";
+  const aboutCrumbLabel = locale === "ar" ? "من نحن" : "About Us";
   const currentLabel = locale === "ar" ? "الشركاء" : "Partners";
+  const breadcrumbHome = locale === "ar" ? "الرئيسية" : "Home";
 
   const partnersHeading =
     partnersContent?.heading || (locale === "ar" ? "شركاؤنا" : "Our Partners");
@@ -52,16 +53,17 @@ export default async function PartnersPage({
   const ctaLabel = locale === "ar" ? "ابدأ الشراكة" : "Start a partnership";
 
   return (
-    <main dir={dir} data-locale={locale} className="bg-bg text-text my-20">
-      <div className="mx-auto w-full max-w-6xl px-6 pt-28">
-        <Breadcrumbs
-          locale={locale}
-          items={[{ label: aboutCrumbLabel, href: `/${locale}/about` }]}
-          currentLabel={currentLabel}
-        />
-      </div>
-
-    
+    <main dir={dir} data-locale={locale} className="bg-bg text-text">
+      <PageHero
+        title={partnersHeading || currentLabel}
+        breadcrumbHome={breadcrumbHome}
+        locale={locale}
+        imageSrc="/A7M00471.jpg"
+        breadcrumbs={[
+          { label: aboutCrumbLabel, href: `/${locale}/about` },
+          { label: currentLabel }
+        ]}
+      />
 
       {/* Partners */}
       <section id="partners" className="py-16 sm:py-20">

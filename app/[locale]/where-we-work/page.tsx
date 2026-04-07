@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { Breadcrumbs } from "../../../components/ui/breadcrumbs";
+import { PageHero } from "../../../components/page-hero";
 import { WhereWeWorkMap } from "../../../components/where-we-work-map";
 import type { Locale } from "../../../data/content";
 import { defaultLocale, isLocale } from "../../../lib/locale";
@@ -37,8 +37,9 @@ export default async function WhereWeWorkPage({
     const direction = locale === "ar" ? "rtl" : "ltr";
     return <SkeletonFallback dir={direction} />;
   }
-  const aboutCrumbLabel = locale === "ar" ? "عن المؤسسة" : "About";
-  const currentLabel = locale === "ar" ? "أين نعمل" : "Where we work";
+  const breadcrumbHome = locale === "ar" ? "الرئيسية" : "Home";
+  const aboutCrumbLabel = locale === "ar" ? "من نحن" : "About Us";
+  const currentLabel = locale === "ar" ? "أين نعمل" : "Where We Work";
   const direction = locale === "ar" ? "rtl" : "ltr";
 
   return (
@@ -47,26 +48,19 @@ export default async function WhereWeWorkPage({
       className="min-h-screen bg-bg/50 dark:bg-bg"
       data-locale={locale}
     >
-      <section className="relative overflow-hidden bg-bg">
-        <div
-          className="pointer-events-none absolute inset-0"
-          aria-hidden="true"
-        >
-          <div className="absolute -top-24 end-10 h-72 w-72 rounded-full bg-primary/10 blur-3xl" />
-          <div className="absolute -bottom-24 start-10 h-96 w-96 rounded-full bg-secondary/10 blur-3xl" />
-        </div>
+      <PageHero
+        title={content.title || currentLabel}
+        breadcrumbHome={breadcrumbHome}
+        locale={locale}
+        imageSrc="/A7M00471.jpg"
+        breadcrumbs={[
+          { label: aboutCrumbLabel, href: `/${locale}/about` },
+          { label: currentLabel }
+        ]}
+      />
 
-        <div className="relative flex min-h-screen flex-col px-6 pb-10 pt-44">
-          <div className="mx-auto w-full max-w-6xl space-y-4">
-            <Breadcrumbs
-              locale={locale}
-              items={[{ label: aboutCrumbLabel, href: `/${locale}/about` }]}
-              currentLabel={currentLabel}
-            />
-            <h1 className="inline-block overflow-visible pt-2 pb-2 text-5xl font-extrabold leading-[1.2] tracking-tight text-transparent sm:text-6xl lg:text-7xl bg-clip-text bg-gradient-to-l from-secondary to-primary">
-              {content.title}
-            </h1>
-          </div>
+      <section className="relative overflow-hidden bg-bg">
+        <div className="relative flex flex-col px-6 pb-10 pt-16">
 
           <div className="mx-auto mt-6 flex w-full flex-1">
             <div className="h-full w-full overflow-hidden rounded-3xl border border-border/60 bg-surface/80 shadow-card dark:border-border/20 dark:bg-surface/10">

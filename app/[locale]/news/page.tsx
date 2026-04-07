@@ -30,6 +30,7 @@ export default async function NewsPage({
       description={description} 
       items={news} 
       locale={params.locale} 
+      imageSrc="/7-2.JPG"
     />
   );
 }
