@@ -77,47 +77,41 @@ export default async function PartnersPage({
             </p>
           </div>
 
-          <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {partnersList.map((partner) => (
-              <div
-                key={partner.name}
-                className="group relative overflow-hidden rounded-3xl border border-border/60 bg-surface/80 shadow-card transition hover:-translate-y-1"
-              >
-                <div className="relative h-12 bg-gradient-to-l from-secondary to-primary">
-                  <div className="absolute inset-0 opacity-60 bg-[linear-gradient(120deg,rgba(255,255,255,0.18)_0%,transparent_55%)]" />
-                  <div className="absolute inset-0 opacity-40 bg-[radial-gradient(circle_at_80%_20%,rgba(255,255,255,0.35)_0%,transparent_60%)]" />
+          <div className="mt-10 grid gap-6 grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+            {partnersList.map((partner) => {
+              const imageContent = (
+                <Image
+                  src={partner.logo}
+                  alt={`${partner.name} logo`}
+                  fill
+                  sizes="(min-width: 1024px) 25vw, (min-width: 768px) 33vw, 50vw"
+                  className="object-contain p-6 transition-transform duration-500 group-hover:scale-105"
+                />
+              );
+
+              return (
+                <div
+                  key={partner.name}
+                  className="group relative flex aspect-video overflow-hidden rounded-2xl bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-md"
+                >
+                  {partner.website ? (
+                    <a
+                      href={partner.website}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="absolute inset-0"
+                      aria-label={partner.name}
+                    >
+                      {imageContent}
+                    </a>
+                  ) : (
+                    <div className="absolute inset-0">
+                      {imageContent}
+                    </div>
+                  )}
                 </div>
-                <div className="p-5">
-                  <div className="relative h-28 w-full overflow-hidden rounded-2xl border border-border/40 bg-transparent sm:h-32">
-                    {partner.website ? (
-                      <a
-                        href={partner.website}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="absolute inset-0"
-                        aria-label={partner.name}
-                      >
-                        <Image
-                          src={partner.logo}
-                          alt={`${partner.name} logo`}
-                          fill
-                          sizes="(min-width: 1024px) 260px, (min-width: 640px) 45vw, 90vw"
-                          className="object-contain p-2 grayscale transition duration-300 group-hover:grayscale-0"
-                        />
-                      </a>
-                    ) : (
-                      <Image
-                        src={partner.logo}
-                        alt={`${partner.name} logo`}
-                        fill
-                        sizes="(min-width: 1024px) 260px, (min-width: 640px) 45vw, 90vw"
-                        className="object-contain p-2 grayscale transition duration-300 group-hover:grayscale-0"
-                      />
-                    )}
-                  </div>
-                </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </div>
       </section>

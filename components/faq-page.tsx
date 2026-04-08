@@ -10,7 +10,7 @@ import Image from "next/image";
 import type { Locale } from "../data/content";
 import type { FaqPageContent } from "../src/lib/server/get-faqs";
 import { isExternalHref, withLocale } from "../lib/locale";
-import { Breadcrumbs } from "./ui/breadcrumbs";
+import { PageHero } from "./page-hero";
 
 const sectionIcons = {
   compass: Compass,
@@ -40,42 +40,12 @@ export function FaqPage({
       className="min-h-screen bg-bg/50 dark:bg-bg"
       data-locale={locale}
     >
-      <section className="relative min-h-[50vh] overflow-hidden bg-secondary">
-        <div className="absolute inset-0" aria-hidden="true">
-          <Image
-            src="/pcf-human-stories.jpg"
-            alt={content.title}
-            fill
-            priority
-            sizes="100vw"
-            className="object-cover"
-          />
-          <div className="absolute inset-0 bg-secondary/70" />
-          <div
-            className="absolute inset-0"
-            style={{
-              background:
-                "radial-gradient(circle at top, rgb(var(--color-primary-rgb) / 0.25), transparent 60%)",
-            }}
-          />
-        </div>
-
-        <div className="relative mx-auto flex min-h-[50vh] w-full max-w-6xl flex-col px-6">
-          <div className="pt-28">
-            <Breadcrumbs locale={locale} currentLabel={content.title} />
-          </div>
-
-          <div className="flex flex-1 items-center pb-12">
-            <div className="max-w-3xl space-y-4 text-inverse">
-              <h1 className="inline-block overflow-visible pt-2 pb-2 text-5xl font-extrabold leading-[1.3] tracking-tight text-transparent sm:text-6xl lg:text-7xl bg-clip-text bg-gradient-to-l from-inverse via-primary/70 to-primary drop-shadow-[0_18px_40px_rgb(var(--color-secondary-rgb)_/_0.45)]">
-                {content.title}
-              </h1>
-              <p className="text-lg text-inverse/85">{content.subtitle}</p>
-              <p className="text-base text-inverse/70">{content.description}</p>
-            </div>
-          </div>
-        </div>
-      </section>
+      <PageHero
+        title={content.title || (locale === "ar" ? "الأسئلة الشائعة" : "FAQs")}
+        breadcrumbHome={locale === "ar" ? "الرئيسية " : "Home"}
+        locale={locale}
+        imageSrc="/A7M00471.jpg"
+      />
 
       <section className="mx-auto max-w-6xl px-6 py-16">
         <div className="space-y-6">
