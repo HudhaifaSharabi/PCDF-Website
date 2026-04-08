@@ -8,7 +8,7 @@ import type { GalleryAlbum } from "../../../../data/gallery";
 import Pagination from "../../../../components/ui/pagination";
 import { cn } from "../../../../lib/utils";
 
-const PAGE_SIZE = 9;
+const PAGE_SIZE = 12;
 
 function useLockBodyScroll(locked: boolean) {
   useEffect(() => {
@@ -31,6 +31,7 @@ function Lightbox({
   onNext,
   hasPrev,
   hasNext,
+  isRtl,
 }: {
   open: boolean;
   onClose: () => void;
@@ -41,6 +42,7 @@ function Lightbox({
   onNext: () => void;
   hasPrev: boolean;
   hasNext: boolean;
+  isRtl?: boolean;
 }) {
   const [mounted, setMounted] = useState(false);
   const [zoomed, setZoomed] = useState(false);
@@ -60,81 +62,78 @@ function Lightbox({
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          className="fixed inset-0 z-[9999] flex items-center justify-center bg-secondary/70 backdrop-blur-sm p-4"
+          className="fixed inset-0 z-[9999] flex flex-col items-center justify-center bg-black/70 backdrop-blur-sm p-2 sm:p-6"
           onClick={onClose}
           aria-modal="true"
           role="dialog"
         >
+          {/* Top Actions */}
+          <div className="absolute top-4 right-4 sm:top-6 sm:right-6 z-[10000] flex items-center gap-4 text-white">
+            <span className="text-sm font-medium tracking-wide text-white/80" dir="ltr">
+              {indexLabel ?? ""}
+            </span>
+            <button
+              type="button"
+              onClick={onClose}
+              className="flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-lg hover:bg-white/20 backdrop-blur-md transition-all"
+              aria-label="Close lightbox"
+            >
+              ✕
+            </button>
+          </div>
+
           <motion.div
-            initial={{ scale: 0.96, opacity: 0, y: 10 }}
+            initial={{ scale: 0.94, opacity: 0, y: 15 }}
             animate={{ scale: 1, opacity: 1, y: 0 }}
-            exit={{ scale: 0.98, opacity: 0, y: 10 }}
-            transition={{ duration: 0.18 }}
-            className="w-full max-w-[1100px]"
+            exit={{ scale: 0.96, opacity: 0, y: 15 }}
+            transition={{ duration: 0.2, ease: "easeOut" }}
+            className="relative flex h-full w-full max-w-[1400px] flex-col items-center justify-center"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="relative overflow-hidden rounded-[2rem] border border-border/30 bg-secondary/40 shadow-2xl">
-              <div className="relative h-[min(80vh,820px)] w-full">
-                <button
-                  type="button"
-                  onClick={onPrev}
-                  disabled={!hasPrev}
-                  aria-label="Previous image"
-                  className={cn(
-                    "absolute left-3 top-1/2 z-10 -translate-y-1/2 rounded-full px-4 py-3 text-lg text-inverse shadow-lg backdrop-blur",
-                    hasPrev
-                      ? "bg-secondary/70 hover:bg-secondary/90"
-                      : "bg-secondary/30 cursor-not-allowed opacity-50"
-                  )}
-                >
-                  ‹
-                </button>
+            <div className="relative flex h-[85vh] w-full items-center justify-center">
+              <button
+                type="button"
+                onClick={isRtl ? onNext : onPrev}
+                disabled={isRtl ? !hasNext : !hasPrev}
+                aria-label={isRtl ? "Next image" : "Previous image"}
+                className={cn(
+                  "absolute left-2 sm:left-4 top-1/2 z-10 -translate-y-1/2 flex h-12 w-12 sm:h-14 sm:w-14 items-center justify-center rounded-full text-3xl text-white shadow-lg backdrop-blur-md transition-all",
+                  (isRtl ? hasNext : hasPrev)
+                    ? "bg-white/10 hover:bg-white/25 hover:scale-105"
+                    : "bg-white/5 cursor-not-allowed opacity-30"
+                )}
+              >
+                ›
+              </button>
 
-                <button
-                  type="button"
-                  onClick={onNext}
-                  disabled={!hasNext}
-                  aria-label="Next image"
-                  className={cn(
-                    "absolute right-3 top-1/2 z-10 -translate-y-1/2 rounded-full px-4 py-3 text-lg text-inverse shadow-lg backdrop-blur",
-                    hasNext
-                      ? "bg-secondary/70 hover:bg-secondary/90"
-                      : "bg-secondary/30 cursor-not-allowed opacity-50"
-                  )}
-                >
-                  ›
-                </button>
+              <button
+                type="button"
+                onClick={isRtl ? onPrev : onNext}
+                disabled={isRtl ? !hasPrev : !hasNext}
+                aria-label={isRtl ? "Previous image" : "Next image"}
+                className={cn(
+                  "absolute right-2 sm:right-4 top-1/2 z-10 -translate-y-1/2 flex h-12 w-12 sm:h-14 sm:w-14 items-center justify-center rounded-full text-3xl text-white shadow-lg backdrop-blur-md transition-all",
+                  (isRtl ? hasPrev : hasNext)
+                    ? "bg-white/10 hover:bg-white/25 hover:scale-105"
+                    : "bg-white/5 cursor-not-allowed opacity-30"
+                )}
+              >
+                ‹
+              </button>
 
+              <div className="relative flex h-full w-full items-center justify-center px-12 sm:px-20">
                 <Image
                   src={src}
                   alt={alt}
                   fill
-                  sizes="(min-width: 1024px) 1100px, 92vw"
+                  sizes="1400px"
                   onClick={() => setZoomed((prev) => !prev)}
                   className={cn(
-                    "object-contain transition duration-300 cursor-zoom-in",
-                    zoomed && "scale-[1.35] cursor-zoom-out"
+                    "object-contain transition-transform duration-300 cursor-zoom-in",
+                    zoomed && "scale-[1.5] sm:scale-[1.8] cursor-zoom-out"
                   )}
                   priority
                 />
-                <div
-                  className="pointer-events-none absolute inset-0"
-                  style={{
-                    background:
-                      "radial-gradient(circle at 20% 10%, rgb(var(--color-primary-rgb) / 0.18), transparent 55%)",
-                  }}
-                />
-              </div>
-
-              <div className="flex items-center justify-between px-5 py-4 text-xs text-inverse/70">
-                <span>{indexLabel ?? ""}</span>
-                <button
-                  type="button"
-                  onClick={onClose}
-                  className="rounded-full bg-inverse/10 px-3 py-1.5 text-inverse/80 hover:bg-inverse/15"
-                >
-                  إغلاق
-                </button>
               </div>
             </div>
           </motion.div>
@@ -177,7 +176,7 @@ export default function GalleryClient({
     <>
       <section className="pb-16">
         <div className="mx-auto w-full max-w-6xl px-6">
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
             {pagedImages.map((img, index) => (
               <button
                 key={img.src + index}
@@ -223,6 +222,7 @@ export default function GalleryClient({
           onNext={goNext}
           hasPrev={hasPrev}
           hasNext={hasNext}
+          isRtl={locale === "ar"}
         />
       )}
     </>

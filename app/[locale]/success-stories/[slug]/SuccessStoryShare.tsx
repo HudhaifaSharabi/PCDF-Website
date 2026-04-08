@@ -123,7 +123,6 @@ export default function SuccessStoryShare({
             }`}
           >
             <link.icon className="h-4 w-4" aria-hidden="true" />
-            {link.label}
           </a>
         ))}
         <button
@@ -133,7 +132,7 @@ export default function SuccessStoryShare({
           className="inline-flex items-center gap-2 rounded-full border border-border/60 bg-surface/80 px-3 py-2 text-xs font-semibold text-text transition hover:-translate-y-0.5 hover:border-primary/40 hover:text-primary disabled:pointer-events-none disabled:opacity-60 dark:border-border/20"
         >
           <LinkIcon className="h-4 w-4" aria-hidden="true" />
-          {copied ? copiedLabel : copyLabel}
+         
         </button>
       </div>
     </div>

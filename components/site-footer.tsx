@@ -9,15 +9,14 @@ import type { Locale } from "../data/content";
 import { withLocale } from "../lib/locale";
 
 const socials = [
-  { icon: Facebook, href: "https://facebook.com/PCF", label: "Facebook" },
-  { icon: Instagram, href: "https://instagram.com/PCF", label: "Instagram" },
+  { icon: Facebook, href: "https://www.facebook.com/PCDFYE?mibextid=LQQJ4d", label: "Facebook" },
   {
     icon: Linkedin,
-    href: "https://linkedin.com/company/PCF",
+    href: "https://ye.linkedin.com/company/psychiatric-care-foundation",
     label: "LinkedIn",
   },
-  { icon: Youtube, href: "https://youtube.com/@PCF", label: "YouTube" },
-  { icon: Twitter, href: "https://twitter.com/PCF", label: "Twitter" },
+  { icon: Youtube, href: "https://www.youtube.com/@psychiatriccarefoundation7992", label: "YouTube" },
+  { icon: Twitter, href: "https://x.com/pychiatric", label: "Twitter" },
 ] as const;
 
 export function SiteFooter({ locale }: { locale: Locale }) {

@@ -3,6 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { motion } from "framer-motion";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import type { Locale } from "../../../data/content";
@@ -125,20 +126,13 @@ export default function SuccessStoriesClient({
                         )}
                         >
                         <div
-                            className="pointer-events-none absolute inset-0 opacity-70"
+                            className="pointer-events-none absolute inset-0 opacity-0"
                             aria-hidden="true"
-                            style={{
-                            background:
-                                "radial-gradient(circle at 15% 10%, rgb(var(--color-primary-rgb) / 0.14), transparent 55%), radial-gradient(circle at 85% 20%, rgb(var(--color-secondary-rgb) / 0.12), transparent 60%)",
-                            }}
                         />
-                        <div className="relative h-12 w-full bg-gradient-to-l from-secondary to-primary">
-                            <div className="absolute inset-0 opacity-60 bg-[linear-gradient(120deg,rgba(255,255,255,0.18)_0%,transparent_55%)]" />
-                            <div className="absolute inset-0 opacity-40 bg-[radial-gradient(circle_at_80%_20%,rgba(255,255,255,0.35)_0%,transparent_60%)]" />
-                        </div>
 
-                        <div className="relative mx-6 -mt-8 overflow-hidden rounded-3xl border border-border/60 bg-bg/60 shadow-card ring-1 ring-primary/10">
-                            <div className="relative h-48 w-full overflow-hidden sm:h-52">
+
+                        <div className="relative overflow-hidden bg-bg/60">
+                            <div className="relative h-48 w-full overflow-hidden sm:h-52 z-10">
                             <Image
                                 src={story.image}
                                 alt={content.title}
@@ -146,30 +140,31 @@ export default function SuccessStoriesClient({
                                 sizes="(min-width: 1024px) 340px, (min-width: 640px) 45vw, 92vw"
                                 className="object-cover transition duration-700 group-hover:scale-[1.04]"
                             />
-                            <div className="absolute inset-0 bg-gradient-to-t from-black/45 via-black/10 to-transparent" />
                             </div>
-                            <div className="absolute bottom-3 start-3 inline-flex items-center gap-2 rounded-full bg-white/90 px-3 py-1 text-xs font-semibold text-text shadow-sm">
-                            {content.governorate}
-                            </div>
+                          
                         </div>
 
                         <div className="flex h-full flex-1 flex-col p-6 pt-5">
-                            <h3 className="text-lg font-semibold text-text line-clamp-2">
+                            <h3 className="text-lg font-semibold text-text line-clamp-2 transition-colors group-hover:text-primary">
                             {content.title}
                             </h3>
                             <p className="mt-2 text-sm leading-7 text-muted line-clamp-2">
                             {content.summary}
                             </p>
 
-                            <div className="mt-auto pt-4">
-                            <div className="flex flex-wrap gap-2 text-xs font-semibold">
-                                <span className="rounded-full border border-primary/20 bg-primary/10 px-3 py-1 text-primary">
-                                {content.sector}
-                                </span>
-                                <span className="rounded-full border border-secondary/20 bg-secondary/10 px-3 py-1 text-secondary">
-                                {content.project}
-                                </span>
-                            </div>
+                            <div className="mt-auto pt-4 flex gap-4 items-center justify-between">
+                            
+                              <div className={cn(
+                                "flex shrink-0 items-center gap-1.5 text-sm font-semibold text-primary transition-transform duration-300",
+                                locale === "ar" ? "group-hover:-translate-x-2" : "group-hover:translate-x-2"
+                              )}>
+                                <span>{locale === "ar" ? "قراءة المزيد" : "Read more"}</span>
+                                {locale === "ar" ? (
+                                  <ArrowLeft className="h-4 w-4" />
+                                ) : (
+                                  <ArrowRight className="h-4 w-4" />
+                                )}
+                              </div>
                             </div>
                         </div>
                         </Link>

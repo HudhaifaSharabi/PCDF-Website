@@ -32,9 +32,19 @@ export function ItemCard({
   };
   const linkHref = `/${locale}/${sectionMap[item.type]}/${item.slug || item.id}`;
 
+  const parsedDate = new Date(item.date);
+  const formattedDate = isNaN(parsedDate.getTime()) 
+    ? item.date 
+    : new Intl.DateTimeFormat(locale === "ar" ? "ar-EG-u-nu-latn" : "en-US", {
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+        year: "numeric"
+      }).format(parsedDate);
+
   if (view === "list") {
     return (
-      <div
+      <Link href={linkHref}
         className={cn(
           "group relative flex flex-col md:flex-row bg-surface dark:bg-surface/80 backdrop-blur-sm border border-border/60 dark:border-border/20 rounded-3xl overflow-hidden hover:shadow-2xl hover:shadow-primary/10 dark:hover:shadow-primary/5 transition-all duration-500",
           isNews &&
@@ -64,23 +74,25 @@ export function ItemCard({
 
         <div className="flex-1 p-6 md:p-8 flex flex-col justify-center relative">
           <div className="flex items-center gap-4 text-xs font-medium text-muted mb-3">
-            <span className="flex items-center gap-1.5">
+            <span className="flex flex-wrap items-center gap-1.5">
               <Calendar size={14} className="text-primary" />
-              <time>{item.date}</time>
+              <time>{formattedDate}</time>
             </span>
-            <span className="w-1 h-1 rounded-full bg-border" />
-            <span className="flex items-center gap-1.5">
-              <Eye size={14} className="text-primary" />
-              <span>{item.views}</span>
-            </span>
+            {!isNews && (
+              <>
+                <span className="w-1 h-1 rounded-full bg-border" />
+                <span className="flex items-center gap-1.5">
+                  <Eye size={14} className="text-primary" />
+                  <span>{item.views}</span>
+                </span>
+              </>
+            )}
           </div>
 
           <h3 className="text-2xl font-bold text-text mb-3 group-hover:text-primary transition-colors">
-            <Link href={linkHref}>
-              <span className="bg-gradient-to-r from-primary to-primary bg-[length:0%_2px] bg-no-repeat bg-left-bottom group-hover:bg-[length:100%_2px] transition-all duration-500 gradient-blue">
-                {content.title}
-              </span>
-            </Link>
+            <span className="bg-gradient-to-r from-primary to-primary bg-[length:0%_2px] bg-no-repeat bg-left-bottom group-hover:bg-[length:100%_2px] transition-all duration-500 gradient-blue">
+              {content.title}
+            </span>
           </h3>
 
           <p className="text-muted mb-6 line-clamp-2 leading-relaxed">
@@ -88,8 +100,7 @@ export function ItemCard({
           </p>
 
           <div className="mt-auto">
-            <Link
-              href={linkHref}
+            <span
               className="inline-flex items-center text-sm font-bold text-primary hover:text-primary/80 transition-all group/btn"
             >
               {locale === "ar" ? "اقرأ المزيد" : "Read More"}
@@ -98,18 +109,18 @@ export function ItemCard({
               >
                 {isRtl ? <ArrowLeft size={16} /> : <ArrowRight size={16} />}
               </span>
-            </Link>
+            </span>
           </div>
         </div>
-      </div>
+      </Link>
     );
   }
 
   // Grid View (Premium Card)
   return (
-    <div
+    <Link href={linkHref}
       className={cn(
-        "group relative flex flex-col bg-surface dark:bg-surface/80 backdrop-blur-sm border border-border/60 dark:border-border/20 rounded-[2rem] overflow-hidden hover:shadow-2xl hover:shadow-primary/10 dark:hover:shadow-primary/5 hover:-translate-y-1 transition-all duration-500 h-full",
+        "group relative flex flex-col bg-surface dark:bg-surface/80 backdrop-blur-sm border border-border/60 dark:border-border/20 rounded-[2rem] overflow-hidden hover:shadow-2xl hover:shadow-primary/10 dark:hover:shadow-primary/5 hover:-translate-y-1 transition-all duration-500 w-full aspect-square",
         isNews &&
           "border-primary/25 bg-gradient-to-br from-primary/5 via-surface to-secondary/5 dark:from-primary/10 dark:via-surface/70 dark:to-secondary/10 hover:shadow-primary/20",
         className,
@@ -121,7 +132,7 @@ export function ItemCard({
           aria-hidden="true"
         />
       )}
-      <div className="relative aspect-[4/3] overflow-hidden">
+      <div className="relative h-[55%] min-h-[180px] w-full shrink-0 overflow-hidden">
         <div className="absolute inset-0 bg-border/60 dark:bg-border animate-pulse" />
         <NextImage
           src={imageSrc}
@@ -145,11 +156,11 @@ export function ItemCard({
             className={cn(
               "backdrop-blur-md text-xs font-bold px-3 py-1.5 rounded-full shadow-lg border text-text",
               isNews
-                ? "bg-primary/15 text-primary border-primary/30"
+                ? "bg-surface/95 dark:bg-surface/90 text-primary border-primary/30"
                 : "bg-surface/90 dark:bg-surface/70 border-border/30",
             )}
           >
-            {item.date}
+            {formattedDate}
           </div>
         </div>
 
@@ -164,41 +175,40 @@ export function ItemCard({
       <div className="p-6 md:p-8 flex-1 flex flex-col relative">
         
         <h3 className="text-xl md:text-2xl font-bold text-text mb-3 group-hover:text-primary transition-colors line-clamp-2 leading-tight">
-          <Link href={linkHref}>{content.title}</Link>
+          <span>{content.title}</span>
         </h3>
 
-        <p className="text-muted text-sm leading-relaxed mb-6 line-clamp-3">
+        <p className="text-muted text-sm leading-relaxed mb-6 line-clamp-2">
           {content.description}
         </p>
 
-        <div
-          className={cn(
-            "mt-auto pt-6 border-t flex items-center justify-between text-xs text-muted font-medium",
-            isNews
-              ? "border-primary/15"
-              : "border-border/60 dark:border-border/20",
-          )}
-        >
-          <span className="flex items-center gap-1.5">
-            <Eye size={14} />
-            {item.views} {locale === "ar" ? "مشاهدة" : "Views"}
-          </span>
-          {item.type === "project" && (
-            // @ts-ignore
-            <span
-              className={`px-2 py-0.5 rounded-full ${item.status === "active" ? "bg-primary/10 text-primary border border-primary/20" : "bg-surface text-muted border border-border/60"}`}
-            >
-              {item.status === "active"
-                ? locale === "ar"
-                  ? "نشط"
-                  : "Active"
-                : locale === "ar"
-                  ? "مكتمل"
-                  : "Completed"}
+        {!isNews && (
+          <div
+            className={cn(
+              "mt-auto pt-6 border-t flex flex-wrap items-center justify-between text-xs text-muted font-medium border-border/60 dark:border-border/20"
+            )}
+          >
+            <span className="flex items-center gap-1.5">
+              <Eye size={14} />
+              {item.views} {locale === "ar" ? "مشاهدة" : "Views"}
             </span>
-          )}
-        </div>
+            {item.type === "project" && (
+              // @ts-ignore
+              <span
+                className={`px-2 py-0.5 rounded-full ${item.status === "active" ? "bg-primary/10 text-primary border border-primary/20" : "bg-surface text-muted border border-border/60"}`}
+              >
+                {item.status === "active"
+                  ? locale === "ar"
+                    ? "نشط"
+                    : "Active"
+                  : locale === "ar"
+                    ? "مكتمل"
+                    : "Completed"}
+              </span>
+            )}
+          </div>
+        )}
       </div>
-    </div>
+    </Link>
   );
 }

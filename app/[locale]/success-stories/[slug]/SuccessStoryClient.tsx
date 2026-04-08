@@ -67,25 +67,25 @@ export default function SuccessStoryClient({
                   {locale === "ar" ? "بيانات القصة" : "Story details"}
                 </h2>
                 <div className="mt-4 space-y-3 text-sm text-muted">
-                  <div className="flex items-center justify-between gap-3">
+                  <div className="grid grid-cols-[90px_1fr] items-start gap-2">
                     <span>{locale === "ar" ? "القطاع" : "Sector"}</span>
                     <span className="font-semibold text-text">
                       {content.sector}
                     </span>
                   </div>
-                  <div className="flex items-center justify-between gap-3">
+                  <div className="grid grid-cols-[90px_1fr] items-start gap-2">
                     <span>{locale === "ar" ? "المشروع" : "Project"}</span>
                     <span className="font-semibold text-text">
                       {content.project}
                     </span>
                   </div>
-                  <div className="flex items-center justify-between gap-3">
+                  <div className="grid grid-cols-[90px_1fr] items-start gap-2">
                     <span>{locale === "ar" ? "المحافظة" : "Governorate"}</span>
                     <span className="font-semibold text-text">
                       {content.governorate}
                     </span>
                   </div>
-                  <div className="flex items-center justify-between gap-3">
+                  <div className="grid grid-cols-[90px_1fr] items-start gap-2">
                     <span>{locale === "ar" ? "التاريخ" : "Date"}</span>
                     <span className="font-semibold text-text">{item.date}</span>
                   </div>

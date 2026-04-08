@@ -60,9 +60,9 @@ export default async function GalleryDetailPage({
           />
 
           <div className={locale === "ar" ? "text-right" : "text-left"}>
-            <p className="inline-flex items-center gap-2 rounded-full border border-border/60 bg-surface/70 px-4 py-2 text-xs font-semibold text-muted shadow-card">
+            {/* <p className="inline-flex items-center gap-2 rounded-full border border-border/60 bg-surface/70 px-4 py-2 text-xs font-semibold text-muted shadow-card">
               {content.governorate}
-            </p>
+            </p> */}
             <h1 className="mt-4 text-4xl font-bold tracking-tight text-text sm:text-5xl">
               {content.title}
             </h1>
@@ -70,7 +70,7 @@ export default async function GalleryDetailPage({
               {content.description}
             </p>
 
-            <div className="mt-5 flex flex-wrap gap-2 text-xs font-semibold">
+            {/* <div className="mt-5 flex flex-wrap gap-2 text-xs font-semibold">
               <span className="rounded-full border border-primary/20 bg-primary/10 px-3 py-1 text-primary">
                 {content.sector}
               </span>
@@ -80,28 +80,12 @@ export default async function GalleryDetailPage({
               <span className="rounded-full border border-border/60 bg-bg/70 px-3 py-1 text-muted">
                 {album.images.length} {locale === "ar" ? "صور" : "Photos"}
               </span>
-            </div>
+            </div> */}
           </div>
         </div>
       </section>
 
-      <section className="pb-8">
-        <div className="mx-auto w-full max-w-6xl px-6">
-          <div className="relative overflow-hidden rounded-[2.5rem] border border-border/60 bg-surface/80 shadow-card">
-            <div className="relative aspect-[16/9]">
-              <Image
-                src={album.cover.src}
-                alt={album.cover.alt}
-                fill
-                sizes="(min-width: 1024px) 900px, 92vw"
-                className="object-cover"
-                priority
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/45 via-black/10 to-transparent" />
-            </div>
-          </div>
-        </div>
-      </section>
+     
 
       <GalleryClient album={album} locale={locale} />
     </main>

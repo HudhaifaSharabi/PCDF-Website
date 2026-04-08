@@ -183,13 +183,8 @@ export default function VideoGalleryClient({
                 transition={{ duration: 0.45, delay: index * 0.05 }}
                 className="group overflow-hidden rounded-[2.5rem] border border-border/60 bg-surface/90 text-start shadow-card transition hover:-translate-y-1"
               >
-                <div className="relative h-12 w-full bg-gradient-to-l from-secondary to-primary">
-                  <div className="absolute inset-0 opacity-60 bg-[linear-gradient(120deg,rgba(255,255,255,0.18)_0%,transparent_55%)]" />
-                  <div className="absolute inset-0 opacity-40 bg-[radial-gradient(circle_at_80%_20%,rgba(255,255,255,0.35)_0%,transparent_60%)]" />
-                </div>
-
-                <div className="relative mx-6 -mt-8 overflow-hidden rounded-3xl border border-border/60 bg-bg/60 shadow-card">
-                  <div className="relative aspect-video w-full overflow-hidden">
+                <div className="relative overflow-hidden bg-bg/60">
+                  <div className="relative aspect-video w-full overflow-hidden z-10">
                     <Image
                       src={thumb}
                       alt={videoTitle}
@@ -197,8 +192,7 @@ export default function VideoGalleryClient({
                       sizes="(min-width: 1024px) 340px, (min-width: 640px) 45vw, 92vw"
                       className="object-cover transition duration-700 group-hover:scale-[1.04]"
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/45 via-black/10 to-transparent" />
-                    <div className="absolute inset-0 flex items-center justify-center">
+                    <div className="absolute inset-0 flex items-center justify-center z-20">
                       <div className="flex h-12 w-12 items-center justify-center rounded-full bg-white/90 text-primary shadow-md">
                         <svg viewBox="0 0 24 24" className="h-6 w-6">
                           <path fill="currentColor" d="M8 5v14l11-7z" />
@@ -209,7 +203,7 @@ export default function VideoGalleryClient({
                 </div>
 
                 <div className="p-6">
-                  <h3 className="text-lg font-semibold text-text line-clamp-2">
+                  <h3 className="text-lg font-semibold text-text line-clamp-2 transition-colors group-hover:text-primary">
                     {videoTitle}
                   </h3>
                   {descriptionText && (

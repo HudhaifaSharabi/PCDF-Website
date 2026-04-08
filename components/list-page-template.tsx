@@ -43,7 +43,16 @@ export function ListPageTemplate({
       const content = item.content?.[locale];
       const titleText = content?.title ?? "";
       const descriptionText = content?.description ?? "";
-      const haystack = `${titleText} ${descriptionText}`.toLowerCase();
+      const parsedDate = new Date(item.date);
+      const formattedDate = isNaN(parsedDate.getTime()) 
+        ? item.date 
+        : new Intl.DateTimeFormat(locale === "ar" ? "ar-EG-u-nu-latn" : "en-US", {
+            weekday: "long",
+            day: "numeric",
+            month: "long",
+            year: "numeric"
+          }).format(parsedDate);
+      const haystack = `${titleText} ${descriptionText} ${item.date} ${formattedDate}`.toLowerCase();
       return haystack.includes(normalizedQuery);
     });
   }, [items, locale, normalizedQuery]);

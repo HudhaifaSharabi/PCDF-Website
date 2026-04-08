@@ -95,18 +95,7 @@ export default function JobsClient({
                   key={job.id}
                   className="group relative overflow-hidden rounded-[2.5rem] border border-border/60 bg-surface/90 p-6 shadow-card transition hover:-translate-y-1"
                 >
-                  <div
-                    className="pointer-events-none absolute inset-0 opacity-70"
-                    aria-hidden="true"
-                    style={{
-                      background:
-                        "radial-gradient(circle at 15% 10%, rgb(var(--color-primary-rgb) / 0.12), transparent 55%), radial-gradient(circle at 85% 20%, rgb(var(--color-secondary-rgb) / 0.12), transparent 60%)",
-                    }}
-                  />
-                  <div className="relative -mx-6 -mt-6 h-12 bg-gradient-to-l from-secondary to-primary">
-                    <div className="absolute inset-0 opacity-60 bg-[linear-gradient(120deg,rgba(255,255,255,0.18)_0%,transparent_55%)]" />
-                    <div className="absolute inset-0 opacity-40 bg-[radial-gradient(circle_at_80%_20%,rgba(255,255,255,0.35)_0%,transparent_60%)]" />
-                  </div>
+
 
                   <div className="relative mt-4 flex flex-wrap items-center gap-2 text-xs font-semibold text-primary/80">
                     <span className="rounded-full border border-primary/20 bg-primary/10 px-3 py-1 text-primary">
@@ -140,7 +129,7 @@ export default function JobsClient({
                       href={`mailto:${job.applyEmail}?subject=${encodeURIComponent(
                         job.title[locale]
                       )}`}
-                      className="inline-flex items-center justify-center rounded-full bg-primary px-4 py-2 text-xs font-semibold text-on-primary shadow-card transition hover:-translate-y-0.5"
+                      className="inline-flex items-center justify-center rounded-full bg-primary px-4 py-2 text-xs font-semibold text-white shadow-card transition hover:-translate-y-0.5"
                     >
                       {locale === "ar" ? "\u0642\u062f\u0651\u0645 \u0627\u0644\u0622\u0646" : "Apply now"}
                     </a>

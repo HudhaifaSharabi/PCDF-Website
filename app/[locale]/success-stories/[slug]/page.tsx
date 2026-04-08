@@ -80,14 +80,14 @@ export default async function SuccessStoryDetailPage({
               {content.summary}
             </p>
 
-            <div className="mt-5 flex flex-wrap gap-2 text-xs font-semibold">
+            {/* <div className="mt-5 flex flex-wrap gap-2 text-xs font-semibold">
               <span className="rounded-full border border-primary/20 bg-primary/10 px-3 py-1 text-primary">
                 {content.sector}
               </span>
               <span className="rounded-full border border-secondary/20 bg-secondary/10 px-3 py-1 text-secondary">
                 {content.project}
               </span>
-            </div>
+            </div> */}
           </div>
         </div>
       </section>
