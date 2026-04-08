@@ -139,7 +139,7 @@ export default async function PartnersPage({
               </div>
               <a
                 href={ctaHref}
-                className="inline-flex w-fit items-center justify-center rounded-full bg-primary px-6 py-3 text-sm font-semibold text-on-primary shadow-glow transition hover:-translate-y-0.5"
+                className="inline-flex w-fit items-center justify-center rounded-full bg-primary px-6 py-3 text-sm font-semibold text-white shadow-glow transition hover:-translate-y-0.5"
               >
                 {ctaLabel}
               </a>
