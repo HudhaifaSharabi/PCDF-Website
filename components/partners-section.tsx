@@ -4,9 +4,9 @@ import { useEffect, useRef } from "react";
 import Image from "next/image";
 import { useLanguage } from "./language-provider";
 import { loadGsap } from "../lib/gsap";
-import type { PartnersContent, PartnerItem } from "../src/lib/server/get-partners";
+import type { PartnersSection as PartnersSectionType, PartnerItem } from "../src/lib/server/get-homepage";
 
-export function PartnersSection({ content }: { content: PartnersContent }) {
+export function PartnersSection({ data }: { data?: PartnersSectionType }) {
   const { direction, language } = useLanguage();
 
   const sectionRef = useRef<HTMLElement>(null);
@@ -54,7 +54,7 @@ export function PartnersSection({ content }: { content: PartnersContent }) {
     return () => { cancelled = true; obs.disconnect(); ctx?.revert(); };
   }, []);
 
-  const basePartners = content.partners;
+  const basePartners = data?.partners;
   
   if (!basePartners || basePartners.length === 0) {
     return null;
@@ -76,7 +76,7 @@ export function PartnersSection({ content }: { content: PartnersContent }) {
           <div className="flex items-center gap-6">
             <div className="h-0.5 w-40 bg-slate-300 dark:bg-slate-700 rounded-3xl"></div>
             <h2 className="text-3xl font-extrabold text-primary sm:text-4xl lg:text-5xl pb-6">
-              {content.heading}
+              {data?.title || (language === "ar" ? "شركاؤنا" : "Our Partners")}
             </h2>
             <div className="h-0.5 w-40 bg-slate-300 dark:bg-slate-700 rounded-3xl"></div>
           </div>
@@ -107,10 +107,10 @@ export function PartnersSection({ content }: { content: PartnersContent }) {
 }
 
 function PartnerCard({ partner, language }: { partner: PartnerItem; language: string }) {
-  const Component = partner.website ? "a" : "div";
-  const props = partner.website
+  const Component = partner.website_url ? "a" : "div";
+  const props = partner.website_url
     ? {
-        href: partner.website,
+        href: partner.website_url,
         target: "_blank",
         rel: "noopener noreferrer",
       }
@@ -123,8 +123,8 @@ function PartnerCard({ partner, language }: { partner: PartnerItem; language: st
     >
       <div className="relative h-12 w-full transition-all duration-300 group-hover:scale-105">
         <Image
-          src={partner.logo}
-          alt={`${partner.name} logo`}
+          src={partner.logo_url?.startsWith("/") ? `https://admin.pcfyemen.org${partner.logo_url}` : (partner.logo_url || "/7-2.JPG")}
+          alt={`${partner.name || "Partner"} logo`}
           fill
           className="object-contain transition-all duration-500"
         />

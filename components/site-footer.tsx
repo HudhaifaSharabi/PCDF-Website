@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import { useState } from "react";
+import { subscribeToNewsletter } from "../app/actions";
 import { DonationCta } from "./donation-cta";
 import Image from "next/image";
 import { Facebook, Instagram, Linkedin, Mail, MapPin, Phone, Youtube, Twitter } from "lucide-react";
@@ -21,6 +23,38 @@ const socials = [
 
 export function SiteFooter({ locale }: { locale: Locale }) {
   const { t, direction } = useLanguage();
+  const [email, setEmail] = useState("");
+  const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
+  const [serverMessage, setServerMessage] = useState("");
+
+  const handleSubscribe = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!email) return;
+
+    setStatus("loading");
+    setServerMessage("");
+    try {
+      const response = await subscribeToNewsletter(email);
+      const message = response.message || (locale === "ar" ? (response.success ? "تم الاشتراك بنجاح!" : "حدث خطأ. يرجى المحاولة لاحقاً.") : (response.success ? "Subscribed successfully!" : "An error occurred. Please try again."));
+
+      if (response.success) {
+        setStatus("success");
+        setServerMessage(message);
+        setEmail("");
+        // Reset success message after 5 seconds
+        setTimeout(() => {
+          setStatus("idle");
+          setServerMessage("");
+        }, 5000);
+      } else {
+        setStatus("error");
+        setServerMessage(message);
+      }
+    } catch (err) {
+      setStatus("error");
+      setServerMessage(locale === "ar" ? "تعذر الاتصال بالخادم" : "Could not connect to server");
+    }
+  };
 
   return (
     <footer className="relative mt-40 border-t border-transparent bg-[#585858]" dir={direction}>
@@ -119,16 +153,37 @@ export function SiteFooter({ locale }: { locale: Locale }) {
                 <h3 className="text-sm font-bold uppercase tracking-wider text-white mb-4">
                   {locale === "ar" ? "القائمة البريدية" : "Newsletter"}
                 </h3>
-                <form className="flex" onSubmit={(e) => e.preventDefault()}>
-                  <input 
-                    type="email" 
-                    placeholder={locale === "ar" ? "البريد الإلكتروني" : "Email Address"} 
-                    className="w-full bg-white/5 border border-white/20 px-3 py-2 text-sm text-white placeholder:text-white/40 focus:outline-none focus:border-white/40 rounded-l-md rounded-r-none rtl:rounded-l-none rtl:rounded-r-md" 
-                    required
-                  />
-                  <button type="submit" className="bg-primary px-4 py-2 text-sm font-semibold text-white hover:bg-primary/90 transition rounded-r-md rounded-l-none rtl:rounded-l-md rtl:rounded-r-none">
-                    {locale === "ar" ? "اشتراك" : "Subscribe"}
-                  </button>
+                <form className="flex flex-col gap-2" onSubmit={handleSubscribe}>
+                  <div className="flex">
+                    <input 
+                      type="email" 
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      disabled={status === "loading" || status === "success"}
+                      placeholder={locale === "ar" ? "البريد الإلكتروني" : "Email Address"} 
+                      className="w-full bg-white/5 border border-white/20 px-3 py-2 text-sm text-white placeholder:text-white/40 focus:outline-none focus:border-white/40 rounded-l-md rounded-r-none rtl:rounded-l-none rtl:rounded-r-md disabled:opacity-50" 
+                      required
+                    />
+                    <button 
+                      type="submit" 
+                      disabled={status === "loading" || status === "success"}
+                      className="bg-primary px-4 py-2 text-sm font-semibold text-white hover:bg-primary/90 transition rounded-r-md rounded-l-none rtl:rounded-l-md rtl:rounded-r-none disabled:opacity-50 min-w-[80px] flex justify-center items-center"
+                    >
+                      {status === "loading" ? (
+                        <svg className="animate-spin h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle><path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+                      ) : (locale === "ar" ? "اشتراك" : "Subscribe")}
+                    </button>
+                  </div>
+                  {status === "success" && serverMessage && (
+                    <p className="text-xs text-green-400">
+                      {serverMessage}
+                    </p>
+                  )}
+                  {status === "error" && serverMessage && (
+                    <p className="text-xs text-red-400">
+                      {serverMessage}
+                    </p>
+                  )}
                 </form>
               </div>
             </div>
@@ -156,8 +211,39 @@ export function SiteFooter({ locale }: { locale: Locale }) {
         </div>
       </div>
 
-      <div className="relative border-t border-white/10 py-4 text-center text-xs text-white/50 bg-black/10 backdrop-blur-sm">
-        {t.footer.rights}
+      <div className="relative border-t border-white/10 py-5 bg-black/20 backdrop-blur-md z-10">
+        <div className="max-w-7xl mx-auto px-6 flex flex-col md:flex-row justify-between items-center gap-4">
+          <div className="text-xs md:text-sm text-white/50 font-medium">
+            {t.footer.rights}
+          </div>
+          <div className="flex items-center gap-2 text-xs md:text-sm font-medium">
+            <span className="text-white/50">{locale === "ar" ? "تطوير وإبداع:" : "Developed & Crafted by:"}</span>
+            <Link 
+              href="https://simsaarsoft.com/ar" 
+              target="_blank" 
+              rel="noopener noreferrer"
+              className="relative group flex items-center gap-2 overflow-hidden rounded-full px-4 py-1.5 bg-white/5 hover:bg-white/10 border border-white/10 transition-all duration-300"
+            >
+              <div className="absolute inset-0 bg-gradient-to-r from-brand-primary/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+              <div className="relative w-20 h-6 z-10 transition-transform duration-300 group-hover:scale-105">
+                <Image 
+                  src="/images/simsaar_logo/logo.webp"
+                  alt="Simsaar Logo"
+                  fill
+                  className="object-contain"
+                />
+              </div>
+              <svg 
+                className="w-4 h-4 text-white opacity-0 ltr:-translate-x-2 ltr:group-hover:translate-x-0 rtl:translate-x-2 rtl:group-hover:translate-x-0 group-hover:opacity-100 transition-all duration-300 z-10 relative rtl:rotate-180" 
+                fill="none" 
+                viewBox="0 0 24 24" 
+                stroke="currentColor"
+              >
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M14 5l7 7m0 0l-7 7m7-7H3" />
+              </svg>
+            </Link>
+          </div>
+        </div>
       </div>
     </footer>
   );

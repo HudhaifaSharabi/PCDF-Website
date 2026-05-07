@@ -42,3 +42,36 @@ export async function incrementProjectView(slug: string) {
 export async function incrementNewsView(slug: string) {
   await incrementView("increment_news_view", slug);
 }
+
+export async function subscribeToNewsletter(email: string) {
+  const url = new URL(`${FRAPPE_BASE_URL.replace(/\/$/, "")}/api/method/simsaar_site.api.subscribe_newsletter`);
+  url.searchParams.append("email", email);
+
+  try {
+    const res = await fetch(url.toString(), {
+      method: "POST",
+      headers: {
+        Accept: "application/json",
+      },
+      cache: "no-store",
+    });
+
+    const data = await res.json().catch(() => ({}));
+    
+    let finalMessage = data.message;
+    if (finalMessage && typeof finalMessage === "object") {
+      finalMessage = finalMessage.message || JSON.stringify(finalMessage);
+    }
+    
+    return {
+      success: res.ok,
+      message: finalMessage,
+    };
+  } catch (error) {
+    console.error(`Error subscribing newsletter for ${email}:`, error);
+    return {
+      success: false,
+      message: null,
+    };
+  }
+}

@@ -21,6 +21,7 @@ import {
   Newspaper,
   Info,
 } from "lucide-react";
+import * as LucideIcons from "lucide-react";
 import { withLocale } from "../../lib/locale";
 
 import { motion } from "framer-motion";
@@ -276,6 +277,56 @@ export function ProjectDetailClient({ item, locale }: ProjectDetailClientProps) 
                         />
                     </div>
                 </header>
+
+                {/* Dynamic Stats Cards */}
+                {(content.beneficiaries || content.donor || content.location) && (
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-10">
+                        {content.beneficiaries && (
+                            <div className="bg-surface border border-border/60 p-5 rounded-2xl shadow-sm flex items-center gap-4">
+                                <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center text-primary shrink-0">
+                                    {content.beneficiaries_icon && (LucideIcons as any)[content.beneficiaries_icon] 
+                                        ? (() => { const Icon = (LucideIcons as any)[content.beneficiaries_icon]; return <Icon size={24} />; })()
+                                        : <LucideIcons.Users size={24} />
+                                    }
+                                </div>
+                                <div>
+                                    <div className="text-sm text-muted font-medium mb-1">{locale === "ar" ? "عدد المستفيدين" : "Beneficiaries"}</div>
+                                    <div className="text-xl font-bold text-text">{content.beneficiaries}</div>
+                                </div>
+                            </div>
+                        )}
+                        
+                        {content.donor && (
+                            <div className="bg-surface border border-border/60 p-5 rounded-2xl shadow-sm flex items-center gap-4">
+                                <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center text-primary shrink-0">
+                                    {content.donor_icon && (LucideIcons as any)[content.donor_icon] 
+                                        ? (() => { const Icon = (LucideIcons as any)[content.donor_icon]; return <Icon size={24} />; })()
+                                        : <LucideIcons.HeartHandshake size={24} />
+                                    }
+                                </div>
+                                <div>
+                                    <div className="text-sm text-muted font-medium mb-1">{locale === "ar" ? "الجهة المانحة" : "Donor"}</div>
+                                    <div className="text-xl font-bold text-text">{content.donor}</div>
+                                </div>
+                            </div>
+                        )}
+
+                        {content.location && (
+                            <div className="bg-surface border border-border/60 p-5 rounded-2xl shadow-sm flex items-center gap-4">
+                                <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center text-primary shrink-0">
+                                    {content.location_icon && (LucideIcons as any)[content.location_icon] 
+                                        ? (() => { const Icon = (LucideIcons as any)[content.location_icon]; return <Icon size={24} />; })()
+                                        : <LucideIcons.MapPin size={24} />
+                                    }
+                                </div>
+                                <div>
+                                    <div className="text-sm text-muted font-medium mb-1">{locale === "ar" ? "المكان" : "Location"}</div>
+                                    <div className="text-xl font-bold text-text">{content.location}</div>
+                                </div>
+                            </div>
+                        )}
+                    </div>
+                )}
 
                 <div className="prose prose-lg dark:prose-invert max-w-none 
                     prose-headings:font-bold prose-headings:text-text

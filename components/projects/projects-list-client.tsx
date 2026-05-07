@@ -9,6 +9,7 @@ interface ProjectsListClientProps {
   description?: string;
   projects: AnyItem[];
   locale: "ar" | "en";
+  imageSrc?: string;
 }
 
 export function ProjectsListClient({
@@ -16,6 +17,7 @@ export function ProjectsListClient({
   description,
   projects,
   locale,
+  imageSrc,
 }: ProjectsListClientProps) {
   return (
     <ListPageTemplate
@@ -23,6 +25,7 @@ export function ProjectsListClient({
       description={description}
       items={projects}
       locale={locale}
+      imageSrc={imageSrc}
       // Pass the ProjectCard as the custom component
       // @ts-ignore - Ignore view prop mismatch if any, ProjectCard doesn't use view but accepts extra props naturally in JS
       itemComponent={ProjectCard} 

@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useState } from "react";
 import Image from "next/image";
 import { motion, useReducedMotion } from "framer-motion";
-import type { AboutContent } from "../src/lib/server/get-about";
+import type { AboutSection } from "../src/lib/server/get-homepage";
 import { cn } from "../lib/utils";
 import { Button } from "./ui/button";
 import { withLocale } from "../lib/locale";
@@ -25,72 +25,21 @@ export default function AboutShowcaseSection({
   locale,
   hideButton,
 }: {
-  content: AboutContent;
+  content?: AboutSection;
   locale: "ar" | "en";
   hideButton?: boolean;
 }) {
   const direction: "rtl" | "ltr" = locale === "ar" ? "rtl" : "ltr";
   const isRtl = direction === "rtl";
 
-  const about = content.identity?.about || ({} as any);
-  const galleryImages = (about.images || []).map((img: any, idx: number) => ({
-    id: `gallery-${idx + 1}`,
-    src: img.src,
-    alt: img.alt,
-  }));
-  const coverImage = content.cover
-    ? { id: "cover", src: content.cover.src, alt: content.cover.alt }
-    : null;
+  const storyHtml = content?.description || "";
+  const storyHeading = content?.title || (locale === "ar" ? "عن المؤسسة" : "About Us");
 
-  const heroImage = coverImage ?? galleryImages[0] ?? { id: "fallback-hero", src: "/7-2.JPG", alt: "" };
-  const sideImage = galleryImages[1] ?? galleryImages[0] ?? coverImage ?? { id: "fallback-side", src: "/7-2.JPG", alt: "" };
-
-  const stackImages = useMemo(() => {
-    const base = [heroImage, sideImage, ...galleryImages].filter(Boolean);
-    return base.length ? base : [{ id: "fallback", src: "/7-2.JPG", alt: "" }];
-  }, [heroImage, sideImage, galleryImages]);
-
-  const [activeIndex, setActiveIndex] = useState(0);
-  const [userInteractionTick, setUserInteractionTick] = useState(0);
-
-  const stackOrder = useMemo(() => {
-    const len = stackImages.length;
-    if (!len) return [];
-    return Array.from({ length: Math.min(len, 4) }, (_, idx) => {
-      const index = (activeIndex + idx) % len;
-      return stackImages[index];
-    });
-  }, [stackImages, activeIndex]);
+  const imageUrl = content?.image_url?.startsWith("/") 
+    ? `https://admin.pcfyemen.org${content.image_url}` 
+    : content?.image_url || "/7-2.JPG";
 
   const reduce = useReducedMotion();
-  const ease = [0.22, 1, 0.36, 1] as const;
-
-  // Auto-slide — uses a ref so cleanup always cancels the latest scheduled timeout
-  useEffect(() => {
-    if (reduce || stackImages.length < 2) return;
-
-    let active = true;
-    let timerId: ReturnType<typeof setTimeout>;
-
-    const schedule = () => {
-      timerId = setTimeout(() => {
-        if (!active) return;
-        setActiveIndex((current) => (current + 1) % stackImages.length);
-        schedule(); // schedule next only if still active
-      }, 4500);
-    };
-
-    schedule();
-
-    return () => {
-      active = false;
-      clearTimeout(timerId);
-    };
-  }, [reduce, stackImages.length, userInteractionTick]);
-
-  const storyHtml = about.bodyHtml || "";
-  const storyHeading = about.title || (locale === "ar" ? "عن المؤسسة" : "About Us");
-  const aboutFallback = about.description || content.subtitle || "";
 
   return (
     <section
@@ -121,19 +70,15 @@ export default function AboutShowcaseSection({
             </h2>
 
             <div className="mb-10 w-full text-base leading-relaxed text-white/95 sm:text-lg sm:leading-loose">
-              {storyHtml ? (
-                <RichText html={storyHtml} />
-              ) : (
-                <p className="leading-8">{aboutFallback}</p>
-              )}
+              {storyHtml && <RichText html={storyHtml} />}
             </div>
 
-            {!hideButton && (
+            {!hideButton && content?.button_text && content?.button_link && (
               <Button
-                href={withLocale(locale, "/about")}
+                href={content.button_link}
                 className="!bg-brand-secondary !text-white hover:!bg-brand-secondary/90 border-transparent px-10 py-3.5 text-base font-bold tracking-wide shadow-xl transition-all hover:-translate-y-1 hover:shadow-2xl"
               >
-                {locale === "ar" ? "اقرأ المزيد" : "Read More"}
+                {content.button_text}
               </Button>
             )}
           </motion.div>
@@ -149,51 +94,23 @@ export default function AboutShowcaseSection({
             {/* White frame wrapper matching the design, but with the sliding stack */}
             <div className="relative overflow-hidden rotation-10 rounded-[3rem] border-2 border-white/90 p-4 sm:p-5 backdrop-blur-sm shadow-2xl bg-white/5">
               <div className="relative aspect-[4/3] w-full rounded-[2.5rem]">
-                {stackOrder.map((img, idx) => {
-                  const rotations = [0, -4, 3, -2];
-                  const offsets = [0, 8, -6, 4];
-                  const scales = [1, 0.97, 0.94, 0.91];
-                  const zIndex = stackOrder.length - idx;
-                  const isTop = idx === 0;
-
-                  return (
-                    <motion.div
-                      key={img.id}
-                      className="absolute inset-0 cursor-pointer overflow-hidden rounded-[2.5rem] border border-border/20 bg-transparent shadow-none"
-                      style={{ zIndex }}
-                      animate={
-                        reduce
-                          ? undefined
-                          : {
-                              rotate: rotations[idx] ?? 0,
-                              y: offsets[idx] ?? 0,
-                              scale: scales[idx] ?? 1,
-                            }
-                      }
-                      transition={{ duration: 0.5, ease }}
-                      whileHover={
-                        reduce || !isTop
-                          ? undefined
-                          : { y: -5, rotate: isRtl ? -1 : 1, scale: 1.02 }
-                      }
-                      onClick={() => {
-                        setActiveIndex((current) => (current + 1) % stackImages.length);
-                        setUserInteractionTick((tick) => tick + 1); // This forces the timer effect to reset entirely
-                      }}
-                    >
-                      <Image
-                        src={img.src}
-                        alt={img.alt || content.title}
-                        fill
-                        sizes="(min-width: 1024px) 50vw, 92vw"
-                        className={cn("object-cover transition duration-500", isTop && "group-hover:scale-105")}
-                      />
-                      {isTop ? (
-                        <div className="absolute inset-0 bg-gradient-to-t from-black/20 via-transparent to-transparent pointer-events-none" />
-                      ) : null}
-                    </motion.div>
-                  );
-                })}
+                <motion.div
+                  className="absolute inset-0 overflow-hidden rounded-[2.5rem] border border-border/20 bg-transparent shadow-none"
+                  whileHover={
+                    reduce
+                      ? undefined
+                      : { y: -5, scale: 1.02 }
+                  }
+                >
+                  <Image
+                    src={imageUrl}
+                    alt={storyHeading}
+                    fill
+                    sizes="(min-width: 1024px) 50vw, 92vw"
+                    className="object-cover transition duration-500 group-hover:scale-105"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/20 via-transparent to-transparent pointer-events-none" />
+                </motion.div>
               </div>
               
               {/* Badge Overlay */}

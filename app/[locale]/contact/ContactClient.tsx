@@ -5,9 +5,10 @@ import { PageHero } from "../../../components/page-hero";
 import { motion } from "framer-motion";
 import { isExternalHref, withLocale } from "../../../lib/locale";
 import type { Locale } from "../../../data/content";
+import { WhatsappIcon } from "../../../components/floating-contact-button";
 
 const contactIcons: Record<string, React.ElementType> = {
-  whatsapp: MessageCircle,
+  whatsapp: WhatsappIcon,
   hotline: PhoneCall,
   email: Mail,
 };
@@ -43,6 +44,7 @@ interface ContactClientProps {
   title: string;
   description: string;
   content: any; // Type accurately if extracted from getFaqContent
+  imageSrc?: string;
 }
 
 export default function ContactClient({
@@ -51,6 +53,7 @@ export default function ContactClient({
   title,
   description,
   content,
+  imageSrc,
 }: ContactClientProps) {
   return (
     <main dir={dir} data-locale={locale} className="bg-bg text-text">
@@ -58,7 +61,7 @@ export default function ContactClient({
         title={title}
         breadcrumbHome={locale === "ar" ? "الرئيسية" : "Home"}
         locale={locale}
-        imageSrc="/A7M00471.jpg"
+        imageSrc={imageSrc || "/A7M00471.jpg"}
         breadcrumbs={[{ label: title }]}
       />
       <motion.div 
@@ -90,19 +93,19 @@ export default function ContactClient({
                   </span>
                   <div>
                     <p className="text-xs uppercase tracking-[0.3em] text-primary/70">
-                      {content.eyebrow}
+                      {content.eyebrow || (locale === "ar" ? "تواصل الآن" : "GET IN TOUCH")}
                     </p>
                     <h2 className="text-2xl font-semibold text-text">
-                      {content.contactDialog.title}
+                      {content.contactDialog?.title || (locale === "ar" ? "كيف يمكننا مساعدتك؟" : "How can we help you?")}
                     </h2>
                     <p className="mt-1 text-sm text-muted">
-                      {content.contactDialog.description}
+                      {content.contactDialog?.description || (locale === "ar" ? "اختر الطريقة الأنسب لك للتواصل معنا" : "Choose the most convenient way to reach us.")}
                     </p>
                   </div>
                 </div>
 
                 <div className="relative mt-6 grid gap-4 sm:grid-cols-2">
-                  {content.contactActions.map((action: any, index: number) => {
+                  {(content.contactActions || []).map((action: any, index: number) => {
                     const Icon = contactIcons[action.id] ?? MessageCircle;
                     const actionHref = resolveHref(locale, action.href);
                     const isExternal = actionHref.startsWith("http");
@@ -220,13 +223,18 @@ export default function ContactClient({
                     </span>
                     <div>
                       <p className="text-sm font-semibold text-text">
-                        {locale === "ar" ? "العنوان" : "Address"}
+                        {content.infoItems?.[3]?.label ?? (locale === "ar" ? "العنوان" : "Address")}
                       </p>
                       <p className="text-sm text-muted">
-                        {locale === "ar"
+                        {content.infoItems?.[3]?.value ?? (locale === "ar"
                           ? "اليمن - صنعاء - مكتب 5"
-                          : "Office 5, Sana'a, Yemen"}
+                          : "Office 5, Sana'a, Yemen")}
                       </p>
+                      {content.infoItems?.[3]?.description && (
+                        <p className="text-xs text-muted/80 mt-1">
+                          {content.infoItems[3].description}
+                        </p>
+                      )}
                     </div>
                   </motion.div>
                 </div>
@@ -236,20 +244,20 @@ export default function ContactClient({
             <motion.div variants={itemVariants} className="group relative overflow-hidden rounded-[2.5rem] border border-border/60 bg-surface/90 p-8 shadow-card flex flex-col justify-center hover:shadow-xl transition-all duration-300">
               <div className="space-y-6">
                 <h3 className="text-2xl font-semibold text-text">
-                  {locale === "ar" ? "راسلنا عبر البريد" : "Email us"}
+                  {content.emailCard?.title || (locale === "ar" ? "راسلنا عبر البريد" : "Email us")}
                 </h3>
                 <p className="text-base text-muted leading-relaxed">
-                  {locale === "ar"
+                  {content.emailCard?.description || (locale === "ar"
                     ? "أرسل رسالة موجزة وسنعود إليك في أسرع وقت."
-                    : "Send a brief message and we will get back to you soon."}
+                    : "Send a brief message and we will get back to you soon.")}
                 </p>
                 <motion.a
                   whileHover={{ scale: 1.05 }}
                   whileTap={{ scale: 0.95 }}
-                  href="mailto:info@pcfyemen.org"
+                  href={`mailto:${content.emailCard?.email || "info@pcfyemen.org"}`}
                   className="inline-flex items-center justify-center rounded-full bg-primary px-8 py-4 text-sm font-semibold text-white shadow-card transition-colors hover:bg-primary/90"
                 >
-                  {locale === "ar" ? "إرسال رسالة" : "Send message"}
+                  {content.emailCard?.buttonText || (locale === "ar" ? "إرسال رسالة" : "Send message")}
                 </motion.a>
               </div>
             </motion.div>

@@ -5,9 +5,11 @@ import Image from "next/image";
 import { useLanguage } from "./language-provider";
 import { loadGsap } from "../lib/gsap";
 import { Briefcase, Users } from "lucide-react";
+import { DynamicIcon } from "./dynamic-icon";
+import type { ImpactStatsSection as ImpactStatsSectionType } from "../src/lib/server/get-homepage";
 import { cn } from "../lib/utils";
 
-export function ImpactStats() {
+export function ImpactStats({ data }: { data?: ImpactStatsSectionType }) {
   const { t, direction, language: locale } = useLanguage();
   const countersRef = useRef<HTMLDivElement | null>(null);
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
@@ -102,23 +104,20 @@ export function ImpactStats() {
     return () => { cancelled = true; ctx?.revert(); };
   }, [isMounted, direction]);
 
-  // Map icons based on stat index
-  const getIconForIndex = (index: number) => {
-    if (index === 0) return Briefcase; // 8500
-    if (index === 1) return Briefcase; // 220000
-    if (index === 2) return Users;     // 60
-    if (index === 3) return Briefcase; // 124 (Projects)
-    return Briefcase;
-  };
-
   if (!isMounted) return null;
+  if (!data || !data.stats || data.stats.length === 0) return null;
 
-  const bgImages = [
-    "/7-2.JPG", // 0
-    "/pcf-human-stories.jpg",      // 1
-    "/90.JPG",                   // 2
-    "/A7M00471.jpg"    // 3
-  ];
+  const bgImages = data.stats.map(s => 
+    s.hover_image_url?.startsWith("/") ? `https://admin.pcfyemen.org${s.hover_image_url}` : (s.hover_image_url || "/7-2.JPG")
+  );
+
+  const defaultBgDesktop = data.default_background_desktop?.startsWith("/") 
+    ? `https://admin.pcfyemen.org${data.default_background_desktop}` 
+    : (data.default_background_desktop || "/yemen-young-girls-hero.jpg");
+
+  const defaultBgMobile = data.default_background_mobile?.startsWith("/") 
+    ? `https://admin.pcfyemen.org${data.default_background_mobile}` 
+    : (data.default_background_mobile || "/pcf-human-stories.jpg");
 
   return (
     <section id="impact" className="relative w-full border-y border-white/20 overflow-hidden" dir={direction}>
@@ -126,7 +125,7 @@ export function ImpactStats() {
       <div className="impact-bg-container absolute inset-0 z-0 select-none pointer-events-none bg-black">
         {/* Default Desktop Image */}
         <Image
-          src="/yemen-young-girls-hero.jpg"
+          src={defaultBgDesktop}
           alt="Impact background"
           fill
           sizes="100vw"
@@ -137,7 +136,7 @@ export function ImpactStats() {
         />
         {/* Default Mobile Image */}
         <Image
-          src="/pcf-human-stories.jpg"
+          src={defaultBgMobile}
           alt="Impact background mobile"
           fill
           sizes="100vw"
@@ -172,51 +171,35 @@ export function ImpactStats() {
         {/* Title Cell (Spans 2 rows) */}
         <div className="stat-title-cell flex flex-col items-center justify-center p-12 text-center md:col-start-1 md:row-span-2 md:items-start md:border-e border-white/20 md:text-start">
           <h2 className="text-4xl font-extrabold leading-snug text-white drop-shadow-md lg:text-5xl">
-            {t.impact.heading}
+            {data.title || t.impact.heading}
           </h2>
         </div>
 
-        {/* 8500 Cell (Middle Top) */}
-        <StatCell 
-          stat={t.impact.stats[0]} 
-          icon={getIconForIndex(0)} 
-          className="md:col-start-2 md:row-start-1 border-t md:border-t-0 border-b border-white/20 md:border-e hover:bg-brand-primary/60"
-          onMouseEnter={() => setHoveredIndex(0)}
-          onMouseLeave={() => setHoveredIndex(null)}
-        />
+        {data.stats.map((stat, idx) => {
+          let extraClasses = "";
+          if (idx === 0) extraClasses = "md:col-start-2 md:row-start-1 border-t md:border-t-0 border-b border-white/20 md:border-e";
+          else if (idx === 1) extraClasses = "md:col-start-3 md:row-start-1 border-l border-b border-white/20";
+          else if (idx === 2) extraClasses = "md:col-start-3 border-l  border-b border-white/20 md:row-start-2";
+          else if (idx === 3) extraClasses = "md:col-start-2 md:row-start-2 border-b md:border-b-0 border-white/20 md:border-e";
+          else extraClasses = "border-white/20";
 
-        {/* 124 Cell (Middle Bottom) - New 4th Stat */}
-        <StatCell 
-          stat={t.impact.stats[3]} 
-          icon={getIconForIndex(3)} 
-          className="md:col-start-2 md:row-start-2 border-b md:border-b-0 border-white/20 md:border-e hover:bg-brand-primary/60"
-          onMouseEnter={() => setHoveredIndex(3)}
-          onMouseLeave={() => setHoveredIndex(null)}
-        />
-
-        {/* 220000 Cell (Left Top) */}
-        <StatCell 
-          stat={t.impact.stats[1]} 
-          icon={getIconForIndex(1)} 
-          className="md:col-start-3 md:row-start-1 border-l border-b border-white/20 hover:bg-brand-primary/60"
-          onMouseEnter={() => setHoveredIndex(1)}
-          onMouseLeave={() => setHoveredIndex(null)}
-        />
-
-        {/* 60 Cell (Left Bottom) */}
-        <StatCell 
-          stat={t.impact.stats[2]} 
-          icon={getIconForIndex(2)} 
-          className="md:col-start-3 border-l  border-b border-white/20 md:row-start-2 hover:bg-brand-primary/60"
-          onMouseEnter={() => setHoveredIndex(2)}
-          onMouseLeave={() => setHoveredIndex(null)}
-        />
+          return (
+            <StatCell
+              key={stat.id || idx}
+              stat={{ label: stat.label || "", value: stat.value }}
+              iconNameOrUrl={stat.icon}
+              className={`${extraClasses} hover:bg-brand-primary/60`}
+              onMouseEnter={() => setHoveredIndex(idx)}
+              onMouseLeave={() => setHoveredIndex(null)}
+            />
+          );
+        })}
       </div>
     </section>
   );
 }
 
-function StatCell({ stat, icon: Icon, className, onMouseEnter, onMouseLeave }: { stat: { label: string, value: number }, icon: any, className?: string, onMouseEnter?: () => void, onMouseLeave?: () => void }) {
+function StatCell({ stat, iconNameOrUrl, className, onMouseEnter, onMouseLeave }: { stat: { label: string, value: number }, iconNameOrUrl: string | null, className?: string, onMouseEnter?: () => void, onMouseLeave?: () => void }) {
   return (
     <div
       onMouseEnter={onMouseEnter}
@@ -226,7 +209,14 @@ function StatCell({ stat, icon: Icon, className, onMouseEnter, onMouseLeave }: {
         className
       )}
     >
-      <Icon className="h-12 w-12 text-white/90 drop-shadow-sm transition-transform duration-300 group-hover:scale-110" strokeWidth={1.5} />
+      {iconNameOrUrl ? (
+        <DynamicIcon 
+          nameOrUrl={iconNameOrUrl} 
+          className="h-12 w-12 text-white/90 drop-shadow-sm transition-transform duration-300 group-hover:scale-110" 
+        />
+      ) : (
+        <Briefcase className="h-12 w-12 text-white/90 drop-shadow-sm transition-transform duration-300 group-hover:scale-110" strokeWidth={1.5} />
+      )}
       <span
         className="text-5xl lg:text-6xl font-extrabold text-white drop-shadow-lg"
         data-counter={stat.value}

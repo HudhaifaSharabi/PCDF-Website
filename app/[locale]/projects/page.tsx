@@ -12,6 +12,7 @@ export default async function ProjectsPage({ params }: { params: { locale: strin
   if (!isLocale(params.locale)) notFound();
   
   const projects = await api.getProjects();
+  const covers = await api.getWebsiteCovers();
   const title = params.locale === 'ar' ? 'المشاريع' : 'Projects';
   const description = params.locale === 'ar' 
     ? 'تعرف على مشاريعنا الحالية والمكتملة في مختلف المجالات.' 
@@ -23,6 +24,7 @@ export default async function ProjectsPage({ params }: { params: { locale: strin
       description={description} 
       projects={projects} 
       locale={params.locale} 
+      imageSrc={covers.projects || "/placeholder.jpg"}
     />
   );
 }

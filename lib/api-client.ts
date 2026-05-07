@@ -19,7 +19,7 @@ async function fetchApi<T>(endpoint: string, params: Record<string, string> = {}
   try {
     const res = await fetch(url.toString(), { 
         headers, 
-        cache: "no-store" 
+        next: { revalidate: 60 } // Cache data for 60 seconds (ISR)
     });
 
     if (!res.ok) {
@@ -47,6 +47,26 @@ function normalizeImage(path: string | undefined): string {
 }
 
 export const api = {
+  getWebsiteCovers: async (): Promise<Record<string, string>> => {
+    const data = await fetchApi<Record<string, string>>("get_website_covers");
+    if (!data) return {};
+
+    const normalized: Record<string, string> = {};
+    Object.entries(data).forEach(([key, value]) => {
+      normalized[key] = normalizeImage(value);
+    });
+    return normalized;
+  },
+
+  getContactPageData: async (): Promise<any> => {
+    const data = await fetchApi<any>("get_contact_page_data");
+    // Handle double-nested message object if present
+    if (data && data.message && (data.message.ar || data.message.en)) {
+      return data.message;
+    }
+    return data || null;
+  },
+
   getPrograms: async (): Promise<ProgramItem[]> => {
     const data = await fetchApi<any[]>("get_programs_list");
     if (!Array.isArray(data)) return [];

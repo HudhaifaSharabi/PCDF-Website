@@ -36,6 +36,7 @@ export default async function SuccessStoriesPage({
   // Fetch from API with project filter
   // @ts-ignore
   const stories = await api.getSuccessStories({ project: searchParams.project });
+  const covers = await api.getWebsiteCovers();
 
   const title = locale === "ar" ? "قصص النجاح" : "Success Stories";
   const description =
@@ -51,7 +52,7 @@ export default async function SuccessStoriesPage({
         stories={stories}
         title={title}
         description={description}
-        imageSrc="/90.JPG"
+        imageSrc={covers.success_stories || "/90.JPG"}
       />
     </main>
   );

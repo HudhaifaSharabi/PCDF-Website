@@ -5,6 +5,7 @@ import Image from "next/image";
 import { useLanguage } from "./language-provider";
 import { loadGsap } from "../lib/gsap";
 import { cn } from "../lib/utils";
+import type { NewsSection as NewsSectionType } from "../src/lib/server/get-homepage";
 
 // Custom icon representing the two children seen in the design
 const ChildrenIcon = ({ className }: { className?: string }) => (
@@ -33,8 +34,8 @@ const ChildrenIcon = ({ className }: { className?: string }) => (
   </svg>
 );
 
-export function ProblemSection() {
-  const { t, direction, language: locale } = useLanguage();
+export function NewsSection({ data }: { data?: NewsSectionType }) {
+  const { direction, language: locale } = useLanguage();
   const [isMounted, setIsMounted] = useState(false);
   const sectionRef = useRef<HTMLElement>(null);
   const headingWrapRef = useRef<HTMLDivElement>(null);
@@ -99,6 +100,7 @@ export function ProblemSection() {
   }, [isMounted, direction, locale]);
 
   if (!isMounted) return null;
+  if (!data || !data.articles || data.articles.length === 0) return null;
 
   return (
     <section
@@ -115,7 +117,7 @@ export function ProblemSection() {
           <div className="flex items-center gap-6">
             <div className="h-0.5 w-40 bg-slate-300 dark:bg-slate-700 rounded-3xl"></div>
             <h2 className="text-3xl font-extrabold text-primary sm:text-4xl lg:text-5xl">
-              {t.problem.heading}
+              {data.title || (locale === 'ar' ? 'الأخبار' : 'News')}
             </h2>
             <div className="h-0.5 w-40 bg-slate-300 dark:bg-slate-700 rounded-3xl"></div>
           </div>
@@ -123,32 +125,18 @@ export function ProblemSection() {
 
         {/* Standard Grid Layout, NO Overlap */}
         <div ref={cardsWrapRef} className="mx-auto grid w-full grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 px-6 pt-6 ">
-          {t.problem.cards.map((card, index) => {
-            const overrideTitlesAr = [
-              "ضمن مشروع الدعم النفسي.. مؤسسة الرعاية النفسية التنموية تنظم مخيمًا نفسيًا طبيًا",
-              "مؤسسة الرعاية النفسية التنموية تنظم فعاليات اليوم العالمي للصحة النفسية",
-              "مؤسسة الرعاية النفسية التنموية تقيم ورشة حول الإسعاف النفسي الأولي"
-            ];
-            const overrideTitlesEn = [
-              "As part of the Psychosocial Support Project.. PCF organizes a psychomedical camp",
-              "PCF organizes World Mental Health Day events",
-              "PCF holds a workshop on Psychological First Aid"
-            ];
-            const finalTitle = locale === 'ar' ? overrideTitlesAr[index % overrideTitlesAr.length] : overrideTitlesEn[index % overrideTitlesEn.length];
+          {data.articles.map((card, index) => {
+            const finalTitle = card.title || "";
+            const cardImage = card.image_url?.startsWith("/") ? `https://admin.pcfyemen.org${card.image_url}` : (card.image_url || "/news/0F6A7448.JPG");
 
-            const images = [
-              "/news/0F6A7448.JPG",
-              "/news/11-2.jpg",
-              "/news/DSC_1073.JPG"
-            ];
-            const cardImage = images[index % images.length];
-
-            // Dummy date logic
-            const dateStr = locale === 'ar' ? "السبت، 15 مارس 2024" : "Saturday, 15 March 2024";
+            // Format date
+            const dateStr = card.date 
+              ? new Date(card.date).toLocaleDateString(locale === 'ar' ? 'ar-EG' : 'en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })
+              : "";
 
             return (
               <article
-                key={card.title}
+                key={card.id || index}
                 className="group relative flex aspect-[6/5] w-full flex-col rounded-[2rem] border border-primary shadow-md transition-all duration-500 hover:-translate-y-2 hover:shadow-xl dark:border-blue-900/30 overflow-hidden [mask-image:radial-gradient(white,black)]"
                 aria-label={finalTitle}
               >
@@ -156,7 +144,7 @@ export function ProblemSection() {
                 <div className="absolute inset-0 rounded-[2rem] overflow-hidden">
                   <Image
                     src={cardImage}
-                    alt={card.imageAlt}
+                    alt={finalTitle}
                     fill
                     sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw"
                     className="object-cover transition-transform duration-700 group-hover:scale-105"
@@ -183,7 +171,7 @@ export function ProblemSection() {
                   
                   
                   {/* Read More Button */}
-                  <button className="mt-auto flex items-center gap-2 text-sm font-bold text-brand-primary transition-all duration-300 hover:text-cyan-600">
+                  <a href={`/news/${card.slug}`} className="mt-auto flex items-center gap-2 text-sm font-bold text-brand-primary transition-all duration-300 hover:text-cyan-600">
                     {locale === 'ar' ? 'عرض المزيد' : 'Read More'}
                     <svg 
                       className="w-4 h-4 rtl:rotate-180 transition-transform duration-300 rtl:group-hover:-translate-x-1.5 ltr:group-hover:translate-x-1.5" 
@@ -193,7 +181,7 @@ export function ProblemSection() {
                     >
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 5l7 7m0 0l-7 7m7-7H3" />
                     </svg>
-                  </button>
+                  </a>
                 </div>
               </article>
             );
@@ -201,22 +189,24 @@ export function ProblemSection() {
         </div>
 
         {/* View All News Button Area */}
-        <div ref={footerRef} className="mx-auto mt-8 flex w-full justify-center">
-          <a
-            href="/news"
-            className="group relative inline-flex items-center justify-center gap-2 overflow-hidden rounded-full bg-brand-primary px-8 py-3 text-sm font-bold text-white shadow-lg shadow-brand-primary/30 transition-all hover:scale-105 hover:bg-brand-primary/90 focus:outline-none focus:ring-2 focus:ring-brand-primary/50"
-          >
-            <span>{locale === 'ar' ? 'عرض كل الأخبار' : 'View All News'}</span>
-            <svg 
-              className="w-4 h-4 rtl:rotate-180 transition-transform duration-300 rtl:group-hover:-translate-x-1 ltr:group-hover:translate-x-1" 
-              fill="none" 
-              viewBox="0 0 24 24" 
-              stroke="currentColor"
+        {data.button_text && data.button_link && (
+          <div ref={footerRef} className="mx-auto mt-8 flex w-full justify-center">
+            <a
+              href={data.button_link}
+              className="group relative inline-flex items-center justify-center gap-2 overflow-hidden rounded-full bg-brand-primary px-8 py-3 text-sm font-bold text-white shadow-lg shadow-brand-primary/30 transition-all hover:scale-105 hover:bg-brand-primary/90 focus:outline-none focus:ring-2 focus:ring-brand-primary/50"
             >
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 5l7 7m0 0l-7 7m7-7H3" />
-            </svg>
-          </a>
-        </div>
+              <span>{data.button_text}</span>
+              <svg 
+                className="w-4 h-4 rtl:rotate-180 transition-transform duration-300 rtl:group-hover:-translate-x-1 ltr:group-hover:translate-x-1" 
+                fill="none" 
+                viewBox="0 0 24 24" 
+                stroke="currentColor"
+              >
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 5l7 7m0 0l-7 7m7-7H3" />
+              </svg>
+            </a>
+          </div>
+        )}
       </div>
     </section>
   );

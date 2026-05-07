@@ -12,6 +12,7 @@ import { FloatingContactButton } from "../../components/floating-contact-button"
 import type { Locale } from "../../data/content";
 import { getHomeHero } from "../../src/lib/server/get-home-hero";
 import { getNavbar } from "../../src/lib/server/get-navbar";
+import { api } from "../../lib/api-client";
 
 import {
   defaultLocale,
@@ -145,10 +146,13 @@ export default async function LocaleLayout({
   const locale: Locale = params.locale;
   
   // ✅ Performance: Non-blocking data fetching with error handling
-  const [initialNavbar, initialHero] = await Promise.all([
+  const [initialNavbar, initialHero, contactPageData] = await Promise.all([
     getNavbar(locale).catch(() => []),
     getHomeHero(locale).catch(() => null),
+    api.getContactPageData().catch(() => null),
   ]);
+  
+  const contactContent = contactPageData?.[locale] || null;
   
   return (
     <Providers locale={locale}>
@@ -174,7 +178,7 @@ export default async function LocaleLayout({
             <SiteFooter locale={locale} />
             
             {/* ✅ Performance: FAB needs minimal resources */}
-            <FloatingContactButton locale={locale} />
+            <FloatingContactButton locale={locale} dynamicContent={contactContent} />
           </div>
         </HomeHeroProvider>
       </NavbarProvider>

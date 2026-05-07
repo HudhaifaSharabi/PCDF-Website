@@ -8,24 +8,38 @@ import { Play, X } from "lucide-react";
 import { cn } from "../lib/utils";
 import { ChildrenIcon } from "./ui/children-icon";
 import { loadGsap } from "../lib/gsap";
+import type { VideosSection as VideosSectionType, VideoItem } from "../src/lib/server/get-homepage";
 
 // Helper to extract YouTube video ID from various formats
-const getYoutubeId = (url: string) => {
-  if (!url || url === "#") return "jfKfPfyJRdk"; // placeholder
-  const match = url.match(
+const extractYouTubeId = (input: string): string => {
+  if (!input || input === "#") return "jfKfPfyJRdk"; // placeholder
+  const trimmed = input.trim();
+  if (/^[a-zA-Z0-9_-]{11}$/.test(trimmed)) return trimmed;
+
+  try {
+    const urlObj = new URL(trimmed.startsWith("http") ? trimmed : `https://${trimmed}`);
+    if (urlObj.hostname.includes("youtu.be")) {
+      const id = urlObj.pathname.replace("/", "");
+      if (/^[a-zA-Z0-9_-]{11}$/.test(id)) return id;
+    }
+    if (urlObj.hostname.includes("youtube.com")) {
+      const v = urlObj.searchParams.get("v");
+      if (v && /^[a-zA-Z0-9_-]{11}$/.test(v)) return v;
+      const match = urlObj.pathname.match(/\/embed\/([a-zA-Z0-9_-]{11})/);
+      if (match) return match[1];
+    }
+  } catch {}
+
+  const match = trimmed.match(
     /(?:youtu\.be\/|youtube\.com\/(?:embed\/|v\/|watch\?v=|watch\?.+&v=))([^&]{11})/
   );
   return match?.[1] || "jfKfPfyJRdk";
 };
 
-export function VideosSection() {
-  const { t, direction } = useLanguage();
+export function VideosSection({ data }: { data?: VideosSectionType }) {
+  const { direction } = useLanguage();
   const sectionRef = useRef<HTMLElement | null>(null);
-  const [activeVideo, setActiveVideo] = useState<typeof items[0] | null>(null);
-
-  // Fallback in case the translations aren't updated yet
-  const heading = t.videos?.heading || "فيديوهات";
-  const items = t.videos?.items || [];
+  const [activeVideo, setActiveVideo] = useState<VideoItem | null>(null);
 
   const headingWrapRef = useRef<HTMLDivElement>(null);
   const gridWrapRef = useRef<HTMLDivElement>(null);
@@ -80,7 +94,9 @@ export function VideosSection() {
     obs.observe(section);
 
     return () => { cancelled = true; obs.disconnect(); ctx?.revert(); };
-  }, []);
+  }, [data]);
+
+  if (!data || !data.videos || data.videos.length === 0) return null;
 
   return (
     <section
@@ -93,7 +109,7 @@ export function VideosSection() {
       <div ref={headingWrapRef} className="flex items-center gap-6 justify-center bg-white pt-12 sm:pt-20 pb-12 sm:pb-20 text-center ">
         <div className="h-0.5 w-40 bg-slate-300 dark:bg-slate-700 rounded-3xl"></div>
         <h2 className="text-3xl font-extrabold text-primary sm:text-4xl lg:text-5xl ">
-          {heading}
+          {data.title || "فيديوهات"}
         </h2>
         <div className="h-0.5 w-40 bg-slate-300 dark:bg-slate-700 rounded-3xl"></div>          
       </div>
@@ -101,59 +117,69 @@ export function VideosSection() {
       {/* Blue Background Grid Area */}
       <div ref={gridWrapRef} className="w-full bg-[#00a3e0] pt-4 sm:pt-6 pb-12 sm:pb-20 px-6 relative border-y border-white/20">
         <div className="mx-auto flex w-full max-w-7xl flex-row justify-center gap-6 flex-wrap lg:flex-nowrap">
-          {items.map((video, idx) => (
-            <div 
-              key={idx} 
-              className="video-card flex flex-col items-center flex-1 min-w-[300px] max-w-sm w-full group cursor-pointer"
-              onClick={() => setActiveVideo(video)}
-            >
-              {/* Top Number */}
-              <div className="text-white font-bold text-2xl mb-4 transition-transform group-hover:-translate-y-1">
-                {video.id}
-              </div>
+          {data.videos.map((video, idx) => {
+            const url = video.video_url || (video as any).youtube_url || (video as any).youtube_id || (video as any).youtubeId || "";
+            const ytId = extractYouTubeId(url);
+            const thumbnail = `https://img.youtube.com/vi/${ytId}/hqdefault.jpg`;
               
-              {/* Image Container with White Border */}
-              <div className="relative w-full aspect-[4/3] rounded-xl overflow-hidden border-[3px] border-white shadow-xl transition-transform duration-500 group-hover:scale-105 group-hover:shadow-2xl">
-                <Image
-                  src={video.image}
-                  alt={video.title}
-                  fill
-                  sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw"
-                  className="object-cover"
-                />
-                <div className="absolute inset-0 bg-black/20 transition-colors group-hover:bg-black/40 flex items-center justify-center">
-                  {/* Play Button */}
-                  <div className="flex items-center justify-center h-16 w-16 rounded-full bg-white/20 backdrop-blur-md border border-white/50 text-white shadow-lg transition-transform duration-300 group-hover:scale-110">
-                    <Play className="h-8 w-8 ml-1 rtl:mr-1 rtl:ml-0" fill="currentColor" />
+            return (
+              <div 
+                key={video.id || idx} 
+                className="video-card flex flex-col items-center flex-1 min-w-[300px] max-w-sm w-full group cursor-pointer"
+                onClick={() => setActiveVideo(video)}
+              >
+                {/* Top Number */}
+                <div className="text-white font-bold text-2xl mb-4 transition-transform group-hover:-translate-y-1">
+                  0{idx + 1}
+                </div>
+                
+                {/* Image Container */}
+                <div className="relative w-full aspect-video rounded-xl overflow-hidden border-[3px] border-white shadow-xl transition-transform duration-500 group-hover:scale-[1.04] group-hover:shadow-2xl bg-bg/60">
+                  <Image
+                    src={thumbnail}
+                    alt={video.title || "Video thumbnail"}
+                    fill
+                    sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw"
+                    className="object-cover transition duration-700"
+                  />
+                  <div className="absolute inset-0 bg-black/10 transition-colors group-hover:bg-black/20 flex items-center justify-center z-20">
+                    {/* Play Button matching VideoGalleryClient */}
+                    <div className="flex h-12 w-12 items-center justify-center rounded-full bg-white/90 text-[#00a3e0] shadow-md transition-transform duration-300 group-hover:scale-110">
+                      <svg viewBox="0 0 24 24" className="h-6 w-6 ml-1 rtl:mr-1 rtl:ml-0">
+                        <path fill="currentColor" d="M8 5v14l11-7z" />
+                      </svg>
+                    </div>
                   </div>
                 </div>
-              </div>
               
               {/* Bottom Title */}
-              <div className="mt-6 text-white font-extrabold text-2xl transition-transform group-hover:translate-y-1">
+              {/* <div className="mt-6 text-white font-extrabold text-2xl transition-transform group-hover:translate-y-1 text-center">
                 {video.title}
-              </div>
+              </div> */}
             </div>
-          ))}
+            );
+          })}
         </div>
 
         {/* View All Videos Button */}
-        <div ref={btnWrapRef} className="mt-12 flex justify-center">
-          <a
-            href="/videos"
-            className="group inline-flex items-center gap-2 rounded-full border-2 border-white px-8 py-3 text-sm font-bold text-white transition-all duration-300 hover:bg-white hover:text-[#00a3e0] hover:scale-105"
-          >
-            {direction === 'rtl' ? 'عرض كل الفيديوهات' : 'View All Videos'}
-            <svg
-              className="w-4 h-4 rtl:rotate-180 transition-transform duration-300 ltr:group-hover:translate-x-1 rtl:group-hover:-translate-x-1"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
+        {data.button_text && data.button_link && (
+          <div ref={btnWrapRef} className="mt-12 flex justify-center">
+            <a
+              href={data.button_link}
+              className="group inline-flex items-center gap-2 rounded-full border-2 border-white px-8 py-3 text-sm font-bold text-white transition-all duration-300 hover:bg-white hover:text-[#00a3e0] hover:scale-105"
             >
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 5l7 7m0 0l-7 7m7-7H3" />
-            </svg>
-          </a>
-        </div>
+              {data.button_text}
+              <svg
+                className="w-4 h-4 rtl:rotate-180 transition-transform duration-300 ltr:group-hover:translate-x-1 rtl:group-hover:-translate-x-1"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+              >
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 5l7 7m0 0l-7 7m7-7H3" />
+              </svg>
+            </a>
+          </div>
+        )}
       </div>
 
       {/* Video Modal */}
@@ -176,8 +202,8 @@ export function VideosSection() {
             onClick={(e) => e.stopPropagation()}
           >
             <iframe
-              src={`https://www.youtube.com/embed/${getYoutubeId(activeVideo.link)}?autoplay=1`}
-              title={activeVideo.title}
+              src={`https://www.youtube.com/embed/${getYoutubeId(activeVideo.video_url || "")}?autoplay=1`}
+              title={activeVideo.title || "Video"}
               allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
               allowFullScreen
               className="w-full h-full border-0"

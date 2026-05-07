@@ -7,8 +7,10 @@ import { motion } from "framer-motion";
 import { ProgramItem, ProjectItem } from "../../lib/types";
 import { Breadcrumbs } from "../ui/breadcrumbs";
 import { withLocale } from "../../lib/locale";
-import { Users, LayoutGrid, Eye } from "lucide-react";
+import { Users, LayoutGrid, Eye, Download } from "lucide-react";
 import { ProjectCard } from "../projects/project-card";
+import { PageHero } from "../page-hero";
+
 
 interface ProgramDetailClientProps {
   item: ProgramItem;
@@ -66,53 +68,17 @@ export function ProgramDetailClient({ item, projects, locale }: ProgramDetailCli
     <div className="bg-bg min-h-screen pb-20 font-sans">
       
       {/* HERO SECTION */}
-      <section className="relative overflow-hidden h-[60vh] min-h-[500px]">
-         <Image
-            src={item.image || "/placeholder.jpg"}
-            alt={content.title}
-            fill
-            className="object-cover"
-            priority
-         />
-         <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent" />
-         
-         <div className="absolute inset-0 flex flex-col justify-end pb-16">
-            <div className="container mx-auto px-4 max-w-7xl">
-                <motion.div 
-                    initial="hidden" 
-                    animate="show" 
-                    variants={stagger}
-                    className="max-w-4xl"
-                >
-                    <motion.div variants={fadeUp} className="mb-6">
-                        <Breadcrumbs
-                           locale={locale}
-                           items={[{ label: locale === "ar" ? "البرامج" : "Programs", href: withLocale(locale, "/programs") }]}
-                           currentLabel={content.title}
-                        />
-                    </motion.div>
-                    
-                    <motion.div variants={fadeUp} className="flex items-center gap-3 mb-4">
-                        <span className="bg-primary text-white px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider">
-                            {locale === "ar" ? "برنامج" : "Program"}
-                        </span>
-                        <span className="bg-white/10 backdrop-blur-sm text-white px-3 py-1 rounded-full text-xs font-bold flex items-center gap-1.5">
-                            <Eye size={12} />
-                            {item.views || 0}
-                        </span>
-                    </motion.div>
-
-                    <motion.h1 variants={fadeUp} className="text-4xl md:text-6xl font-bold text-white mb-6 leading-tight">
-                        {content.title}
-                    </motion.h1>
-                    
-                    <motion.p variants={fadeUp} className="text-lg md:text-xl text-white/90 max-w-2xl leading-relaxed">
-                        {content.description}
-                    </motion.p>
-                </motion.div>
-            </div>
-         </div>
-      </section>
+      <PageHero
+              title={content.title}
+              breadcrumbHome={locale === "ar" ? "الرئيسية" : "Home"}
+              locale={locale}
+              imageSrc={item.image || "/placeholder.jpg"}
+              breadcrumbs={[
+                  { label: locale === "ar" ? "البرامج" : "Programs", href: withLocale(locale, "/programs") },
+                  { label: content.title }
+              ]}
+            />
+   
 
       <div className="container mx-auto px-4 max-w-7xl -mt-10 relative z-10">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
@@ -120,30 +86,7 @@ export function ProgramDetailClient({ item, projects, locale }: ProgramDetailCli
               {/* Main Content */}
               <div className="lg:col-span-12">
                   
-                  {/* Stats Cards */}
-                  <motion.div 
-                    variants={stagger}
-                    initial="hidden"
-                    whileInView="show"
-                    viewport={{ once: true, margin: "-100px" }}
-                    className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-12"
-                  >
-                      {stats.map((stat, idx) => (
-                          <motion.div variants={fadeUp} key={idx} className="bg-surface border border-border/60 p-6 rounded-2xl shadow-lg flex items-center gap-4">
-                              <div className={`w-12 h-12 rounded-full ${stat.color} bg-opacity-10 flex items-center justify-center text-${stat.color.replace('bg-', '')}`}>
-                                  {/* Just passing the class directly usually works if configured in safelist, or inline style for bg */}
-                                  <div className={`p-3 rounded-full text-white ${stat.color}`}>
-                                      <stat.icon size={20} />
-                                  </div>
-                              </div>
-                              <div>
-                                  <div className="text-2xl font-bold text-text">{stat.value}</div>
-                                  <div className="text-sm text-muted font-medium">{stat.label}</div>
-                              </div>
-                          </motion.div>
-                      ))}
-                  </motion.div>
-
+                  
                   {/* About Section - Full Width */}
                   <motion.section 
                      initial={{ opacity: 0, y: 30 }}
@@ -153,9 +96,24 @@ export function ProgramDetailClient({ item, projects, locale }: ProgramDetailCli
                      className="mb-16"
                   >
                       <div className="bg-surface border border-border/60 p-8 md:p-10 rounded-3xl shadow-sm">
-                          <h3 className="text-2xl font-bold text-text mb-6 border-b border-border/40 pb-4">
-                              {locale === "ar" ? "عن البرنامج" : "About Program"}
-                          </h3>
+                          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 border-b border-border/40 pb-4">
+                              <h3 className="text-2xl font-bold text-primary">
+                                  {locale === "ar" ? "عن البرنامج" : "About Program"}
+                              </h3>
+                              {/* @ts-ignore */}
+                              {item.file && (
+                                  <a 
+                                      /* @ts-ignore */
+                                      href={item.file} 
+                                      target="_blank" 
+                                      rel="noopener noreferrer"
+                                      className="inline-flex items-center justify-center gap-2 px-6 py-2.5 bg-primary/10 text-primary border border-primary/20 rounded-full text-sm font-bold hover:bg-primary hover:text-white transition-all shadow-sm"
+                                  >
+                                      <Download size={18} />
+                                      {locale === "ar" ? "تحميل ملف البرنامج" : "Download Program File"}
+                                  </a>
+                              )}
+                          </div>
                           <div 
                             className={`prose prose-lg dark:prose-invert max-w-none 
                                 prose-headings:font-bold prose-headings:text-text
@@ -181,7 +139,7 @@ export function ProgramDetailClient({ item, projects, locale }: ProgramDetailCli
                         className="flex items-center justify-between mb-8"
                       >
                           <div>
-                              <h2 className="text-3xl font-bold text-text mb-2">
+                              <h2 className="text-3xl font-bold text-primary mb-2">
                                   {locale === "ar" ? "المشاريع التابعة للبرنامج" : "Program Projects"}
                               </h2>
                               <p className="text-muted">

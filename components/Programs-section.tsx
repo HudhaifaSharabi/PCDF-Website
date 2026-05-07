@@ -19,9 +19,11 @@ import {
   Autoplay,
   Keyboard,
   Navigation,
-  EffectCoverflow,
+  EffectCoverflow
 } from "swiper/modules";
 import { loadGsap } from "../lib/gsap";
+import type { ProgramsSection as ProgramsSectionType } from "../src/lib/server/get-homepage";
+import { DynamicIcon } from "./dynamic-icon";
 
 // Import Swiper styles
 import "swiper/css";
@@ -63,7 +65,7 @@ const ChildrenIcon = ({ className }: { className?: string }) => (
   </svg>
 );
 
-export function PlanSection() {
+export function ProgramsSection({ data }: { data?: ProgramsSectionType }) {
   const { language, direction } = useLanguage();
   const containerRef = useRef<HTMLDivElement | null>(null);
   const sectionRef = useRef<HTMLElement | null>(null);
@@ -124,36 +126,9 @@ export function PlanSection() {
     return () => { cancelled = true; obs.disconnect(); ctx?.revert(); };
   }, []);
 
-  const steps = [
-    {
-      icon: Compass,
-      img: "/7-2.JPG",
-      title: language === "ar" ? "التعليم" : "Education",
-      desc:
-        language === "ar"
-          ? "نقترب من العائلات والمجتمعات لنفهم احتياجاتهم الحقيقية وتحدياتهم اليومية."
-          : "We sit with families and communities to uncover their real needs and daily struggles.",
-    },
-    {
-      icon: HeartHandshake,
-      img: "/90.JPG",
-      title: language === "ar" ? "الصحة" : "Health",
-      desc:
-        language === "ar"
-          ? "نطور برامج في الصحة والحماية والتعليم تُفصّل لكل حالة، مع الحفاظ على الكرامة."
-          : "We co-create programs in health, protection, and education tailored to each situation, preserving dignity.",
-    },
-    {
-      icon: Shield,
-      img: "/A7M00471.jpg",
-      title: language === "ar" ? "الحماية" : "Protection",
-      desc:
-        language === "ar"
-          ? "نمنح الأفراد الأدوات لبناء حياة آمنة وكريمة، بالشراكة مع المجتمع."
-          : "We empower individuals with tools to rebuild safe, dignified lives in partnership with their communities.",
-    },
-    
-  ];
+  if (!data || !data.programs || data.programs.length === 0) return null;
+
+  const steps = data.programs;
 
   return (
     <section
@@ -168,9 +143,7 @@ export function PlanSection() {
           <div className="flex items-center gap-6">
             <div className="h-0.5 w-40 bg-slate-300 dark:bg-slate-700 rounded-3xl"></div>
             <h2 className="text-3xl font-extrabold text-primary sm:text-4xl lg:text-5xl">
-              {language === "ar"
-                ? "البرامج"
-                : "Programes"}
+              {data.title || (language === "ar" ? "البرامج" : "Programes")}
             </h2>
             <div className="h-0.5 w-40 bg-slate-300 dark:bg-slate-700 rounded-3xl"></div>
           </div>
@@ -226,18 +199,32 @@ export function PlanSection() {
                           )}
                         >
                           {/* Background Image */}
-                          <Image
-                            src={step.img}
-                            alt={step.title}
-                            fill
-                            sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw"
-                            className={cn(
-                              "object-cover transition-transform duration-700",
-                              isActive
-                                ? "scale-105 group-hover:scale-110"
-                                : "scale-100 group-hover:scale-105",
-                            )}
-                          />
+                          {(() => {
+                            const bgImages = ["/7-2.JPG", "/90.JPG", "/A7M00471.jpg"];
+                            const fallbackBg = bgImages[index % bgImages.length];
+                            
+                            let bgSrc = fallbackBg;
+                            if (step.image) {
+                              bgSrc = step.image.startsWith("/") ? `https://admin.pcfyemen.org${step.image}` : step.image;
+                            } else if (step.icon_or_image && (step.icon_or_image.includes("/") || step.icon_or_image.includes("."))) {
+                              bgSrc = step.icon_or_image.startsWith("/") ? `https://admin.pcfyemen.org${step.icon_or_image}` : step.icon_or_image;
+                            }
+                            
+                            return (
+                              <Image
+                                src={bgSrc}
+                                alt={step.title || ""}
+                                fill
+                                sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw"
+                                className={cn(
+                                  "object-cover transition-transform duration-700",
+                                  isActive
+                                    ? "scale-105 group-hover:scale-110"
+                                    : "scale-100 group-hover:scale-105",
+                                )}
+                              />
+                            );
+                          })()}
 
                           {/* Dark Overlay exactly like the first image */}
                           <div
@@ -255,9 +242,9 @@ export function PlanSection() {
                             <div
                               className="mt-6 flex h-[120px] w-[120px] shrink-0 items-center justify-center rounded-full bg-white shadow-[0_4px_30px_rgba(0,0,0,0.3)] transition-all duration-500 group-hover:-translate-y-2 group-hover:shadow-[0_8px_40px_rgba(23,163,221,0.4)]"
                             >
-                              <step.icon
+                              <DynamicIcon
+                                nameOrUrl={step.icon_or_image}
                                 className="h-16 w-16 text-[#17A3DD] transition-all duration-500 group-hover:scale-110"
-                                strokeWidth={1.5}
                               />
                             </div>
 

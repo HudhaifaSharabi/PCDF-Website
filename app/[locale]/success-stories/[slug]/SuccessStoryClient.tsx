@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import Image from "next/image";
 import { motion } from "framer-motion";
 import { Download, FileText } from "lucide-react";
@@ -24,6 +25,21 @@ export default function SuccessStoryClient({
 }) {
   const attachments = content.attachments ?? [];
   const dir: "rtl" | "ltr" = locale === "ar" ? "rtl" : "ltr";
+
+  const hasIncrementedRef = useRef(false);
+
+  useEffect(() => {
+    const storageKey = `viewed_story_${item.slug}`;
+    const hasViewed = sessionStorage.getItem(storageKey);
+
+    if (item.slug && !hasIncrementedRef.current && !hasViewed) {
+      hasIncrementedRef.current = true;
+      sessionStorage.setItem(storageKey, "true");
+      
+      fetch(`https://admin.pcfyemen.org/api/method/simsaar_site.api.track_story_view?story_name=${item.slug}`)
+        .catch(err => console.error("Error tracking story view:", err));
+    }
+  }, [item.slug]);
 
   return (
     <>
@@ -92,19 +108,19 @@ export default function SuccessStoryClient({
                 </div>
               </motion.div>
 
-              <motion.div
-                initial={{ opacity: 0, y: 14 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: "-60px" }}
-                transition={{ duration: 0.45, delay: 0.05 }}
-                className="rounded-[2rem] border border-border/60 bg-surface/80 p-6 shadow-card"
-              >
-                <div className="flex items-center gap-2 text-base font-semibold text-text">
-                  <FileText className="h-4 w-4 text-primary" />
-                  {locale === "ar" ? "الملفات المرفقة" : "Attachments"}
-                </div>
+              {attachments && attachments.length > 0 && (
+                <motion.div
+                  initial={{ opacity: 0, y: 14 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, margin: "-60px" }}
+                  transition={{ duration: 0.45, delay: 0.05 }}
+                  className="rounded-[2rem] border border-border/60 bg-surface/80 p-6 shadow-card"
+                >
+                  <div className="flex items-center gap-2 text-base font-semibold text-text">
+                    <FileText className="h-4 w-4 text-primary" />
+                    {locale === "ar" ? "الملفات المرفقة" : "Attachments"}
+                  </div>
 
-                {attachments.length ? (
                   <div className="mt-4 space-y-3">
                     {attachments.map((file) => (
                       <a
@@ -117,14 +133,8 @@ export default function SuccessStoryClient({
                       </a>
                     ))}
                   </div>
-                ) : (
-                  <p className="mt-3 text-sm text-muted">
-                    {locale === "ar"
-                      ? "لا توجد ملفات مرفقة حالياً."
-                      : "No attachments available at the moment."}
-                  </p>
-                )}
-              </motion.div>
+                </motion.div>
+              )}
             </aside>
           </div>
         </div>

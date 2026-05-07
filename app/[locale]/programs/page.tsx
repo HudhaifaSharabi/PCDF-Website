@@ -12,6 +12,7 @@ export default async function ProgramsPage({ params }: { params: { locale: strin
   if (!isLocale(params.locale)) notFound();
   
   const programs = await api.getPrograms();
+  const covers = await api.getWebsiteCovers();
   const title = params.locale === 'ar' ? 'برامجنا' : 'Our Programs';
   const description = params.locale === 'ar' 
     ? 'برامجنا الاستراتيجية لتحقيق الأثر المستدام.' 
@@ -23,6 +24,7 @@ export default async function ProgramsPage({ params }: { params: { locale: strin
       description={description} 
       items={programs} 
       locale={params.locale} 
+      imageSrc={covers.programs || "/placeholder.jpg"}
     />
   );
 }

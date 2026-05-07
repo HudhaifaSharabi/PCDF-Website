@@ -18,6 +18,7 @@ export default async function NewsPage({
   if (!isLocale(params.locale)) notFound();
   
   const news = await api.getNews(searchParams?.project);
+  const covers = await api.getWebsiteCovers();
 
   const title = params.locale === 'ar' ? 'الأخبار' : 'News';
   const description = params.locale === 'ar' 
@@ -30,7 +31,7 @@ export default async function NewsPage({
       description={description} 
       items={news} 
       locale={params.locale} 
-      imageSrc="/7-2.JPG"
+      imageSrc={covers.news || "/7-2.JPG"}
     />
   );
 }

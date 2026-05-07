@@ -21,6 +21,12 @@ export interface LocalizedContent {
   type?: string;
   description: string;
   content: string; // HTML or Markdown
+  beneficiaries?: string;
+  beneficiaries_icon?: string;
+  donor?: string;
+  donor_icon?: string;
+  location?: string;
+  location_icon?: string;
 }
 
 // Data structure where keys are locales

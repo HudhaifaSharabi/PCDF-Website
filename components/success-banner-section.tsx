@@ -3,13 +3,14 @@
 import { useEffect, useRef } from "react";
 import { useLanguage } from "./language-provider";
 import { loadGsap } from "../lib/gsap";
+import type { SuccessBannerSection as SuccessBannerSectionType } from "../src/lib/server/get-homepage";
 
-export function SuccessBannerSection() {
-  const { t, direction } = useLanguage();
+export function SuccessBannerSection({ data }: { data?: SuccessBannerSectionType }) {
+  const { direction } = useLanguage();
 
-  // Fallbacks if not yet in translations
-  const heading = t.successBanner?.heading || "هكذا يبدو النجاح";
-  const subtitle = t.successBanner?.subtitle || ".قبل كان خوف وانقطاع... بعد التدخل صار تعليم آمن، رعاية قريبة، وتمكين حقيقي.";
+  const heading = data?.title || "هكذا يبدو النجاح";
+  const subtitle = data?.description || ".قبل كان خوف وانقطاع... بعد التدخل صار تعليم آمن، رعاية قريبة، وتمكين حقيقي.";
+  const bgImage = data?.background_image?.startsWith("/") ? `https://admin.pcfyemen.org${data.background_image}` : (data?.background_image || "/yemen-young-girls-hero.jpg");
 
   const sectionRef = useRef<HTMLElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
@@ -61,7 +62,7 @@ export function SuccessBannerSection() {
       {/* Fixed Background Image (Parallax Effect) */}
       <div 
         className="absolute inset-0 z-0 bg-cover bg-center bg-no-repeat bg-fixed"
-        style={{ backgroundImage: `url('/yemen-young-girls-hero.jpg')` }}
+        style={{ backgroundImage: `url('${bgImage}')` }}
       >
         {/* Dark overlay for text readability */}
         <div className="absolute inset-0 bg-black/60 mix-blend-multiply" />
