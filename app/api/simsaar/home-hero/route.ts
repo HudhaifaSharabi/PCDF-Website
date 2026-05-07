@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 
+export const dynamic = "force-dynamic";
+
 function abs(baseUrl: string, p?: string | null) {
   if (!p) return null;
   if (p.startsWith("http://") || p.startsWith("https://")) return p;

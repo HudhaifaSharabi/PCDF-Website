@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { getNavbar } from "../../../../src/lib/server/get-navbar";
 
+export const dynamic = "force-dynamic";
+
 export async function GET(req: Request) {
   const { searchParams } = new URL(req.url);
   const locale = (searchParams.get("locale") === "en" ? "en" : "ar") as
