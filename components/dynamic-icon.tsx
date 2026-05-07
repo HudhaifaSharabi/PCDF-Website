@@ -7,9 +7,10 @@ interface DynamicIconProps {
   nameOrUrl: string | null;
   className?: string;
   alt?: string;
+  strokeWidth?: number;
 }
 
-export function DynamicIcon({ nameOrUrl, className, alt = "" }: DynamicIconProps) {
+export function DynamicIcon({ nameOrUrl, className, alt = "", strokeWidth = 1.5 }: DynamicIconProps) {
   if (!nameOrUrl) return null;
 
   // Check if it's an image URL (starts with /, http, https)
@@ -50,5 +51,5 @@ export function DynamicIcon({ nameOrUrl, className, alt = "" }: DynamicIconProps
     return null;
   }
 
-  return <IconComponent className={className} strokeWidth={1.5} />;
+  return <IconComponent className={className} strokeWidth={strokeWidth} />;
 }
