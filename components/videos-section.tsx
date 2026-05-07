@@ -202,7 +202,7 @@ export function VideosSection({ data }: { data?: VideosSectionType }) {
             onClick={(e) => e.stopPropagation()}
           >
             <iframe
-              src={`https://www.youtube.com/embed/${getYoutubeId(activeVideo.video_url || "")}?autoplay=1`}
+              src={`https://www.youtube.com/embed/${extractYouTubeId(activeVideo.video_url || "")}?autoplay=1`}
               title={activeVideo.title || "Video"}
               allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
               allowFullScreen
