@@ -1,3 +1,9 @@
+import { initOpenNextCloudflareForDev } from "@opennextjs/cloudflare";
+
+if (process.env.NODE_ENV === "development") {
+  initOpenNextCloudflareForDev();
+}
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
@@ -10,6 +16,7 @@ const nextConfig = {
     optimizePackageImports: ["lucide-react", "framer-motion"],
   },
   images: {
+    unoptimized: true,
     domains: ["localhost", "127.0.0.1", "img.youtube.com", "i.ytimg.com", "admin.pcfyemen.org"],
     remotePatterns: [
       { protocol: "http", hostname: "localhost", port: "86", pathname: "/**" },
