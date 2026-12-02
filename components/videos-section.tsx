@@ -30,7 +30,7 @@ const extractYouTubeId = (input: string): string => {
       const match = urlObj.pathname.match(/\/embed\/([a-zA-Z0-9_-]{11})/);
       if (match) return match[1];
     }
-  } catch {}
+  } catch { }
 
   const match = trimmed.match(
     /(?:youtu\.be\/|youtube\.com\/(?:embed\/|v\/|watch\?v=|watch\?.+&v=))([^&]{11})/
@@ -76,7 +76,7 @@ export function VideosSection({ data }: { data?: VideosSectionType }) {
 
         if (heading) tl.to(heading, { opacity: 1, y: 0, duration: 0.8, ease: 'power2.out' }, 0);
         if (blueBg) tl.to(blueBg, { scaleY: 1, opacity: 1, duration: 1, ease: 'power3.inOut' }, 0.2);
-        
+
         if (cards.length) {
           tl.to(cards, {
             opacity: 1, scale: 1, rotate: 0, duration: 0.8, stagger: 0.1, ease: 'back.out(1.5)'
@@ -108,7 +108,7 @@ export function VideosSection({ data }: { data?: VideosSectionType }) {
       dir={direction}
     >
       {/* Header matching content background with no vertical gaps */}
-      <div ref={headingWrapRef} className="flex items-center gap-6 justify-center bg-[#00a3e0] py-0 px-6 text-center">
+      <div ref={headingWrapRef} className="flex items-center gap-6 justify-center bg-[#00a3e0] py-6 px-6 text-center">
         <div className="h-0.5 w-20 sm:w-40 bg-white/60 rounded-3xl"></div>
         <h2 className="text-3xl font-extrabold text-white sm:text-4xl lg:text-5xl">
           {data.title || "فيديوهات"}
@@ -123,10 +123,10 @@ export function VideosSection({ data }: { data?: VideosSectionType }) {
             const url = video.video_url || (video as any).youtube_url || (video as any).youtube_id || (video as any).youtubeId || "";
             const ytId = extractYouTubeId(url);
             const thumbnail = `https://img.youtube.com/vi/${ytId}/hqdefault.jpg`;
-              
+
             return (
-              <div 
-                key={video.id || idx} 
+              <div
+                key={video.id || idx}
                 className="video-card flex flex-col items-center flex-1 min-w-[300px] max-w-sm w-full group cursor-pointer"
                 onClick={() => setActiveVideo(video)}
               >
@@ -134,7 +134,7 @@ export function VideosSection({ data }: { data?: VideosSectionType }) {
                 <div className="text-white font-bold text-2xl mb-4 transition-transform group-hover:-translate-y-1">
                   0{idx + 1}
                 </div>
-                
+
                 {/* Image Container */}
                 <div className="relative w-full aspect-video rounded-xl overflow-hidden border-[3px] border-white shadow-xl transition-transform duration-500 group-hover:scale-[1.04] group-hover:shadow-2xl bg-bg/60">
                   <Image
@@ -153,12 +153,12 @@ export function VideosSection({ data }: { data?: VideosSectionType }) {
                     </div>
                   </div>
                 </div>
-              
-              {/* Bottom Title */}
-              {/* <div className="mt-6 text-white font-extrabold text-2xl transition-transform group-hover:translate-y-1 text-center">
+
+                {/* Bottom Title */}
+                {/* <div className="mt-6 text-white font-extrabold text-2xl transition-transform group-hover:translate-y-1 text-center">
                 {video.title}
               </div> */}
-            </div>
+              </div>
             );
           })}
         </div>
@@ -186,12 +186,12 @@ export function VideosSection({ data }: { data?: VideosSectionType }) {
 
       {/* Video Modal */}
       {activeVideo && (
-        <div 
+        <div
           className="fixed inset-0 z-[100] flex items-center justify-center bg-black/95 p-4 backdrop-blur-md"
           onClick={() => setActiveVideo(null)}
         >
           {/* Close Button */}
-          <button 
+          <button
             className="absolute top-6 right-6 z-[110] text-white/70 hover:text-white transition-colors"
             onClick={() => setActiveVideo(null)}
           >
@@ -199,7 +199,7 @@ export function VideosSection({ data }: { data?: VideosSectionType }) {
             <span className="sr-only">Close Video</span>
           </button>
 
-          <div 
+          <div
             className="relative w-full max-w-5xl aspect-video rounded-2xl overflow-hidden bg-black shadow-2xl ring-1 ring-white/20"
             onClick={(e) => e.stopPropagation()}
           >
