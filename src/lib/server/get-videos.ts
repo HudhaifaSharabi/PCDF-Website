@@ -1,4 +1,5 @@
 import "server-only";
+import { getFrappeConfig } from "./frappe-config";
 
 import type { VideoItem } from "../../../data/video-gallery";
 // import { getAllVideos } from "../../../data/video-gallery";
@@ -91,17 +92,14 @@ function normalizeVideo(raw: ApiVideo, index: number): VideoItem | null {
 }
 
 export async function getVideos(): Promise<VideoItem[]> {
-  const baseUrl = process.env.FRAPPE_BASE_URL;
-  const authToken = process.env.FRAPPE_AUTH_TOKEN;
-
-  if (!baseUrl || !authToken) return [];
+  const { baseUrl, headers } = getFrappeConfig();
 
   let res: Response;
   try {
     res = await fetch(
-      `${baseUrl.replace(/\/$/, "")}/api/method/simsaar_site.api.get_videos`,
+      `${baseUrl}/api/method/simsaar_site.api.get_videos`,
       {
-        headers: { Authorization: authToken, Accept: "application/json" },
+        headers,
         next: { revalidate: 60 },
       }
     );

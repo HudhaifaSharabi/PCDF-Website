@@ -1,4 +1,5 @@
-﻿import "server-only";
+import "server-only";
+import { getFrappeConfig } from "./frappe-config";
 
 import type { Locale } from "../../../data/content";
 import type { GeoJsonGeometry, WhereWeWorkContent, WorkLocation } from "../../../data/where-we-work";
@@ -91,25 +92,14 @@ function normalizeContent(
 }
 
 export async function getWhereWeWorkContent(locale: Locale): Promise<WhereWeWorkContent> {
-  const baseUrl = process.env.FRAPPE_BASE_URL;
-  const authToken = process.env.FRAPPE_AUTH_TOKEN;
-
-  if (!baseUrl || !authToken)   return {
-    eyebrow: "",
-    title: "",
-    subtitle: "",
-    description: "",
-    locationsTitle: "",
-    locationsDescription: "",
-    locations: [],
-  };
+  const { baseUrl, headers } = getFrappeConfig();
 
   let res: Response;
   try {
     res = await fetch(
-      `${baseUrl.replace(/\/$/, "")}/api/method/simsaar_site.api.get_where_we_work`,
+      `${baseUrl}/api/method/simsaar_site.api.get_where_we_work`,
       {
-        headers: { Authorization: authToken, Accept: "application/json" },
+        headers,
         next: { revalidate: 60 },
       }
     );
@@ -166,19 +156,14 @@ export async function getWhereWeWorkSeo(locale: Locale): Promise<{
   title: string;
   description: string;
 }> {
-  const baseUrl = process.env.FRAPPE_BASE_URL;
-  const authToken = process.env.FRAPPE_AUTH_TOKEN;
-
-  if (!baseUrl || !authToken) {
-    return { title: "", description: "" };
-  }
+  const { baseUrl, headers } = getFrappeConfig();
 
   let res: Response;
   try {
     res = await fetch(
-      `${baseUrl.replace(/\/$/, "")}/api/method/simsaar_site.api.get_where_we_work`,
+      `${baseUrl}/api/method/simsaar_site.api.get_where_we_work`,
       {
-        headers: { Authorization: authToken, Accept: "application/json" },
+        headers,
         next: { revalidate: 60 },
       }
     );
@@ -213,17 +198,14 @@ export async function getWhereWeWorkSeo(locale: Locale): Promise<{
 export async function getWhereWeWorkContentOrNull(
   locale: Locale
 ): Promise<WhereWeWorkContent | null> {
-  const baseUrl = process.env.FRAPPE_BASE_URL;
-  const authToken = process.env.FRAPPE_AUTH_TOKEN;
-
-  if (!baseUrl || !authToken) return null;
+  const { baseUrl, headers } = getFrappeConfig();
 
   let res: Response;
   try {
     res = await fetch(
-      `${baseUrl.replace(/\/$/, "")}/api/method/simsaar_site.api.get_where_we_work`,
+      `${baseUrl}/api/method/simsaar_site.api.get_where_we_work`,
       {
-        headers: { Authorization: authToken, Accept: "application/json" },
+        headers,
         next: { revalidate: 60 },
       }
     );

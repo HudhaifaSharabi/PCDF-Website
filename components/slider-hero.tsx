@@ -6,12 +6,13 @@ import { AnimatePresence, motion } from "framer-motion";
 import { Button } from "./ui/button";
 import { useLanguage } from "./language-provider";
 import { cn } from "../lib/utils";
+import { isExternalHref, withLocale } from "../lib/locale";
 import { loadGsap } from "../lib/gsap";
 
 import type { HeroSlide } from "../src/lib/server/get-homepage";
 
 export function SliderHero({ slides = [] }: { slides?: HeroSlide[] }) {
-  const { direction } = useLanguage();
+  const { direction, language: locale } = useLanguage();
   const [activeSlide, setActiveSlide] = useState(0);
   const sectionRef = useRef<HTMLElement>(null);
   const bgWrapRef = useRef<HTMLDivElement>(null);
@@ -117,7 +118,7 @@ export function SliderHero({ slides = [] }: { slides?: HeroSlide[] }) {
                 <div>
                   {slide.button_text && slide.button_link && (
                     <Button 
-                      href={slide.button_link} 
+                      href={isExternalHref(slide.button_link) ? slide.button_link : withLocale(locale, slide.button_link)} 
                       className="!bg-brand-primary !text-white hover:!bg-brand-primary/90 hover:!scale-105 rounded-full px-8 py-3 text-base md:text-lg font-medium shadow-lg shadow-brand-primary/30 transition-all duration-300"
                     >
                       {slide.button_text}

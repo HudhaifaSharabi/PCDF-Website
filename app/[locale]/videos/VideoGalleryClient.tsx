@@ -28,11 +28,13 @@ function VideoModal({
   onClose,
   videoId,
   title,
+  locale,
 }: {
   open: boolean;
   onClose: () => void;
   videoId: string;
   title: string;
+  locale: "ar" | "en";
 }) {
   const [mounted, setMounted] = useState(false);
 
@@ -80,7 +82,7 @@ function VideoModal({
                   onClick={onClose}
                   className="rounded-full bg-inverse/10 px-3 py-1.5 text-inverse/80 hover:bg-inverse/15"
                 >
-                  \u0625\u063a\u0644\u0627\u0642
+                  {locale === "ar" ? "إغلاق" : "Close"}
                 </button>
               </div>
             </div>
@@ -171,6 +173,7 @@ export default function VideoGalleryClient({
             const videoTitle = video.title[locale];
             const descriptionText = video.description?.[locale];
             const thumb = `https://img.youtube.com/vi/${video.youtubeId}/hqdefault.jpg`;
+            const isList = view === "list";
 
             return (
               <motion.button
@@ -181,19 +184,25 @@ export default function VideoGalleryClient({
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, margin: "-60px" }}
                 transition={{ duration: 0.45, delay: index * 0.05 }}
-                className="group overflow-hidden rounded-[2.5rem] border border-border/60 bg-surface/90 text-start shadow-card transition hover:-translate-y-1"
+                className={cn(
+                  "group flex h-full w-full overflow-hidden rounded-[2rem] border border-border/60 bg-surface/90 text-start shadow-card transition-all duration-300 hover:-translate-y-1 hover:shadow-xl",
+                  isList ? "flex-col md:flex-row" : "flex-col"
+                )}
               >
-                <div className="relative overflow-hidden bg-bg/60">
+                <div className={cn(
+                  "relative shrink-0 overflow-hidden bg-bg/60",
+                  isList ? "w-full md:w-[300px] lg:w-[340px]" : "w-full"
+                )}>
                   <div className="relative aspect-video w-full overflow-hidden z-10">
                     <Image
                       src={thumb}
                       alt={videoTitle}
                       fill
-                      sizes="(min-width: 1024px) 340px, (min-width: 640px) 45vw, 92vw"
+                      sizes={isList ? "(max-width: 768px) 100vw, 340px" : "(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"}
                       className="object-cover transition duration-700 group-hover:scale-[1.04]"
                     />
-                    <div className="absolute inset-0 flex items-center justify-center z-20">
-                      <div className="flex h-12 w-12 items-center justify-center rounded-full bg-white/90 text-primary shadow-md">
+                    <div className="absolute inset-0 flex items-center justify-center bg-black/15 group-hover:bg-black/25 transition-colors z-20">
+                      <div className="flex h-12 w-12 items-center justify-center rounded-full bg-white/95 text-primary shadow-md transition-transform duration-300 group-hover:scale-110">
                         <svg viewBox="0 0 24 24" className="h-6 w-6">
                           <path fill="currentColor" d="M8 5v14l11-7z" />
                         </svg>
@@ -202,12 +211,12 @@ export default function VideoGalleryClient({
                   </div>
                 </div>
 
-                <div className="p-6">
-                  <h3 className="text-lg font-semibold text-text line-clamp-2 transition-colors group-hover:text-primary">
+                <div className="flex flex-1 flex-col justify-center gap-2 p-5 sm:p-6">
+                  <h3 className="text-base sm:text-lg font-bold leading-snug text-text line-clamp-2 transition-colors group-hover:text-primary" title={videoTitle}>
                     {videoTitle}
                   </h3>
                   {descriptionText && (
-                    <p className="mt-2 text-sm leading-7 text-muted line-clamp-2">
+                    <p className="text-sm leading-relaxed text-muted line-clamp-2">
                       {descriptionText}
                     </p>
                   )}
@@ -231,6 +240,7 @@ export default function VideoGalleryClient({
           onClose={() => setOpenId(null)}
           videoId={active.youtubeId}
           title={active.title[locale]}
+          locale={locale}
         />
       )}
     </div>

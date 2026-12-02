@@ -147,8 +147,7 @@ export function Navbar({ locale }: { locale: Locale }) {
     (href?: string) => {
       if (!href) return "#";
       if (isExternalHref(href)) return href;
-      if (href.startsWith("/")) return `/${locale}${href}`;
-      return href;
+      return withLocale(locale, href);
     },
     [locale]
   );
@@ -320,7 +319,7 @@ export function Navbar({ locale }: { locale: Locale }) {
           <ThemeToggle className="text-muted" />
           {/* Search button */}
           <Link
-            href={withLocale(locale, "/search")}
+            href={withLocale(locale, "/news")}
             aria-label={locale === "ar" ? "بحث" : "Search"}
             className="flex h-9 w-9 items-center justify-center rounded-full transition hover:bg-primary/10 hover:text-primary text-muted"
           >
@@ -415,9 +414,9 @@ export function Navbar({ locale }: { locale: Locale }) {
               );
             })}
 
-            {/* Mobile donate button */}
+            {/* Mobile search link */}
             <Link
-              href={withLocale(locale, "/search")}
+              href={withLocale(locale, "/news")}
               onClick={() => setMobileMenuOpen(false)}
               className="flex items-center gap-3 w-full px-4 py-3 rounded-xl text-muted hover:bg-primary/10 hover:text-text transition"
             >

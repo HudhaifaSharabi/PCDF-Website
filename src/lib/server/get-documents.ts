@@ -1,4 +1,5 @@
-﻿import "server-only";
+import "server-only";
+import { getFrappeConfig } from "./frappe-config";
 
 import type { Locale } from "../../../data/content";
 import type { DocumentItem } from "../../../data/documents";
@@ -125,27 +126,14 @@ function normalizeItems(
 }
 
 export async function getDocumentsContent(locale: Locale): Promise<DocumentsPageContent> {
-  const baseUrl = process.env.FRAPPE_BASE_URL;
-  const authToken = process.env.FRAPPE_AUTH_TOKEN;
-
-  if (!baseUrl || !authToken) {
-    return {
-      title: locale === "ar" ? "الوثائق" : "Documents",
-      description:
-        locale === "ar"
-          ? "تصفح التقارير والملفات والمطويات التوعوية حسب التصنيف."
-          : "Browse reports, files, and awareness brochures by category.",
-      filters: [],
-      items: [],
-    };
-  }
+  const { baseUrl, headers } = getFrappeConfig();
 
   let res: Response;
   try {
     res = await fetch(
-      `${baseUrl.replace(/\/$/, "")}/api/method/simsaar_site.api.get_documents_page`,
+      `${baseUrl}/api/method/simsaar_site.api.get_documents_page`,
       {
-        headers: { Authorization: authToken, Accept: "application/json" },
+        headers,
         next: { revalidate: 60 },
       }
     );
@@ -221,17 +209,14 @@ export async function getDocumentsContent(locale: Locale): Promise<DocumentsPage
 export async function getDocumentsContentOrNull(
   locale: Locale
 ): Promise<DocumentsPageContent | null> {
-  const baseUrl = process.env.FRAPPE_BASE_URL;
-  const authToken = process.env.FRAPPE_AUTH_TOKEN;
-
-  if (!baseUrl || !authToken) return null;
+  const { baseUrl, headers } = getFrappeConfig();
 
   let res: Response;
   try {
     res = await fetch(
-      `${baseUrl.replace(/\/$/, "")}/api/method/simsaar_site.api.get_documents_page`,
+      `${baseUrl}/api/method/simsaar_site.api.get_documents_page`,
       {
-        headers: { Authorization: authToken, Accept: "application/json" },
+        headers,
         next: { revalidate: 60 },
       }
     );
@@ -282,19 +267,14 @@ export async function getDocumentsSeo(locale: Locale): Promise<{
   title: string;
   description: string;
 }> {
-  const baseUrl = process.env.FRAPPE_BASE_URL;
-  const authToken = process.env.FRAPPE_AUTH_TOKEN;
-
-  if (!baseUrl || !authToken) {
-    return { title: "", description: "" };
-  }
+  const { baseUrl, headers } = getFrappeConfig();
 
   let res: Response;
   try {
     res = await fetch(
-      `${baseUrl.replace(/\/$/, "")}/api/method/simsaar_site.api.get_documents_page`,
+      `${baseUrl}/api/method/simsaar_site.api.get_documents_page`,
       {
-        headers: { Authorization: authToken, Accept: "application/json" },
+        headers,
         next: { revalidate: 60 },
       }
     );

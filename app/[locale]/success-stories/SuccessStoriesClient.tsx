@@ -109,6 +109,7 @@ export default function SuccessStoriesClient({
                 {pagedStories.map((story, index) => {
                     const content = story.content[locale];
                     const href = withLocale(locale, `/success-stories/${story.slug}`);
+                    const isList = view === "list";
 
                     return (
                     <motion.div
@@ -117,48 +118,48 @@ export default function SuccessStoriesClient({
                         whileInView={{ opacity: 1, y: 0 }}
                         viewport={{ once: true, margin: "-60px" }}
                         transition={{ duration: 0.45, delay: index * 0.05 }}
+                        className="h-full"
                     >
                         <Link
                         href={href}
                         className={cn(
-                            "group relative flex w-full flex-col overflow-hidden rounded-[2.5rem] border border-border/60 bg-surface/90 shadow-card transition hover:-translate-y-1",
-                            view === "grid" ? "aspect-square" : ""
+                            "group relative flex h-full w-full overflow-hidden rounded-[2rem] border border-border/60 bg-surface/90 shadow-card transition-all duration-300 hover:-translate-y-1 hover:shadow-xl",
+                            isList ? "flex-col md:flex-row" : "flex-col"
                         )}
                         >
-                        <div
-                            className="pointer-events-none absolute inset-0 opacity-0"
-                            aria-hidden="true"
-                        />
-
-
-                        <div className="relative overflow-hidden bg-bg/60">
-                            <div className="relative h-48 w-full overflow-hidden sm:h-52 z-10">
+                        <div className={cn(
+                            "relative shrink-0 overflow-hidden bg-bg/60",
+                            isList
+                              ? "w-full md:w-[300px] lg:w-[340px] aspect-[16/10] md:aspect-auto md:min-h-[210px]"
+                              : "w-full aspect-[16/10]"
+                        )}>
                             <Image
                                 src={story.image}
                                 alt={content.title}
                                 fill
-                                sizes="(min-width: 1024px) 340px, (min-width: 640px) 45vw, 92vw"
+                                sizes={isList ? "(max-width: 768px) 100vw, 340px" : "(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"}
                                 className="object-cover transition duration-700 group-hover:scale-[1.04]"
                             />
-                            </div>
-                          
                         </div>
 
-                        <div className="flex h-full flex-1 flex-col p-6 pt-5">
-                            <h3 className="text-lg font-semibold text-text line-clamp-2 transition-colors group-hover:text-primary">
-                            {content.title}
-                            </h3>
-                            <p className="mt-2 text-sm leading-7 text-muted line-clamp-2">
-                            {content.summary}
-                            </p>
+                        <div className="flex flex-1 flex-col justify-between gap-3 p-5 sm:p-6 text-start">
+                            <div className="space-y-2">
+                              <h3 className="text-base sm:text-lg font-bold leading-snug text-text line-clamp-2 transition-colors group-hover:text-primary" title={content.title}>
+                              {content.title}
+                              </h3>
+                              {content.summary && (
+                                <p className="text-sm leading-relaxed text-muted line-clamp-2">
+                                {content.summary}
+                                </p>
+                              )}
+                            </div>
 
-                            <div className="mt-auto pt-4 flex gap-4 items-center justify-between">
-                            
+                            <div className="mt-auto pt-3 border-t border-border/40 dark:border-white/10 flex gap-4 items-center justify-between">
                               <div className={cn(
-                                "flex shrink-0 items-center gap-1.5 text-sm font-semibold text-primary transition-transform duration-300",
-                                locale === "ar" ? "group-hover:-translate-x-2" : "group-hover:translate-x-2"
+                                "flex shrink-0 items-center gap-1.5 text-sm font-bold text-primary transition-transform duration-300",
+                                locale === "ar" ? "group-hover:-translate-x-1.5" : "group-hover:translate-x-1.5"
                               )}>
-                                <span>{locale === "ar" ? "قراءة المزيد" : "Read more"}</span>
+                                <span>{locale === "ar" ? "عرض المزيد" : "Read more"}</span>
                                 {locale === "ar" ? (
                                   <ArrowLeft className="h-4 w-4" />
                                 ) : (

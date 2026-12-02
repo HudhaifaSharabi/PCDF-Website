@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { getFrappeConfig } from "../../../../src/lib/server/frappe-config";
 
 export const dynamic = "force-dynamic";
 
@@ -13,26 +14,7 @@ export async function GET(request: Request) {
     const { searchParams } = new URL(request.url);
     const locale = searchParams.get("locale") ?? "ar";
 
-    const baseUrl = process.env.FRAPPE_BASE_URL;
-    const authToken = process.env.FRAPPE_AUTH_TOKEN;
-
-    // التحقق من وجود المتغيرات
-    if (!baseUrl || !authToken) {
-      console.error("[home-hero] Missing environment variables:", {
-        hasBaseUrl: !!baseUrl,
-        hasAuthToken: !!authToken,
-      });
-      return NextResponse.json(
-        { 
-          error: "Server configuration error: Missing FRAPPE_BASE_URL or FRAPPE_AUTH_TOKEN",
-          details: {
-            hasBaseUrl: !!baseUrl,
-            hasAuthToken: !!authToken,
-          }
-        },
-        { status: 500 }
-      );
-    }
+    const { baseUrl, headers } = getFrappeConfig();
 
     const apiUrl = `${baseUrl}/api/method/simsaar_site.api.get_home_hero?locale=${encodeURIComponent(locale)}`;
     console.log("[home-hero] Fetching from:", apiUrl);
@@ -41,10 +23,7 @@ export async function GET(request: Request) {
     let res: Response;
     try {
       res = await fetch(apiUrl, {
-        headers: { 
-          Authorization: authToken,
-          Accept: "application/json",
-        },
+        headers,
         next: { revalidate: 60 },
       });
     } catch (fetchError) {

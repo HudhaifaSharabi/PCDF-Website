@@ -1,4 +1,5 @@
 import "server-only";
+import { getFrappeConfig } from "./frappe-config";
 
 import { JobPosting } from "../../../data/jobs";
 
@@ -19,22 +20,14 @@ type ApiJob = {
 };
 
 export async function getJobs(): Promise<JobPosting[]> {
-  const baseUrl = process.env.FRAPPE_BASE_URL;
-  const authToken = process.env.FRAPPE_AUTH_TOKEN;
-
-  if (!baseUrl || !authToken) {
-    return [];
-  }
+  const { baseUrl, headers } = getFrappeConfig();
 
   let res: Response;
   try {
     res = await fetch(
-      `${baseUrl.replace(/\/$/, "")}/api/method/simsaar_site.api.get_jobs`,
+      `${baseUrl}/api/method/simsaar_site.api.get_jobs`,
       {
-        headers: {
-          Authorization: authToken,
-          Accept: "application/json",
-        },
+        headers,
         next: { revalidate: 60 },
       }
     );

@@ -93,11 +93,9 @@ export default function JobsClient({
               {pagedJobs.map((job) => (
                 <article
                   key={job.id}
-                  className="group relative overflow-hidden rounded-[2.5rem] border border-border/60 bg-surface/90 p-6 shadow-card transition hover:-translate-y-1"
+                  className="group relative flex h-full flex-col overflow-hidden rounded-[2rem] border border-border/60 bg-surface/90 p-5 sm:p-6 shadow-card transition-all duration-300 hover:-translate-y-1 hover:shadow-xl"
                 >
-
-
-                  <div className="relative mt-4 flex flex-wrap items-center gap-2 text-xs font-semibold text-primary/80">
+                  <div className="relative flex flex-wrap items-center gap-2 text-xs font-semibold text-primary/80">
                     <span className="rounded-full border border-primary/20 bg-primary/10 px-3 py-1 text-primary">
                       {job.department[locale]}
                     </span>
@@ -109,14 +107,14 @@ export default function JobsClient({
                     </span>
                   </div>
 
-                  <h2 className="relative mt-4 text-xl font-semibold text-text">
+                  <h2 className="relative mt-3.5 text-base sm:text-lg font-bold leading-snug text-text line-clamp-2">
                     {job.title[locale]}
                   </h2>
-                  <p className="relative mt-2 text-sm leading-7 text-muted">
+                  <p className="relative mt-2 text-sm leading-relaxed text-muted line-clamp-3">
                     {job.summary[locale]}
                   </p>
 
-                  <div className="relative mt-4 flex flex-wrap items-center justify-between gap-3 text-xs text-muted">
+                  <div className="relative mt-auto pt-4 border-t border-border/40 dark:border-white/10 flex flex-wrap items-center justify-between gap-3 text-xs text-muted">
                     {job.deadline && (
                       <span>
                         {locale === "ar"

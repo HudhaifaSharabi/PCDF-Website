@@ -13,5 +13,8 @@
   },
   "observability": {
     "enabled": true
+  },
+  "vars": {
+    "FRAPPE_BASE_URL": "https://admin.pcfyemen.org"
   }
 }

@@ -1,4 +1,5 @@
-﻿import "server-only";
+import "server-only";
+import { getFrappeConfig } from "./frappe-config";
 
 import type { Locale } from "../../../data/content";
 
@@ -61,17 +62,14 @@ function fallbackPartners(locale: Locale): PartnersContent {
 }
 
 export async function getPartnersContent(locale: Locale): Promise<PartnersContent> {
-  const baseUrl = process.env.FRAPPE_BASE_URL;
-  const authToken = process.env.FRAPPE_AUTH_TOKEN;
-
-  if (!baseUrl || !authToken) return fallbackPartners(locale);
+  const { baseUrl, headers } = getFrappeConfig();
 
   let res: Response;
   try {
     res = await fetch(
-      `${baseUrl.replace(/\/$/, "")}/api/method/simsaar_site.api.get_partners`,
+      `${baseUrl}/api/method/simsaar_site.api.get_partners`,
       {
-        headers: { Authorization: authToken, Accept: "application/json" },
+        headers,
         next: { revalidate: 60 },
       }
     );
@@ -103,17 +101,14 @@ export async function getPartnersContent(locale: Locale): Promise<PartnersConten
 export async function getPartnersContentOrNull(
   locale: Locale
 ): Promise<PartnersContent | null> {
-  const baseUrl = process.env.FRAPPE_BASE_URL;
-  const authToken = process.env.FRAPPE_AUTH_TOKEN;
-
-  if (!baseUrl || !authToken) return null;
+  const { baseUrl, headers } = getFrappeConfig();
 
   let res: Response;
   try {
     res = await fetch(
-      `${baseUrl.replace(/\/$/, "")}/api/method/simsaar_site.api.get_partners`,
+      `${baseUrl}/api/method/simsaar_site.api.get_partners`,
       {
-        headers: { Authorization: authToken, Accept: "application/json" },
+        headers,
         next: { revalidate: 60 },
       }
     );
@@ -146,19 +141,14 @@ export async function getPartnersSeo(locale: Locale): Promise<{
   title: string;
   description: string;
 }> {
-  const baseUrl = process.env.FRAPPE_BASE_URL;
-  const authToken = process.env.FRAPPE_AUTH_TOKEN;
-
-  if (!baseUrl || !authToken) {
-    return { title: "", description: "" };
-  }
+  const { baseUrl, headers } = getFrappeConfig();
 
   let res: Response;
   try {
     res = await fetch(
-      `${baseUrl.replace(/\/$/, "")}/api/method/simsaar_site.api.get_partners`,
+      `${baseUrl}/api/method/simsaar_site.api.get_partners`,
       {
-        headers: { Authorization: authToken, Accept: "application/json" },
+        headers,
         next: { revalidate: 60 },
       }
     );

@@ -1,4 +1,5 @@
 import "server-only";
+import { getFrappeConfig } from "./frappe-config";
 
 import type { GalleryAlbum, GalleryImage, GalleryAlbumContent } from "../../../data/gallery";
 // import { getAllGalleryAlbums } from "../../../data/gallery";
@@ -147,16 +148,11 @@ function normalizeAlbum(
 }
 
 export async function getGalleryAlbums(projectId?: string): Promise<GalleryAlbum[]> {
-  const baseUrl = process.env.FRAPPE_BASE_URL;
-  const authToken = process.env.FRAPPE_AUTH_TOKEN;
-
-  if (!baseUrl || !authToken) {
-    return [];
-  }
+  const { baseUrl, headers } = getFrappeConfig();
 
   let res: Response;
   try {
-    const url = new URL(`${baseUrl.replace(/\/$/, "")}/api/method/simsaar_site.api.get_albums`);
+    const url = new URL(`${baseUrl}/api/method/simsaar_site.api.get_albums`);
     if (projectId) {
         url.searchParams.append("projectId", projectId);
     }
@@ -164,10 +160,7 @@ export async function getGalleryAlbums(projectId?: string): Promise<GalleryAlbum
     res = await fetch(
       url.toString(),
       {
-        headers: {
-          Authorization: authToken,
-          Accept: "application/json",
-        },
+        headers,
         next: { revalidate: 60 },
       }
     );

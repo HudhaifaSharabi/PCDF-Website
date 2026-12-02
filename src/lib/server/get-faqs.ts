@@ -1,4 +1,5 @@
 import "server-only";
+import { getFrappeConfig } from "./frappe-config";
 import { Locale } from "../../../data/content";
 
 export type FaqItem = {
@@ -63,8 +64,7 @@ export type FaqPageContent = {
 };
 
 export async function getFaqContent(locale: Locale): Promise<FaqPageContent> {
-  const baseUrl = process.env.FRAPPE_BASE_URL;
-  const authToken = process.env.FRAPPE_AUTH_TOKEN;
+  const { baseUrl, headers } = getFrappeConfig();
 
   // Default empty/loading structure to avoid null checks blowing up, 
   // but heavily simplified to show "No Data" if API fails.
@@ -88,13 +88,11 @@ export async function getFaqContent(locale: Locale): Promise<FaqPageContent> {
     cta: { title: "", description: "", primary: { label: "", href: "" } },
   };
 
-  if (!baseUrl || !authToken) return emptyContent;
-
   try {
     const res = await fetch(
       `${baseUrl}/api/method/simsaar_site.api.get_faqs?locale=${locale}`,
       {
-        headers: { Authorization: authToken, Accept: "application/json" },
+        headers,
         next: { revalidate: 60 },
       }
     );

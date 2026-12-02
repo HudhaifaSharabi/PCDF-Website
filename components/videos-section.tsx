@@ -3,9 +3,11 @@
 import { useRef, useState } from "react";
 import { useEffect } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { useLanguage } from "./language-provider";
 import { Play, X } from "lucide-react";
 import { cn } from "../lib/utils";
+import { isExternalHref, withLocale } from "../lib/locale";
 import { ChildrenIcon } from "./ui/children-icon";
 import { loadGsap } from "../lib/gsap";
 import type { VideosSection as VideosSectionType, VideoItem } from "../src/lib/server/get-homepage";
@@ -37,7 +39,7 @@ const extractYouTubeId = (input: string): string => {
 };
 
 export function VideosSection({ data }: { data?: VideosSectionType }) {
-  const { direction } = useLanguage();
+  const { direction, language: locale } = useLanguage();
   const sectionRef = useRef<HTMLElement | null>(null);
   const [activeVideo, setActiveVideo] = useState<VideoItem | null>(null);
 
@@ -102,20 +104,20 @@ export function VideosSection({ data }: { data?: VideosSectionType }) {
     <section
       id="videos"
       ref={sectionRef}
-      className="relative w-full bg-surface text-text"
+      className="relative w-full bg-[#00a3e0] text-text"
       dir={direction}
     >
-      {/* Top Split Header */}
-      <div ref={headingWrapRef} className="flex items-center gap-6 justify-center bg-white pt-12 sm:pt-20 pb-12 sm:pb-20 text-center ">
-        <div className="h-0.5 w-40 bg-slate-300 dark:bg-slate-700 rounded-3xl"></div>
-        <h2 className="text-3xl font-extrabold text-primary sm:text-4xl lg:text-5xl ">
+      {/* Header matching content background with no vertical gaps */}
+      <div ref={headingWrapRef} className="flex items-center gap-6 justify-center bg-[#00a3e0] py-0 px-6 text-center">
+        <div className="h-0.5 w-20 sm:w-40 bg-white/60 rounded-3xl"></div>
+        <h2 className="text-3xl font-extrabold text-white sm:text-4xl lg:text-5xl">
           {data.title || "فيديوهات"}
         </h2>
-        <div className="h-0.5 w-40 bg-slate-300 dark:bg-slate-700 rounded-3xl"></div>          
+        <div className="h-0.5 w-20 sm:w-40 bg-white/60 rounded-3xl"></div>
       </div>
 
       {/* Blue Background Grid Area */}
-      <div ref={gridWrapRef} className="w-full bg-[#00a3e0] pt-4 sm:pt-6 pb-12 sm:pb-20 px-6 relative border-y border-white/20">
+      <div ref={gridWrapRef} className="w-full bg-[#00a3e0] pt-0 pb-12 sm:pb-20 px-6 relative">
         <div className="mx-auto flex w-full max-w-7xl flex-row justify-center gap-6 flex-wrap lg:flex-nowrap">
           {data.videos.map((video, idx) => {
             const url = video.video_url || (video as any).youtube_url || (video as any).youtube_id || (video as any).youtubeId || "";
@@ -164,8 +166,8 @@ export function VideosSection({ data }: { data?: VideosSectionType }) {
         {/* View All Videos Button */}
         {data.button_text && data.button_link && (
           <div ref={btnWrapRef} className="mt-12 flex justify-center">
-            <a
-              href={data.button_link}
+            <Link
+              href={isExternalHref(data.button_link) ? data.button_link : withLocale(locale, data.button_link)}
               className="group inline-flex items-center gap-2 rounded-full border-2 border-white px-8 py-3 text-sm font-bold text-white transition-all duration-300 hover:bg-white hover:text-[#00a3e0] hover:scale-105"
             >
               {data.button_text}
@@ -177,7 +179,7 @@ export function VideosSection({ data }: { data?: VideosSectionType }) {
               >
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 5l7 7m0 0l-7 7m7-7H3" />
               </svg>
-            </a>
+            </Link>
           </div>
         )}
       </div>

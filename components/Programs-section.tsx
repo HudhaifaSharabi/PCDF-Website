@@ -13,7 +13,9 @@ import {
   ArrowLeft
 } from "lucide-react";
 import Image from "next/image";
+import Link from "next/link";
 import { cn } from "../lib/utils";
+import { isExternalHref, withLocale } from "../lib/locale";
 import { Swiper, SwiperSlide } from "swiper/react";
 import {
   Autoplay,
@@ -23,7 +25,6 @@ import {
 } from "swiper/modules";
 import { loadGsap } from "../lib/gsap";
 import type { ProgramsSection as ProgramsSectionType } from "../src/lib/server/get-homepage";
-import { DynamicIcon } from "./dynamic-icon";
 
 // Import Swiper styles
 import "swiper/css";
@@ -198,7 +199,6 @@ export function ProgramsSection({ data }: { data?: ProgramsSectionType }) {
                               : "shadow-xl border border-transparent hover:border-brand-primary/30",
                           )}
                         >
-                          {/* Background Image */}
                           {(() => {
                             const bgImages = ["/7-2.JPG", "/90.JPG", "/A7M00471.jpg"];
                             const fallbackBg = bgImages[index % bgImages.length];
@@ -209,54 +209,50 @@ export function ProgramsSection({ data }: { data?: ProgramsSectionType }) {
                             } else if (step.icon_or_image && (step.icon_or_image.includes("/") || step.icon_or_image.includes("."))) {
                               bgSrc = step.icon_or_image.startsWith("/") ? `https://admin.pcfyemen.org${step.icon_or_image}` : step.icon_or_image;
                             }
-                            
+
+                            const programHref = step.link
+                              ? isExternalHref(step.link)
+                                ? step.link
+                                : withLocale(language, step.link)
+                              : withLocale(language, "/programs");
+
                             return (
-                              <Image
-                                src={bgSrc}
-                                alt={step.title || ""}
-                                fill
-                                sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw"
-                                className={cn(
-                                  "object-cover transition-transform duration-700",
-                                  isActive
-                                    ? "scale-105 group-hover:scale-110"
-                                    : "scale-100 group-hover:scale-105",
-                                )}
-                              />
+                              <Link href={programHref} className="relative flex h-full w-full flex-col">
+                                <Image
+                                  src={bgSrc}
+                                  alt={step.title || ""}
+                                  fill
+                                  sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw"
+                                  className={cn(
+                                    "object-cover transition-transform duration-700",
+                                    isActive
+                                      ? "scale-105 group-hover:scale-110"
+                                      : "scale-100 group-hover:scale-105",
+                                  )}
+                                />
+
+                                {/* Dark Gradient Overlay */}
+                                <div
+                                  className={cn(
+                                    "absolute inset-0 transition-colors duration-500",
+                                    isActive
+                                      ? "bg-gradient-to-t from-black/75 via-black/25 to-black/10 group-hover:from-black/65"
+                                      : "bg-gradient-to-t from-black/80 via-black/45 to-black/25 group-hover:from-black/70",
+                                  )}
+                                />
+
+                                {/* Content Container — Title Only (No Icon) */}
+                                <div className="relative z-10 flex h-full flex-col items-center justify-end p-6 sm:p-8 text-center">
+                                  <h3
+                                    className="text-2xl sm:text-3xl font-bold leading-snug text-white drop-shadow-lg transition-all duration-500 line-clamp-2 max-w-[92%] group-hover:-translate-y-1 group-hover:text-cyan-100"
+                                    title={step.title || ""}
+                                  >
+                                    {step.title}
+                                  </h3>
+                                </div>
+                              </Link>
                             );
                           })()}
-
-                          {/* Dark Overlay exactly like the first image */}
-                          <div
-                            className={cn(
-                              "absolute inset-0 transition-colors duration-500",
-                              isActive
-                                ? "bg-black/30 group-hover:bg-black/10 mix-blend-multiply"
-                                : "bg-black/60 group-hover:bg-black/40 mix-blend-multiply",
-                            )}
-                          />
-
-                          {/* Content Container */}
-                          <div className="relative z-10 flex h-full flex-col p-6 items-center">
-                            {/* Floating Icon Circle Top */}
-                            <div
-                              className="mt-6 flex h-[120px] w-[120px] shrink-0 items-center justify-center rounded-full bg-white shadow-[0_4px_30px_rgba(0,0,0,0.3)] transition-all duration-500 group-hover:-translate-y-2 group-hover:shadow-[0_8px_40px_rgba(23,163,221,0.4)]"
-                            >
-                              <DynamicIcon
-                                nameOrUrl={step.icon_or_image}
-                                className="h-16 w-16 text-[#17A3DD] transition-all duration-500 group-hover:scale-110"
-                              />
-                            </div>
-
-                            {/* Title Absolute Center */}
-                            <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none px-6 mt-8">
-                              <h3
-                                className="text-3xl font-bold leading-tight text-white drop-shadow-lg transition-all duration-500 lg:text-4xl text-center group-hover:-translate-y-2 group-hover:text-cyan-100"
-                              >
-                                {step.title}
-                              </h3>
-                            </div>
-                          </div>
                         </article>
                       </div>
                     )}

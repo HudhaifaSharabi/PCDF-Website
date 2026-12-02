@@ -1,4 +1,5 @@
 import "server-only";
+import { getFrappeConfig } from "./frappe-config";
 
 export type HeroSection =
   | "relief"
@@ -60,10 +61,7 @@ function abs(baseUrl: string, p?: string | null) {
 export async function getHomeHero(
   locale: "ar" | "en"
 ): Promise<ApiHomeHero | null> {
-  const baseUrl = process.env.FRAPPE_BASE_URL; // مثال: https://admin.pcfyemen.org
-  const authToken = process.env.FRAPPE_AUTH_TOKEN;
-
-  if (!baseUrl || !authToken) return null;
+  const { baseUrl, headers } = getFrappeConfig();
 
   let res: Response;
   try {
@@ -72,7 +70,7 @@ export async function getHomeHero(
         locale
       )}`,
       {
-        headers: { Authorization: authToken, Accept: "application/json" },
+        headers,
         // ✅ caching مثالي: ما يقتل الأداء وما يسبب فلاش
         next: { revalidate: 60 },
       }

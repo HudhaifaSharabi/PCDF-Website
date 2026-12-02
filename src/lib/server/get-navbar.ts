@@ -1,4 +1,5 @@
-﻿import "server-only";
+import "server-only";
+import { getFrappeConfig } from "./frappe-config";
 
 export type NavbarItem = {
   id?: string;
@@ -10,10 +11,7 @@ export type NavbarItem = {
 };
 
 export async function getNavbar(locale: "ar" | "en"): Promise<NavbarItem[]> {
-  const baseUrl = process.env.FRAPPE_BASE_URL;
-  const authToken = process.env.FRAPPE_AUTH_TOKEN;
-
-  if (!baseUrl || !authToken) return [];
+  const { baseUrl, headers } = getFrappeConfig();
 
   const url = `${baseUrl}/api/method/simsaar_site.api.get_navbar?locale=${encodeURIComponent(
     locale
@@ -22,10 +20,7 @@ export async function getNavbar(locale: "ar" | "en"): Promise<NavbarItem[]> {
   let res: Response;
   try {
     res = await fetch(url, {
-      headers: {
-        Authorization: authToken,
-        Accept: "application/json",
-      },
+      headers,
       next: { revalidate: 60 },
     });
   } catch (error) {

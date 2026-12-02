@@ -23,11 +23,11 @@ export function RelatedBlock({ relatedItems, items, locale }: RelatedBlockProps)
   const title = locale === "ar" ? "أخبار ذات صلة" : "Related News";
 
   return (
-    <section className="py-12 border-t border-border/60 dark:border-border/30 mt-12 bg-bg/50 dark:bg-bg/70 rounded-3xl p-8">
-      <h2 className="text-2xl font-bold mb-8 text-text px-2">
+    <section className="py-10 border-t border-border/60 dark:border-border/30 mt-12 bg-bg/50 dark:bg-bg/70 rounded-3xl p-5 sm:p-8">
+      <h2 className="text-xl sm:text-2xl font-bold mb-6 sm:mb-8 text-text px-1">
         {title}
       </h2>
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
         {displayItems.map((item) => (
           <ItemCard key={item.id} item={item} view="grid" locale={locale} />
         ))}
